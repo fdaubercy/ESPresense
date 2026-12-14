@@ -1,0 +1,59 @@
+"""Faux module ESPresense pour les bancs : memes routes et memes formats que main/Settings.cpp et main/HttpWebServer.cpp."""
+import json, threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qsl, urlsplit
+
+
+class FauxModule:
+    def __init__(self, pages=None, modele=None):
+        self.pages = pages or {'main': {'room': 'Cuisine', 'wifi-ssid': 'reseau-de-test', 'mqtt_host': 'broker-test.lan',
+                                        'mqtt_user': '***###***', 'mqtt_pass': '***###***'},
+                               'extras': {'ref_rssi': -65}, 'hardware': {'led_1_pin': -1}}
+        self.modele = modele if modele is not None else {'chip': 'esp32s3', 'settings': {}}
+        self.requetes = []  # (methode, chemin avec requete, corps)
+        faux = self
+
+        class Gestion(BaseHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+
+            def repondre(self, code, objet):
+                corps = json.dumps(objet).encode()
+                self.send_response(code)
+                self.send_header('Content-Type', 'application/json')
+                self.send_header('Content-Length', str(len(corps)))
+                self.end_headers()
+                self.wfile.write(corps)
+
+            def do_GET(self):
+                faux.requetes.append(('GET', self.path, b''))
+                chemin = urlsplit(self.path).path
+                if chemin == '/json/template':
+                    return self.repondre(200, faux.modele)
+                page = chemin[len('/wifi/'):] if chemin.startswith('/wifi/') else None
+                if page in faux.pages:
+                    return self.repondre(200, {'values': faux.pages[page], 'defaults': {}})
+                self.repondre(404, {'error': 'not found'})
+
+            def do_POST(self):
+                corps = self.rfile.read(int(self.headers.get('Content-Length', 0)))
+                faux.requetes.append(('POST', self.path, corps))
+                u = urlsplit(self.path)
+                if u.path == '/json/template':
+                    envoye = json.loads(corps).get('settings', {})
+                    tous = {k: v for p in faux.pages.values() for k, v in p.items()}
+                    changes = [{'key': k, 'from': tous.get(k), 'to': v} for k, v in envoye.items() if tous.get(k) != v]
+                    return self.repondre(200, {'restart': bool(changes) and u.query != 'dry', 'changes': changes})
+                if u.path == '/restart':  # le vrai repond "Restarting..." en texte puis redemarre
+                    return self.repondre(200, {})
+                page = u.path[len('/wifi/'):]
+                faux.pages.setdefault(page, {}).update(dict(parse_qsl(corps.decode())))
+                self.repondre(200, {'ok': True})
+
+        self.serveur = ThreadingHTTPServer(('127.0.0.1', 0), Gestion)
+        self.adresse = f'127.0.0.1:{self.serveur.server_address[1]}'
+        threading.Thread(target=self.serveur.serve_forever, daemon=True).start()
+
+    def arreter(self):
+        self.serveur.shutdown()
+        self.serveur.server_close()
