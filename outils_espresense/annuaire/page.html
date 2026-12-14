@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Annuaire ESPresense</title>
+<style>
+  :root { --fond: #f4f5f7; --carte: #fff; --texte: #1f2937; --doux: #6b7280; --accent: #2563eb; --bord: #d1d5db;
+          --ok: #15803d; --ko: #b91c1c; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fond: #111827; --carte: #1f2937; --texte: #e5e7eb; --doux: #9ca3af; --bord: #374151; --accent: #60a5fa;
+            --ok: #4ade80; --ko: #f87171; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, sans-serif; background: var(--fond); color: var(--texte); }
+  header { display: flex; gap: 1.5rem; align-items: baseline; padding: .8rem 1.2rem; border-bottom: 1px solid var(--bord); }
+  header h1 { font-size: 1.1rem; margin: 0; }
+  nav button { background: none; border: 0; border-bottom: 2px solid transparent; color: var(--doux); font: inherit;
+               padding: .3rem .2rem; margin-right: .8rem; cursor: pointer; }
+  nav button[aria-selected="true"] { color: var(--texte); border-color: var(--accent); }
+  main { padding: 1.2rem; max-width: 70rem; }
+  .carte { background: var(--carte); border: 1px solid var(--bord); border-radius: 8px; padding: 1rem 1.2rem; }
+  .carte h2 { margin: 0 0 .2rem; font-size: 1.05rem; }
+  .aide { color: var(--doux); margin: 0 0 .8rem; }
+  .ligne { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .5rem 0; }
+  select, button.action { font: inherit; padding: .35rem .7rem; border: 1px solid var(--bord); border-radius: 6px;
+                          background: var(--carte); color: var(--texte); }
+  button.action { cursor: pointer; }
+  button.action:hover:not(:disabled) { border-color: var(--accent); }
+  button.action:disabled { opacity: .5; cursor: default; }
+  label { color: var(--doux); }
+  #etat { margin: .6rem 0 .3rem; font-weight: 600; }
+  #etat.ok { color: var(--ok); } #etat.ko { color: var(--ko); }
+  pre#console { background: #0b1020; color: #d1d5db; padding: .7rem; border-radius: 6px; height: 22rem; overflow: auto;
+                white-space: pre-wrap; word-break: break-word; margin: 0; font-size: 13px; }
+  footer { color: var(--doux); padding: 0 1.2rem 1.2rem; font-size: 13px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Annuaire ESPresense</h1>
+  <nav role="tablist">
+    <button role="tab" aria-selected="true" data-onglet="outils">Outils</button>
+    <button role="tab" aria-selected="false" data-onglet="plans">Plans</button>
+  </nav>
+</header>
+<main>
+  <section id="outils">
+    <div class="carte">
+      <h2>Module</h2>
+      <p class="aide">Sauvegarde, compilation, flash, Wi-Fi et réglages d'un module, depuis son fichier .cenv
+        (outils_espresense/module.py).</p>
+      <div class="ligne">
+        <label for="env">Module</label>
+        <select id="env"></select>
+      </div>
+      <div class="ligne" id="actions"></div>
+      <div id="etat" role="status"></div>
+      <pre id="console" aria-label="Console de la commande"></pre>
+    </div>
+  </section>
+  <section id="plans" hidden></section>
+</main>
+<footer id="reseau" hidden></footer>
+<script>
+"use strict";
+const ACTIONS = [["sauvegarde", "Sauvegarde"], ["compile", "Compile"], ["flash", "Flash"], ["wifi", "Wi-Fi"],
+                 ["regle", "Réglages"]];
+const $ = id => document.getElementById(id);
+const el = (balise, texte, attrs = {}) => {
+  const e = document.createElement(balise);
+  if (texte != null) e.textContent = texte;
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  return e;
+};
+
+async function appel(chemin, corps) {
+  const r = await fetch(chemin, corps === undefined ? {} : {
+    method: "POST", headers: {"Content-Type": "application/json", "X-Annuaire": "1"}, body: JSON.stringify(corps)});
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.erreur || `erreur ${r.status}`);
+  return d;
+}
+
+for (const b of document.querySelectorAll("nav button")) b.onclick = () => {
+  for (const x of document.querySelectorAll("nav button")) {
+    x.setAttribute("aria-selected", x === b);
+    $(x.dataset.onglet).hidden = x !== b;
+  }
+};
+
+async function chargeModules() {
+  for (const m of await appel("/modules")) $("env").append(el("option", `${m.env} (${m.etage} / ${m.local})`, {value: m.env}));
+}
+
+function boutons() {
+  for (const [action, libelle] of ACTIONS) {
+    const b = el("button", libelle, {class: "action", "data-action": action});
+    b.onclick = () => lance(action);
+    $("actions").append(b);
+  }
+}
+
+async function lance(action) {
+  try { await appel("/lance", {env: $("env").value, action, option: false}); }
+  catch (e) { montreEtat(e.message, "ko"); }
+  rafraichit();
+}
+
+function montreEtat(texte, classe = "") { $("etat").textContent = texte; $("etat").className = classe; }
+
+async function rafraichit() {
+  let e;
+  try { e = await appel("/etat"); } catch (err) { return montreEtat("Annuaire injoignable : " + err.message, "ko"); }
+  const c = $("console"), enBas = c.scrollTop + c.clientHeight >= c.scrollHeight - 4;
+  if (c.textContent !== e.console) { c.textContent = e.console; if (enBas) c.scrollTop = c.scrollHeight; }
+  for (const b of document.querySelectorAll("button[data-action]")) b.disabled = e.en_cours;
+  if (e.en_cours) montreEtat(`En cours : ${e.commande}`);
+  else if (e.code === 0) montreEtat(`Terminé : ${e.commande}`, "ok");
+  else if (e.code != null) montreEtat(`Échec (code ${e.code}) : ${e.commande}`, "ko");
+  const pied = $("reseau");
+  pied.replaceChildren();
+  pied.hidden = !e.liens_reseau.length;
+  if (e.liens_reseau.length) {
+    pied.append("Depuis un autre appareil du réseau : ");
+    for (const l of e.liens_reseau) pied.append(el("a", l, {href: l}), " ");
+  }
+}
+
+boutons();
+chargeModules().catch(e => montreEtat(e.message, "ko"));
+rafraichit();
+setInterval(rafraichit, 1000);
+</script>
+</body>
+</html>

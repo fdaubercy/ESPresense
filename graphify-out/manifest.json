@@ -1590,10 +1590,10 @@
     "semantic_hash": "192894f82f5290ebecf4872c2031d4e0"
   },
   "outils_docs/INDEX.md": {
-    "mtime": 1797227867.2607706,
-    "seen": 1797232156.6448064,
-    "ast_hash": "5b19ee9981e955026dbfa09645a133da",
-    "semantic_hash": "5b19ee9981e955026dbfa09645a133da"
+    "mtime": 1797281746.4462442,
+    "seen": 1797282237.4911668,
+    "ast_hash": "8fd115e1c1f10c156ba8e385972289eb",
+    "semantic_hash": "8fd115e1c1f10c156ba8e385972289eb"
   },
   "outils_docs/connaissances/REPRISES_DEPOTS_VOISINS.md": {
     "mtime": 1797199269.7684195,
@@ -1614,16 +1614,16 @@
     "semantic_hash": "d90760373fd971c1e10c25ddb3b14971"
   },
   "tasks/README.md": {
-    "mtime": 1797278241.773754,
-    "seen": 1797278494.0145185,
-    "ast_hash": "1da8933e0ebb71a7aa6df779b1a65bae",
-    "semantic_hash": "1da8933e0ebb71a7aa6df779b1a65bae"
+    "mtime": 1797281813.0247903,
+    "seen": 1797282237.4911668,
+    "ast_hash": "a6424db8bf77dd36765aa2ebfbf465cf",
+    "semantic_hash": "a6424db8bf77dd36765aa2ebfbf465cf"
   },
   "tasks/lessons.md": {
-    "mtime": 1797277618.6780894,
-    "seen": 1797278494.0145185,
-    "ast_hash": "ce8b1fe1d0605bcef2979da319d9228e",
-    "semantic_hash": "ce8b1fe1d0605bcef2979da319d9228e"
+    "mtime": 1797280566.3071296,
+    "seen": 1797282237.4911668,
+    "ast_hash": "635da68aa6323172a93eb0e20bfbb045",
+    "semantic_hash": "635da68aa6323172a93eb0e20bfbb045"
   },
   "tasks/plans/_FORMAT.md": {
     "mtime": 1797198089.374562,
@@ -1632,10 +1632,10 @@
     "semantic_hash": "aeed033372f4317082f57313e69457c2"
   },
   "tasks/plans/annuaire.md": {
-    "mtime": 1797232170.811512,
-    "seen": 1797232875.3299704,
-    "ast_hash": "8dfeb90c6f907fe24b5853ace62fc016",
-    "semantic_hash": "8dfeb90c6f907fe24b5853ace62fc016"
+    "mtime": 1797281812.552312,
+    "seen": 1797282237.4911668,
+    "ast_hash": "3c98fcd7d092a5a57efa1930181c93d1",
+    "semantic_hash": "3c98fcd7d092a5a57efa1930181c93d1"
   },
   "tasks/plans/berry-etude.md": {
     "mtime": 1797200525.195459,
@@ -1864,5 +1864,71 @@
     "seen": 1797278494.0145185,
     "ast_hash": "7f6065327e9920b48b1a9675a8c227c2",
     "semantic_hash": "7f6065327e9920b48b1a9675a8c227c2"
+  },
+  "outils_espresense/annuaire/__init__.py": {
+    "mtime": 1797281508.3605876,
+    "seen": 1797282237.4911668,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "outils_espresense/annuaire/__main__.py": {
+    "mtime": 1797281706.0920312,
+    "seen": 1797282237.4911668,
+    "ast_hash": "ac8b192b7400597e38e4405e6566ea71",
+    "semantic_hash": "ac8b192b7400597e38e4405e6566ea71"
+  },
+  "outils_espresense/annuaire/acces.py": {
+    "mtime": 1797281669.3513782,
+    "seen": 1797282237.4911668,
+    "ast_hash": "cedde8482638896b6ce81d044b0f7f46",
+    "semantic_hash": "cedde8482638896b6ce81d044b0f7f46"
+  },
+  "outils_espresense/annuaire/lanceur.py": {
+    "mtime": 1797281566.2821062,
+    "seen": 1797282237.4911668,
+    "ast_hash": "2af79c167564a80924c08c1e716c913e",
+    "semantic_hash": "2af79c167564a80924c08c1e716c913e"
+  },
+  "outils_espresense/annuaire/registre.py": {
+    "mtime": 1797281506.5260134,
+    "seen": 1797282237.4911668,
+    "ast_hash": "d893dd0ef4aa1fafa07f723402e49972",
+    "semantic_hash": "d893dd0ef4aa1fafa07f723402e49972"
+  },
+  "outils_espresense/annuaire/serveur.py": {
+    "mtime": 1797281670.9646053,
+    "seen": 1797282237.4911668,
+    "ast_hash": "ca7f1052e19fe289528b54ee375cdc24",
+    "semantic_hash": "ca7f1052e19fe289528b54ee375cdc24"
+  },
+  "outils_espresense/tests/test_annuaire_lanceur.py": {
+    "mtime": 1797281544.1135604,
+    "seen": 1797282237.4911668,
+    "ast_hash": "ba16d46f5661722941fb301354238cf4",
+    "semantic_hash": "ba16d46f5661722941fb301354238cf4"
+  },
+  "outils_espresense/tests/test_annuaire_registre.py": {
+    "mtime": 1797281494.8220422,
+    "seen": 1797282237.4911668,
+    "ast_hash": "9500719724f24698d61ff96e0e27d8e3",
+    "semantic_hash": "9500719724f24698d61ff96e0e27d8e3"
+  },
+  "outils_espresense/tests/test_annuaire_serveur.py": {
+    "mtime": 1797281635.1991346,
+    "seen": 1797282237.4911668,
+    "ast_hash": "a36cced12dde3180ea86ed54d6f5b18a",
+    "semantic_hash": "a36cced12dde3180ea86ed54d6f5b18a"
+  },
+  "outils_docs/guides_outils/annuaire.md": {
+    "mtime": 1797281745.1865635,
+    "seen": 1797282237.4911668,
+    "ast_hash": "35a2c788f3359d4419d5046b833b95f3",
+    "semantic_hash": "35a2c788f3359d4419d5046b833b95f3"
+  },
+  "outils_espresense/annuaire/page.html": {
+    "mtime": 1797281704.3829556,
+    "seen": 1797282237.4911668,
+    "ast_hash": "01fbe14e272e99ef0b22ccb470f9a6ca",
+    "semantic_hash": "01fbe14e272e99ef0b22ccb470f9a6ca"
   }
 }
