@@ -2,7 +2,7 @@
 chantier: module-cuisine
 titre: Module ESPresense de la cuisine (rdc)
 objectif: Le module de la cuisine publie la présence BLE de la pièce sur le broker, réglé et sauvegardé depuis son .cenv
-statut: en-pause
+statut: actif
 cree: 2026-12-13
 maj: 2026-12-14
 famille: modules
@@ -30,12 +30,12 @@ seulement (effacement complet accordé le 2026-12-13). Env `esp32s3-rdc-cuisine`
   Mosquitto, sessions parallèles prévenues). - preuve : « oui » du 2026-12-14 ; sauvegarde `/var/backups/mosquitto-acl-avant-espresense-20261214T081629`, 1 ligne ajoutée, SIGHUP à 08:16:30 (PID inchangé) ; depuis le PC, publication puis réception sur `espresense/essai` avec ce compte, 0 refus au journal ; copie de serveurs-pi resynchronisée (empreintes égales), journal du plan unique complété ; aucune autre session listée à prévenir
 
 ## A2 : Fichier du module
-- [ ] `modules/rdc/cuisine/esp32s3-rdc-cuisine.cenv` depuis `modules/base/esp32s3-base.cenv` (port COM9, room Cuisine).
+- [x] `modules/rdc/cuisine/esp32s3-rdc-cuisine.cenv` depuis `modules/base/esp32s3-base.cenv` (port COM9, room Cuisine). - preuve : `modules/rdc/cuisine/esp32s3-rdc-cuisine.cenv:7-9,18` ; relu par `lire_cenv` (env esp32s3-rdc-cuisine, base esp32s3, COM9, rdc/cuisine, room Cuisine, topic `rooms/cuisine` par `slugify`, `main/main.cpp:334`)
 
 ## A3 : Premier déploiement
-- [ ] `module.py esp32s3-rdc-cuisine flash --premier` : effacement, flash, IP lue et notée.
-- [ ] `module.py esp32s3-rdc-cuisine wifi` puis `regle` ; `sauvegarde` manuelle.
-- [ ] Vérification : messages reçus sur `espresense/rooms/cuisine` (lecture seule sur le broker).
+- [x] `module.py esp32s3-rdc-cuisine flash --premier` : effacement, flash, IP lue et notée (une carte effacée n'a pas de Wi-Fi : IP notée à l'étape suivante). - preuve : `modules/rdc/cuisine/journal.md` (2026-12-14 20:22) ; `build/esp32s3-rdc-cuisine/flash_outil.log` (`:81` erase_flash, `:95` « Chip erase completed », `:1987` « Hash of data verified »), binaire 1 551 312 octets ; `serie_outil.log` : seule l'adresse du point d'accès de configuration au démarrage
+- [x] `module.py esp32s3-rdc-cuisine wifi` puis `regle` ; `sauvegarde` manuelle. - preuve : `journal.md` (20:23 wifi, adresse dans `secrets/valeurs.ini`, `.cenv:10` en `@secret:`) ; `regle --mdp` : room (nom d'usine) -> Cuisine, mqtt_host, compte MQTT envoyé ; relance à blanc « rien a changer » ; `sauvegardes/20261214-202401_manuelle.json` (0 IP, 0 MAC en clair)
+- [x] Vérification : messages reçus sur `espresense/rooms/cuisine` (lecture seule sur le broker). - preuve : `modules/rdc/cuisine/journal.md` (20:27 écoute MQTT) ; « oui » du 2026-12-14 ; abonnement 60 s depuis le PC avec le compte des modules, connexion acceptée : 14 messages sur 11 topics de `espresense/rooms/cuisine/` (`status`, `name`, 4 `telemetry`, `auto_update`, `max_distance`...), rien publié
 
 ## A4 : Mise à jour par le réseau
 - [ ] `module.py esp32s3-rdc-cuisine flash` (voie URL) : le module redémarre sur le nouveau binaire.

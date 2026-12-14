@@ -1,0 +1,7 @@
+- 2026-12-14 20:22 | flash | flash par cable ; pas d IP au demarrage (donner le Wi-Fi : action wifi)
+- 2026-12-14 20:23 | wifi | Wi-Fi donne ; adresse rangee dans secrets/valeurs.ini
+- 2026-12-14 20:23 | regle | annule
+- 2026-12-14 20:23 | regle | 2 reglage(s) change(s), mots de passe envoyes
+- 2026-12-14 20:23 | regle | rien a changer
+- 2026-12-14 20:24 | sauvegarde | sauvegarde 20261214-202401_manuelle.json
+- 2026-12-14 20:27 | ecoute MQTT | 60 s (fin 20:27) depuis le PC, compte des modules, lecture seule : 14 messages sur 11 topics de espresense/rooms/cuisine/ (absorption, arduino_ota, auto_update, led_1, max_distance, name, prerelease, rx_offset_rssi, status, telemetry x4, tx_ref_rssi)

@@ -7,7 +7,7 @@ Mise à jour seule dès qu'un plan change (extension VS Code) ; sans VS Code : `
 
 <!-- debut-index-plans : bloc regenere par .claude/hooks/index_plans.mjs, ne pas editer -->
 
-10 plans : 0 actif, 8 en-pause, 2 clos.
+10 plans : 1 actif, 7 en-pause, 2 clos.
 
 ### depot
 
@@ -25,7 +25,7 @@ Mise à jour seule dès qu'un plan change (extension VS Code) ; sans VS Code : `
 
 | Plan | Objectif | Avancement | Attend | Mis à jour |
 |---|---|---|---|---|
-| [module-cuisine](plans/module-cuisine.md) | Le module de la cuisine publie la présence BLE de la pièce sur le broker, réglé et sauvegardé depuis son .cenv | 25 % (2/7), en pause | 2 sur carte | 2026-12-14 |
+| [module-cuisine](plans/module-cuisine.md) | Le module de la cuisine publie la présence BLE de la pièce sur le broker, réglé et sauvegardé depuis son .cenv | 75 % (6/7) | 1 sur carte | 2026-12-14 |
 
 ### outils
 

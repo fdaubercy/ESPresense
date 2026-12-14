@@ -1,0 +1,26 @@
+; Module ESPresense de la cuisine (rdc), cree depuis modules/base/esp32s3-base.cenv.
+; Conception : docs/superpowers/specs/2026-12-13-squelette-depot-design.md. Aucun secret ici : @secret:<nom> renvoie
+; a secrets/valeurs.ini (chiffre).
+
+[module]
+base    = esp32s3         ; env de l'amont (envs.cmake / build.sh) : esp32, esp32s3, esp32s3-cdc, esp32c3...
+port    = COM9       ; port serie pour le premier flash, le moniteur et Improv (ex. COM9)
+etage   = rdc        ; rdc, etage2, bureau (1er etage), cave, garage, jardin
+local   = cuisine    ; piece, en minuscules sans accent (ex. cuisine)
+adresse = @secret:adresse_esp32s3-rdc-cuisine ; rempli par l'outil : @secret:adresse_<env> (l'IP va dans secrets/valeurs.ini, depot public)
+
+[compilation]
+; defines ajoutes au build par fork_envs.cmake, un par ligne : NOM = valeur
+; QR_TEXTE = "..."   (plan etiquettes-qr)
+
+[reglages]
+; cles des reglages du firmware (main/*.cpp, Settings::...), envoyees par l'outil seulement si elles different
+room        = Cuisine         ; nom de la piece affiche et topic espresense/rooms/<room>
+mqtt_host   = @secret:mqtt_host
+mqtt_user   = fdaubercy      ; compte MQTT des modules (type mot de passe dans le firmware : envoye a part)
+mqtt_pass   = @secret:mqtt_pass
+auto_update = false           ; sinon le module repasse seul au firmware officiel
+
+[wifi]
+ssid = @secret:wifi_maison_ssid
+mdp  = @secret:wifi_maison_pass
