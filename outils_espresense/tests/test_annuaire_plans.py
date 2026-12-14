@@ -1,5 +1,6 @@
 import shutil, tempfile, unittest
 from pathlib import Path
+from unittest import mock
 
 from outils_espresense.annuaire import plans as p
 from outils_espresense.tests.test_cenv import RACINE, ecrit
@@ -38,6 +39,16 @@ class TestPlans(unittest.TestCase):
         self.assertEqual((x['nom'], x['global'], x['fait'], x['total']), ('essai', 25, 1, 5))
         self.assertEqual([(e['action'], e['texte']) for e in x['prochaines']],
                          [('A1', 'b <script>alert(1)</script>'), ('A2', 'c'), ('A2', 'd')])
+
+    def test_cache_cinq_secondes(self):
+        with tempfile.TemporaryDirectory() as d:
+            ecrit(d, 'tasks/plans/essai.md', PLAN)
+            vrai = p.subprocess.run
+            with mock.patch.object(p.subprocess, 'run', side_effect=vrai) as lance, \
+                    mock.patch.object(p, 'monotonic', side_effect=[100.0, 103.0, 106.0]):
+                premier, second, troisieme = p.plans(Path(d)), p.plans(Path(d)), p.plans(Path(d))
+        self.assertEqual(premier, second)
+        self.assertEqual(lance.call_count, 2)  # 2e appel servi par le cache, 3e au-dela de 5 s : node relance
 
     def test_page_sans_innerHTML(self):
         self.assertNotIn('innerHTML', (RACINE / 'outils_espresense/annuaire/page.html').read_text(encoding='utf-8'))

@@ -4,11 +4,30 @@ commande() est la seule porte entre la page et un sous-processus : chaque valeur
 (env trouve sous modules/, action de module.ACTIONS, option propre a l'action), jamais un texte libre.
 """
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 
 from outils_espresense.module import ACTIONS
 
 OPTIONS = {'flash': '--premier', 'regle': '--mdp'}
+
+
+@dataclass
+class OutilPage:
+    """Outil qui sert sa propre page sur son port, lance par python -m <module> --port <port> depuis la racine du depot,
+    et qui depose sa fiche de presence (presence.ecrire_fiche) sous le nom `nom`."""
+    id: str
+    nom: str
+    aide: str
+    module: str
+    port: int
+
+
+OUTILS_PAGE = []  # premier prevu : le configurateur d'env (plan configurateur-env) ; ports hors 7000-7995 et 7810-7819
+
+
+def commande_outil(outil: OutilPage) -> list:
+    return [sys.executable, '-u', '-m', outil.module, '--port', str(int(outil.port))]
 
 
 def modules(racine: Path) -> list:
@@ -17,10 +36,15 @@ def modules(racine: Path) -> list:
             for c in sorted(Path(racine).glob('modules/*/*/*.cenv'))]
 
 
+def journal(racine: Path, env: str, action: str) -> Path | None:
+    """Journal ecrit par idf.py pendant l'action (module.py n'affiche rien avant la fin d'un build de 25 min)."""
+    return Path(racine) / 'build' / env / 'build_outil.log' if action in ('compile', 'flash') else None
+
+
 def commande(racine: Path, env: str, action: str, option: bool) -> list:
-    if env not in {m['env'] for m in modules(racine)}:
+    if not isinstance(env, str) or env not in {m['env'] for m in modules(racine)}:
         raise ValueError(f'env inconnu : {env!r}')
-    if action not in ACTIONS:
+    if not isinstance(action, str) or action not in ACTIONS:
         raise ValueError(f'action inconnue : {action!r}')
     if not isinstance(option, bool) or (option and action not in OPTIONS):
         raise ValueError(f'option refusee pour {action}')

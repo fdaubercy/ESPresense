@@ -4,7 +4,7 @@ titre: Configurateur d'environnement
 objectif: Créer ou modifier un .cenv dans une page à champs, listes, cases et volets, sans éditer le fichier à la main
 statut: en-pause
 cree: 2026-12-13
-maj: 2026-12-13
+maj: 2026-12-14
 famille: outils
 parent: annuaire
 liens: outil-module

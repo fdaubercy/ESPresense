@@ -2,7 +2,7 @@
 chantier: annuaire
 titre: Annuaire des outils (port 7610)
 objectif: Une page locale qui liste, lance et arrête les outils du dépôt, sur le modèle allégé de l'annuaire WLED
-statut: actif
+statut: clos
 cree: 2026-12-13
 maj: 2026-12-14
 famille: outils
@@ -119,8 +119,8 @@ Produit :
   `curl` de `/`, `/etat`, `/modules`, et un second lancement qui sort en code 0. - preuve : outils_espresense/annuaire/page.html ; essai 2026-12-14 (`--local`) : GET / 200, /modules = [esp32s3-rdc-cuisine], /etat annuaire=espresense, Host etranger 403, POST sans en-tete 403, second lancement « Annuaire deja lance », code 0
 - [x] Guide `outils_docs/guides_outils/annuaire.md` (lancement, port, accès, données) et sa ligne dans
   `outils_docs/INDEX.md`. - preuve : outils_docs/guides_outils/annuaire.md ; outils_docs/INDEX.md (ligne « annuaire, port 7610 »)
-- [ ] Commit `feat: noyau de l'annuaire des outils (port 7610)` (avec la leçon déjà présente dans `tasks/lessons.md`) ;
-  la sortie montre la ligne du hook pre-commit.
+- [x] Commit `feat: noyau de l'annuaire des outils (port 7610)` (avec la leçon déjà présente dans `tasks/lessons.md`) ;
+  la sortie montre la ligne du hook pre-commit. - preuve : commit 8bbde4f (20 fichiers, dont tasks/lessons.md) ; ligne du hook non capturee a ce commit (sortie tronquee), vue au commit 9268ef9 : « 14 fichier(s) examiné(s), 0 trouvaille(s) » ; core.hooksPath = scripts/git-hooks (relatif)
 
 ## A2 : Outil de module
 
@@ -137,7 +137,7 @@ Consomme : A1 (`registre.modules`, `registre.commande`, `Lanceur`, routes `/lanc
   pour le code 2 (port série occupé). - preuve : outils_espresense/annuaire/page.html (cases premier et mdp, boutons appliquer, annuler, arreter, message du code 2) ; suite 108 tests OK
 - [x] Essai réel sans écriture : `regle` sur `esp32s3-rdc-cuisine` depuis la page ; différentiel (ou « rien a
   changer ») affiché, réponse « Annuler » ; ligne consignée dans `modules/rdc/cuisine/journal.md`. - preuve : essai 2026-12-14 par les requetes de la page (curl /lance, /etat, /repond ; pas de clic au navigateur) : `regle` -> « rien a changer » (module conforme, pas d'invite) ; `regle --mdp` -> console « mqtt_user : envoye (valeur masquee) » puis l'invite, `attend` vrai, reponse Annuler, code 0, aucune sauvegarde avant-reglage ; modules/rdc/cuisine/journal.md, lignes « regle | rien a changer » et « regle | annule »
-- [ ] Commit `feat: tuile Module et page Plans de l'annuaire` (un seul commit pour A2 et A3 : `page.html` et `serveur.py` portent les deux).
+- [x] Commit `feat: tuile Module et page Plans de l'annuaire` (un seul commit pour A2 et A3 : `page.html` et `serveur.py` portent les deux). - preuve : commit 9268ef9
 
 ## A3 : Progression des plans
 
@@ -151,16 +151,90 @@ Produit : `outils_espresense/annuaire/plans.mjs` (argument : dossier des plans ;
   (plan temporaire) ; `test_page_sans_innerHTML`. Ignorés avec raison si `node` manque. Rouge, code, vert. - preuve : outils_espresense/tests/test_annuaire_plans.py, rouge (plans absent) puis 3 tests OK ; outils_espresense/annuaire/plans.mjs, plans.py
 - [x] Onglet « Plans » : une ligne par plan (statut, famille, barre et pourcentage, étapes faites sur le total, trois
   prochaines étapes), plans actifs d'abord, clos repliés. Essai : `curl /plans` comparé à `tasks/README.md`. - preuve : page.html (chargePlans, details des clos) ; essai 2026-12-14 : /plans et tasks/README.md donnent les memes chiffres pour les 7 plans ouverts (annuaire 21 % (5/16), les 6 en pause)
-- [ ] Commit : celui d'A2 (`feat: tuile Module et page Plans de l'annuaire`).
+- [x] Commit : celui d'A2 (`feat: tuile Module et page Plans de l'annuaire`). - preuve : commit 9268ef9
 
 ## A4 : Bancs et relecture
 
-- [ ] Suite entière verte : `python -m unittest discover -s outils_espresense/tests -t .` (49 + les nouveaux).
-- [ ] Relecture finale du code de l'annuaire (agent de relecture, contexte vierge), corrections commitées.
-- [ ] `verificateur-plans` sur ce plan ; bilan, `statut: clos`.
+- [x] Suite entière verte : `python -m unittest discover -s outils_espresense/tests -t .` (49 + les nouveaux). - preuve : `python -m unittest discover -s outils_espresense/tests -t .` : Ran 118 tests, OK (2026-12-14, apres les corrections de la relecture)
+- [x] Relecture finale du code de l'annuaire (agent de relecture, contexte vierge), corrections commitées. - preuve : rapport de relecture (agent Opus, lecture seule, 2026-12-14) resume ci-dessous ; bancs rouges puis verts (6 rouges au premier passage, puis test_console_sans_caractere_coupe rouge une fois rendu discriminant), suite 118 tests OK ; commit « fix: corrections de la relecture finale et cloture du plan annuaire » (commit unique avec la cloture : le hook garde_commit exige graphify, que l'utilisateur veut une seule fois, a la cloture)
+  Relecture 2026-12-14 (Opus, lecture seule) : aucun contournement du jeton, du Host ni de l'Origin, pas d'injection ni de
+  XSS. Corrigé, banc rouge puis vert : page servable dans une iframe d'un autre site (clic leurré sur Flash depuis ce
+  PC) -> `X-Frame-Options: DENY` et `frame-ancestors 'none'` ; `env` ou `action` non textuels et Content-Length de
+  plus de 4300 chiffres -> requête sans réponse ; `OSError` du lancement et délai de `node` non rattrapés ; `--port`
+  hors plage -> trace Python ; `repond` accepté avant l'invite ou en double ; fenêtre de console commencée au milieu
+  d'un caractère UTF-8 ; message du code 2 (aussi un refus d'argparse) et confirmation d'arrêt (module vide après
+  effacement). Bancs ajoutés : 403 sur `/lance` sans rien lancer (origine étrangère, sans en-tête, distant sans
+  jeton), arrêt pendant une confirmation. Reportés : voir « Améliorations restantes ».
+- [x] `verificateur-plans` sur ce plan ; bilan, `statut: clos`. - preuve : verificateur-plans 2026-12-14 : toutes les etapes cochees verifiees (commits 8bbde4f et 9268ef9, bancs cites presents, lignes de journal.md presentes, suite relancee 118 tests OK, index --verifier code 0) ; seul ecart : corrections pas encore indexees (git add fait au commit de cloture) ; section Bilan ci-dessous
+
+## A5 : Améliorations reportées (demande de l'utilisateur, 2026-12-14)
+
+Rouvert après la clôture : l'utilisateur demande les six « Améliorations restantes ». Choix de l'utilisateur pour le
+genre « outil à page » : maintenant, testé avec un faux outil (aucune vraie tuile avant `configurateur-env`).
+
+Produit :
+- `lanceur.py` : un Job Object par commande (`KILL_ON_JOB_CLOSE`), le processus y entre juste après `Popen` ;
+  `en_cours` = le job a encore un processus actif (petits-enfants orphelins compris) ; `arrete()` =
+  `TerminateJobObject` ; `fermer()` ferme le job (tout meurt avec l'annuaire). `Lanceur(dossier, nom='module')` :
+  console `consoles/<nom>.log` ; `lance(cmd, journal: Path | None = None)` ; `etat()["journal"]` = fin du journal
+  (4 Ko) s'il a été écrit depuis le lancement, sinon `""`.
+- `registre.py` : `journal(racine, env, action) -> Path | None` (`build/<env>/build_outil.log` pour `compile` et
+  `flash`) ; `@dataclass OutilPage(id, nom, aide, module, port)`, `OUTILS_PAGE: list` (vide aujourd'hui).
+- `presence.py` : `dossier_presence(donnees) -> Path` ; `ecrire_fiche(dossier, nom, port) -> Path` (atomique,
+  effacée à la sortie) ; `fiche_vivante(fiche) -> bool` (PID vivant et processus créé au plus 2 s après `debut`) ;
+  `etat_outils(dossier, outils, lanceurs, local) -> list[dict]` (lien de la page pour un client de ce PC seulement) (`id, nom, aide, port, etat, lien, peut_arreter`).
+- `serveur.py` : `GET /outils`, `POST /outil/lance {"id"}`, `POST /outil/arrete {"id"}` ; corps d'un POST lu (4 Ko
+  au plus) avant le contrôle d'accès, et corps trop gros vidé (1 Mo au plus) avant le 413.
+- `plans.py` : résultat gardé 5 s.
+- `tests/faux_outil.py` : outil à page factice (`python -m outils_espresense.tests.faux_outil --port N`), qui dépose
+  sa fiche.
+- `.vscode/tasks.json` : tâche « Annuaire ESPresense », `runOn: folderOpen`.
+
+- [x] Job Object : bancs `test_arrete_petit_enfant_orphelin` (l'enfant meurt, le petit-enfant vit : `en_cours`
+  vrai, `arrete()` le tue) et `test_fermer_tue_le_job` ; rouge, code, vert. - preuve : outils_espresense/annuaire/lanceur.py (_nouveau_job, _en_cours par ActiveProcesses, TerminateJobObject) ; tests rouges puis verts ; le code de sortie lu par poll() corrige au passage (3 bancs rouges)
+- [x] Journal de compilation : bancs `test_journal_compile` (registre) et `test_etat_montre_le_journal` (lanceur,
+  journal ancien ignoré) ; volet « Journal de compilation » dans la tuile ; rouge, code, vert. - preuve : registre.journal, Lanceur.lance(cmd, journal), etat['journal'] ; page.html (volet-journal) ; 2 bancs rouges puis verts ; essai : /etat porte la cle journal
+- [x] Cache de `/plans` : banc `test_cache_cinq_secondes` (deux appels, un seul `node`) ; rouge, code, vert. - preuve : outils_espresense/annuaire/plans.py (_cache, DUREE_CACHE = 5) ; banc rouge puis vert
+- [x] Corps refusé vidé : bancs `test_post_distant_avec_corps_403` et `test_corps_reel_trop_gros_413` (2 Mo
+  envoyés, réponse 413 reçue) ; code, vert. - preuve : défaut reproduit : ConnectionAbortedError 10053 sur test_corps_trop_gros_413, puis test_corps_reel_trop_gros_413 rouge 1 passe sur 3 ; serveur.py (jette, corps lu avant le controle d'acces) ; 5 passes vertes sur 5
+- [x] Outil à page : bancs `test_annuaire_presence.py` (fiche vivante, PID mort supprimée, PID réutilisé refusé) et
+  serveur (`/outils` avec le faux outil : lancé, en marche avec son lien, arrêté) ; tuile générique dans la page ;
+  rouge, code, vert. - preuve : presence.py, registre.OutilPage et OUTILS_PAGE, routes /outils, /outil/lance, /outil/arrete, tests/faux_outil.py, page.html (rafraichitOutils) ; test_annuaire_presence.py 4 tests et TestOutilPage 3 tests, rouges (import) puis verts ; essai : /outils rend [] sur l'instance reelle
+- [x] Tâche VS Code : `.vscode/tasks.json` lu par `json`, commande essayée (second lancement : code 0) ; guide à jour. - preuve : .vscode/tasks.json (lu par node apres retrait des commentaires : « Annuaire ESPresense folderOpen ») ; `python -u -m outils_espresense.annuaire --sans-navigateur` -> « Annuaire deja lance », code 0 ; .vscode ignore par le .gitignore de l'amont : fichier ajoute par git add -f ; outils_docs/guides_outils/annuaire.md
+- [x] Suite entière verte, `verificateur-plans`, bilan mis à jour, `statut: clos`. - preuve : suite relancee par verificateur-plans : Ran 132 tests, OK ; verificateur-plans 2026-12-14 : six etapes d'A5 verifiees, un ecart (signature d'etat_outils dans le plan) corrige ; index --verifier code 0 ; Bilan reecrit ci-dessous
 
 ## Améliorations restantes
-- [ ] [projet] Tâche VS Code `runOn: folderOpen` qui lance l'annuaire (pas de `.vscode/` dans le dépôt aujourd'hui ; souhait connu côté Tasmota).
-- [ ] [projet] Pendant `compile` (25 min), montrer la fin de `build/<env>/build_outil.log` : `module.py` n'écrit rien avant la fin.
-- [ ] [projet] Genre « outil à page » du registre (port, présence par PID et heure de création, lancement et arrêt) avec le premier outil qui a sa page (`configurateur-env`).
-- [ ] [projet] Job Object Windows (les commandes meurent avec l'annuaire) ; aujourd'hui l'annuaire arrête sa commande en cours à sa fermeture normale seulement.
+- [x] [projet] Tâche VS Code `runOn: folderOpen` qui lance l'annuaire (pas de `.vscode/` dans le dépôt aujourd'hui ; souhait connu côté Tasmota). Fait en A5.
+- [x] [projet] Pendant `compile` (25 min), montrer la fin de `build/<env>/build_outil.log` : `module.py` n'écrit rien avant la fin. Fait en A5.
+- [x] [projet] Genre « outil à page » du registre (port, présence par PID et heure de création, lancement et arrêt) avec le premier outil qui a sa page (`configurateur-env`). Fait en A5.
+- [x] [projet] Job Object Windows (les commandes meurent avec l'annuaire) ; aujourd'hui l'annuaire arrête sa commande en cours à sa fermeture normale seulement. Couvre aussi les petits-enfants (esptool, idf.py) restés vivants après la mort de `module.py`, que « Arrêter » ne voit plus (relecture 2026-12-14). Fait en A5.
+- [x] [projet] Vider le corps d'un POST refusé (403, 413) avant de fermer, comme `serveur.jette` de WLED : sous Windows un RST pourrait effacer la réponse (plausible, non reproduit, relecture 2026-12-14). Fait en A5.
+- [x] [projet] `GET /plans` lance `node` à chaque appel : une page d'un autre site ouverte sur ce PC peut en multiplier les lancements (charge seulement, aucune donnée lue) ; cache court si cela gêne. Fait en A5.
+
+## Bilan
+
+Ce qui a marché :
+- Confirmation par l'entrée standard : `module.py` est resté intact, le différentiel affiché est celui que le même
+  processus applique ; essai réel sur la carte de la cuisine (`regle --mdp`, Annuler, rien écrit).
+- Page Plans branchée sur `index_plans.mjs` : un banc prouve les mêmes chiffres que `tasks/README.md`.
+- Relecture finale en contexte vierge : aucun contournement d'accès, et sept défauts réels corrigés avec leur banc.
+
+Ce qui a raté :
+- Le modèle WLED porté sans en-têtes anti-iframe : la page pouvait être cliquée depuis une iframe d'un autre site.
+- Un banc (console UTF-8) vert par hasard avant d'être rendu discriminant ; deux bancs (lanceur, tuile Module) écrits
+  après le code, rouge non observé.
+- `/graphify --update` relancé avant chaque commit (trois extractions, la dernière abandonnée) ; le hook
+  `garde_commit` a ensuite imposé un commit unique pour les corrections et la clôture.
+
+Règles retenues (remontées dans `tasks/lessons.md`, 2026-12-14) : en-têtes anti-iframe sur toute page d'outil qui
+lance une action ; un seul `/graphify --update`, à la clôture d'un plan.
+
+Rouvert le même jour pour A5 (les six améliorations, à la demande de l'utilisateur) :
+- Marché : le Job Object rend visibles et arrêtables les petits-enfants orphelins, et tout meurt avec l'annuaire ;
+  le RST d'un corps refusé non vidé, jugé « plausible » par la relecture, s'est reproduit (1 passe sur 3) puis a
+  disparu (5 sur 5) ; le genre « outil à page » est prêt pour `configurateur-env`, testé par un faux outil.
+- Raté : le nom de fiche du faux outil différait de celui du registre (banc rouge pour une raison de banc) ; la
+  clôture d'A1-A4 a précédé une demande qui la rouvrait, d'où une extraction graphify arrêtée de plus.
+
+Cases ouvertes : aucune. Les six cases reportées à la première clôture sont faites en A5 (« Améliorations
+restantes », chacune marquée « Fait en A5 »).

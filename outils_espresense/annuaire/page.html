@@ -30,7 +30,9 @@
   label { color: var(--doux); }
   #etat { margin: .6rem 0 .3rem; font-weight: 600; }
   #etat.ok { color: var(--ok); } #etat.ko { color: var(--ko); }
-  pre#console { background: #0b1020; color: #d1d5db; padding: .7rem; border-radius: 6px; height: 22rem; overflow: auto;
+  .grille { display: grid; gap: 1rem; margin-top: 1rem; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); }
+  pre#journal { max-height: 12rem; height: auto; }
+  pre#console, pre#journal { background: #0b1020; color: #d1d5db; padding: .7rem; border-radius: 6px; height: 22rem; overflow: auto;
                 white-space: pre-wrap; word-break: break-word; margin: 0; font-size: 13px; }
   .options { gap: 1.2rem; }
   .options label { color: var(--texte); }
@@ -76,7 +78,12 @@
         <button class="action" id="arreter" hidden>Arrêter</button>
       </div>
       <pre id="console" aria-label="Console de la commande"></pre>
+      <details id="volet-journal" hidden>
+        <summary>Journal de compilation (build/&lt;env&gt;/build_outil.log)</summary>
+        <pre id="journal" aria-label="Fin du journal de compilation"></pre>
+      </details>
     </div>
+    <div class="grille" id="outils-page"></div>
   </section>
   <section id="plans" hidden><div class="carte" id="liste-plans">Chargement…</div></section>
 </main>
@@ -135,7 +142,8 @@ async function poste(chemin, corps) {
 $("appliquer").onclick = () => poste("/repond", {oui: true});
 $("annuler").onclick = () => poste("/repond", {oui: false});
 $("arreter").onclick = () => {
-  if (confirm("Arrêter la commande en cours et tous ses sous-processus ?")) poste("/arrete", {});
+  if (confirm("Arrêter la commande en cours et tous ses sous-processus ?\n" +
+              "Un flash arrêté après l'effacement laisse le module vide : refaire alors un flash par câble.")) poste("/arrete", {});
 };
 
 function montreEtat(texte, classe = "") { $("etat").textContent = texte; $("etat").className = classe; }
@@ -151,8 +159,11 @@ async function rafraichit() {
   if (e.attend) montreEtat("Confirmation demandée : lire la console, puis Appliquer ou Annuler");
   else if (e.en_cours) montreEtat(`En cours : ${e.commande}`);
   else if (e.code === 0) montreEtat(`Terminé : ${e.commande}`, "ok");
-  else if (e.code === 2) montreEtat("Port série tenu par un autre programme (moniteur, autre outil) : le fermer puis relancer", "ko");
+  else if (e.code === 2) montreEtat("Échec (code 2) : port série tenu par un autre programme, ou commande refusée (voir la console)", "ko");
   else if (e.code != null) montreEtat(`Échec (code ${e.code}) : ${e.commande}`, "ko");
+  $("volet-journal").hidden = !e.journal;
+  if ($("journal").textContent !== e.journal) { $("journal").textContent = e.journal; $("journal").scrollTop = $("journal").scrollHeight; }
+  rafraichitOutils();
   const pied = $("reseau");
   pied.replaceChildren();
   pied.hidden = !e.liens_reseau.length;
@@ -190,6 +201,33 @@ async function chargePlans() {
     tout.push(det);
   }
   liste.replaceChildren(...tout);
+}
+
+// Outils a page (registre.OUTILS_PAGE) : une tuile chacun, lancer, ouvrir sa page, arreter s'il a ete lance d'ici.
+async function rafraichitOutils() {
+  let outils;
+  try { outils = await appel("/outils"); } catch { return; }
+  $("outils-page").replaceChildren(...outils.map(o => {
+    const c = el("div", null, {class: "carte"});
+    c.append(el("h2", o.nom), el("p", o.aide, {class: "aide"}),
+             el("div", o.etat === "marche" ? `En marche, port ${o.port}` + (o.lance_ailleurs ? " (lancé ailleurs)" : "")
+                                           : `Arrêté (port ${o.port})`, {class: "aide"}));
+    const l = el("div", null, {class: "ligne"});
+    if (o.etat === "marche" && o.lien) l.append(el("a", "Ouvrir", {href: o.lien, target: "_blank", rel: "noopener"}));
+    if (o.etat !== "marche" && !o.peut_arreter) {
+      const b = el("button", "Lancer", {class: "action"});
+      b.onclick = () => poste("/outil/lance", {id: o.id});
+      l.append(b);
+    }
+    if (o.peut_arreter) {
+      const b = el("button", "Arrêter", {class: "action"});
+      b.onclick = () => poste("/outil/arrete", {id: o.id});
+      l.append(b);
+    }
+    c.append(l);
+    if (o.etat !== "marche" && o.console) c.append(el("pre", o.console, {class: "aide"}));
+    return c;
+  }));
 }
 
 boutons();

@@ -1,28 +1,38 @@
 """Annuaire des outils ESPresense : python -m outils_espresense.annuaire [--port 7610] [--local] [--sans-navigateur]
 
-Guide : outils_docs/guides_outils/annuaire.md. Une page (page.html) qui lance l'outil de module (module.py) et montre
-la progression des plans. Acces : acces.py. Une commande a la fois : lanceur.py.
+Guide : outils_docs/guides_outils/annuaire.md. Une page (page.html) qui lance l'outil de module (module.py), lance et
+arrete les outils a page (registre.OUTILS_PAGE, presence.py) et montre la progression des plans. Acces : acces.py.
+Une commande a la fois par lanceur : lanceur.py.
 """
-import argparse, json, os, socket, threading, urllib.request, webbrowser
+import argparse, json, socket, threading, urllib.request, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from outils_espresense.annuaire import acces as ac, plans, registre
+from outils_espresense.annuaire import acces as ac, plans, presence, registre
 from outils_espresense.annuaire.acces import Acces
 from outils_espresense.annuaire.lanceur import Lanceur, Occupe
+from outils_espresense.annuaire.presence import dossier_donnees
 from outils_espresense.commun.idf import DEPOT
 
 PORT = 7610
 TAILLE_MAX = 4096
+VIDAGE_MAX = 64 * 1024 * 1024  # corps refuse vide jusqu'a cette taille ; au-dela (annonce absurde), connexion coupee
 PAGE = Path(__file__).with_name('page.html')
 SANS_PROXY = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # 127.0.0.1 : jamais de proxy
 
 
-def dossier_donnees() -> Path:
-    force = os.environ.get('OUTILS_ESPRESENSE_DOSSIER')
-    base = os.environ.get('LOCALAPPDATA') or str(Path.home() / 'AppData' / 'Local')
-    return Path(force) if force else Path(base) / 'outils_espresense'
+def jette(rfile, restant: int) -> None:
+    """Lit et jette le corps d'une requete refusee : fermer avec un corps non lu envoie sous Windows un RST qui efface la
+    reponse chez le client (WLED/outils_wled/commun/serveur.py:62). S'arrete au bout du flux ; delai ou coupure avales."""
+    try:
+        while restant > 0:
+            morceau = rfile.read(min(restant, 65536))
+            if not morceau:
+                break
+            restant -= len(morceau)
+    except OSError:
+        pass
 
 
 class _Serveur(ThreadingHTTPServer):
@@ -36,9 +46,25 @@ class _Serveur(ThreadingHTTPServer):
             self.socket.setsockopt(socket.SOL_SOCKET, exclusive, 1)
         super().server_bind()
 
+    def fermer(self) -> None:
+        """Arrete les outils a page lances d'ici (leur job les tuerait aussi a la sortie de l'annuaire)."""
+        for l in self.lanceurs.values():
+            l.fermer()
 
-def cree(port: int, lanceur: Lanceur, acces: Acces, racine: Path = DEPOT) -> ThreadingHTTPServer:
+
+def cree(port: int, lanceur: Lanceur, acces: Acces, racine: Path = DEPOT, outils: list | None = None) -> _Serveur:
     """Serveur lie a (acces.hote, port) ; OSError si le port est pris, meme par un autre programme."""
+    outils = registre.OUTILS_PAGE if outils is None else outils
+    lanceurs = {o.id: Lanceur(dossier_donnees(), nom=o.id) for o in outils}
+
+    def outil_demande(d: dict):
+        o = next((o for o in outils if isinstance(d.get('id'), str) and o.id == d['id']), None)
+        if o is None:
+            raise ValueError(f'outil inconnu : {d.get("id")!r}')
+        return o
+
+    def etat_outils(local: bool) -> list:
+        return presence.etat_outils(presence.dossier_presence(dossier_donnees()), outils, lanceurs, local)
 
     class Gestion(BaseHTTPRequestHandler):
         timeout = 30
@@ -51,6 +77,8 @@ def cree(port: int, lanceur: Lanceur, acces: Acces, racine: Path = DEPOT) -> Thr
             self.send_response(code)
             self.send_header('Content-Type', type_)
             self.send_header('Cache-Control', 'no-store')
+            self.send_header('X-Frame-Options', 'DENY')  # pas de page dans une iframe d'un autre site (clic leurre)
+            self.send_header('Content-Security-Policy', "frame-ancestors 'none'")
             self.send_header('Content-Length', str(len(corps)))
             self.end_headers()
             self.wfile.write(corps)
@@ -68,20 +96,23 @@ def cree(port: int, lanceur: Lanceur, acces: Acces, racine: Path = DEPOT) -> Thr
                     return self.repondre(200, plans.plans(racine))
                 except (RuntimeError, ValueError) as e:  # node absent ou en echec, sortie illisible
                     return self.repondre(500, {'erreur': str(e)})
+            if chemin == '/outils':
+                return self.repondre(200, etat_outils(ac.est_local(self.client_address)))
             if chemin == '/etat':
                 liens = acces.liens_reseau() if ac.est_local(self.client_address) else []
                 return self.repondre(200, {'annuaire': 'espresense', **lanceur.etat(), 'liens_reseau': liens})
             self.repondre(404, {'erreur': 'introuvable'})
 
         def do_POST(self):
+            n = self.headers.get('Content-Length', '0')
+            n = (int(n) if len(n) <= 9 else VIDAGE_MAX + 1) if n.isdigit() and n.isascii() else -1
+            if n < 0 or n > TAILLE_MAX:  # avant le controle d'acces : un 403 aussi doit trouver le corps vide
+                self.close_connection = True
+                self.repondre(400 if n < 0 else 413, {'erreur': 'corps refuse'})
+                return jette(self.rfile, n if 0 < n <= VIDAGE_MAX else 0)
+            corps = self.rfile.read(n)  # 4 Ko au plus, lu avant le controle pour la meme raison
             if not acces.controle(self):
                 return
-            n = self.headers.get('Content-Length', '0')
-            n = int(n) if n.isdigit() and n.isascii() else -1
-            if n < 0 or n > TAILLE_MAX:
-                self.close_connection = True
-                return self.repondre(400 if n < 0 else 413, {'erreur': 'corps refuse'})
-            corps = self.rfile.read(n)
             if self.headers.get('X-Annuaire') != '1' or not acces.origine_autorisee(self):
                 return self.repondre(403, {'erreur': 'origine ou en-tete X-Annuaire refuses'})
             try:
@@ -90,22 +121,37 @@ def cree(port: int, lanceur: Lanceur, acces: Acces, racine: Path = DEPOT) -> Thr
                     raise ValueError('objet JSON attendu')
                 chemin = urlsplit(self.path).path
                 if chemin == '/lance':
-                    lanceur.lance(registre.commande(racine, d.get('env'), d.get('action'), d.get('option', False)))
+                    cmd = registre.commande(racine, d.get('env'), d.get('action'), d.get('option', False))
+                    lanceur.lance(cmd, registre.journal(racine, d['env'], d['action']))
                 elif chemin == '/repond':
                     if not isinstance(d.get('oui'), bool):
                         raise ValueError('oui : true ou false attendu')
                     lanceur.repond(d['oui'])
                 elif chemin == '/arrete':
                     lanceur.arrete()
+                elif chemin == '/outil/lance':
+                    o = outil_demande(d)
+                    if next(e for e in etat_outils(True) if e['id'] == o.id)['etat'] == 'marche':
+                        raise Occupe(f'{o.nom} est deja en marche')
+                    lanceurs[o.id].lance(registre.commande_outil(o))
+                elif chemin == '/outil/arrete':
+                    o = outil_demande(d)
+                    if not lanceurs[o.id].etat()['en_cours']:
+                        raise Occupe(f'{o.nom} n a pas ete lance par l annuaire : l arreter la ou il tourne')
+                    lanceurs[o.id].arrete()
                 else:
                     return self.repondre(404, {'erreur': 'introuvable'})
             except Occupe as e:
                 return self.repondre(409, {'erreur': str(e)})
             except ValueError as e:  # json.JSONDecodeError en derive
                 return self.repondre(400, {'erreur': str(e)})
+            except OSError as e:  # Popen ou console impossible : une reponse plutot qu'une connexion coupee
+                return self.repondre(500, {'erreur': f'commande non lancee : {e}'})
             self.repondre(200, {'ok': True})
 
-    return _Serveur((acces.hote, port), Gestion)
+    srv = _Serveur((acces.hote, port), Gestion)
+    srv.lanceurs = lanceurs
+    return srv
 
 
 def est_annuaire(port: int) -> bool:
@@ -116,9 +162,15 @@ def est_annuaire(port: int) -> bool:
         return False
 
 
+def port_valide(texte: str) -> int:
+    if not texte.isdigit() or not 1024 <= int(texte) <= 65535:
+        raise argparse.ArgumentTypeError(f'port entre 1024 et 65535 attendu : {texte!r}')
+    return int(texte)
+
+
 def main(argv: list | None = None) -> int:
     p = argparse.ArgumentParser(description='Annuaire des outils ESPresense (guide : outils_docs/guides_outils/annuaire.md)')
-    p.add_argument('--port', type=int, default=PORT)
+    p.add_argument('--port', type=port_valide, default=PORT)
     p.add_argument('--local', action='store_true', help='ce PC seulement (pas d acces depuis le reseau)')
     p.add_argument('--sans-navigateur', action='store_true', help='ne pas ouvrir la page')
     a = p.parse_args(argv)
@@ -146,5 +198,6 @@ def main(argv: list | None = None) -> int:
         pass
     finally:
         lanceur.fermer()
+        srv.fermer()
         srv.server_close()
     return 0

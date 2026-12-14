@@ -1,8 +1,8 @@
-import contextlib, http.client, io, json, os, socket, sys, tempfile, threading, unittest
+import contextlib, http.client, io, json, os, socket, sys, tempfile, threading, time, unittest
 from pathlib import Path
 from unittest import mock
 
-from outils_espresense.annuaire import acces as ac, serveur
+from outils_espresense.annuaire import acces as ac, presence, registre, serveur
 from outils_espresense.annuaire.acces import Acces
 from outils_espresense.annuaire.lanceur import Lanceur
 from outils_espresense.tests.test_cenv import MODULE, ecrit
@@ -77,6 +77,33 @@ class TestServeur(Base):
     def test_corps_trop_gros_413(self):
         self.assertEqual(self.requete('POST', '/lance', {'env': 'x' * 5000})[0], 413)
 
+    def test_corps_reel_trop_gros_413(self):
+        for _ in range(3):  # le RST d'un corps non vide n'efface la reponse que de temps en temps
+            self.assertEqual(self.requete('POST', '/lance', {'env': 'x' * 2_000_000})[0], 413)
+
+    def test_page_interdite_en_iframe(self):
+        _, _, entetes = self.requete('GET', '/')
+        self.assertEqual(entetes['X-Frame-Options'], 'DENY')
+        self.assertIn("frame-ancestors 'none'", entetes['Content-Security-Policy'])
+
+    def test_lance_env_non_texte_400(self):
+        self.assertEqual(self.requete('POST', '/lance', {'env': [], 'action': 'compile'})[0], 400)
+
+    def test_content_length_geant_413(self):
+        c = http.client.HTTPConnection('127.0.0.1', self.acces.port, timeout=10)
+        c.putrequest('POST', '/lance', skip_host=True)
+        for k, v in (('Host', f'127.0.0.1:{self.acces.port}'), ('X-Annuaire', '1'), ('Content-Length', '9' * 5000)):
+            c.putheader(k, v)
+        c.endheaders()
+        self.assertEqual(c.getresponse().status, 413)
+        c.close()
+
+    def test_lance_origine_etrangere_rien_lance(self):
+        corps = {'env': ENV, 'action': 'compile', 'option': False}
+        self.assertEqual(self.requete('POST', '/lance', corps, Origin='http://attaquant.example')[0], 403)
+        self.assertEqual(self.requete('POST', '/lance', corps, **{'X-Annuaire': ''})[0], 403)
+        self.assertEqual((self.lanceur.etat()['commande'], self.lanceur.etat()['en_cours']), ('', False))
+
     def test_lance_occupe_409(self):
         self.lanceur.lance([sys.executable, '-c', 'import time; time.sleep(30)'])
         self.assertEqual(self.requete('POST', '/lance', {'env': ENV, 'action': 'compile', 'option': False})[0], 409)
@@ -115,9 +142,74 @@ class TestDistant(Base):
         self.assertEqual(self.requete('POST', '/arrete', {}, Cookie=cookie, Host=hote,
                                       Origin='http://attaquant.example')[0], 403)
 
+    def test_post_distant_avec_corps_403(self):
+        for _ in range(3):
+            self.assertEqual(self.requete('POST', '/lance', {'env': 'x' * 4000}, Host=f'192.168.0.2:{self.acces.port}')[0], 403)
+
+    def test_distant_sans_jeton_rien_lance(self):
+        corps = {'env': ENV, 'action': 'compile', 'option': False}
+        self.assertEqual(self.requete('POST', '/lance', corps, Host=f'192.168.0.2:{self.acces.port}')[0], 403)
+        self.assertEqual((self.lanceur.etat()['commande'], self.lanceur.etat()['en_cours']), ('', False))
+
     def test_distant_etat_sans_liens_reseau(self):
         cookie = f'{self.acces.cookie}={self.acces.jeton}'
         self.assertEqual(json.loads(self.requete('GET', '/etat', Cookie=cookie)[1])['liens_reseau'], [])
+
+
+class TestOutilPage(unittest.TestCase):
+    """Genre « outil a page » : l'annuaire lance un outil qui sert sa propre page et depose sa fiche de presence."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        p = mock.patch.dict(os.environ, {'OUTILS_ESPRESENSE_DOSSIER': self.tmp.name})  # herite par l'outil lance
+        p.start()
+        self.addCleanup(p.stop)
+        self.port_outil = port_libre()
+        outil = registre.OutilPage('faux', 'Faux outil', 'aide', 'outils_espresense.tests.faux_outil', self.port_outil)
+        self.acces = Acces(port_libre(), local=True)
+        self.srv = serveur.cree(self.acces.port, Lanceur(Path(self.tmp.name)), self.acces, outils=[outil])
+        threading.Thread(target=self.srv.serve_forever, daemon=True).start()
+
+    def tearDown(self):
+        self.srv.fermer()
+        self.srv.shutdown()
+        self.srv.server_close()
+        self.tmp.cleanup()
+
+    requete = Base.requete
+
+    def outil(self):
+        [o] = json.loads(self.requete('GET', '/outils')[1])
+        return o
+
+    def attendre(self, etat):
+        fin = time.monotonic() + 15
+        while time.monotonic() < fin and self.outil()['etat'] != etat:
+            time.sleep(0.1)
+        return self.outil()
+
+    def test_lance_ouvre_arrete(self):
+        self.assertEqual(self.outil()['etat'], 'arrete')
+        self.assertEqual(self.requete('POST', '/outil/lance', {'id': 'faux'})[0], 200)
+        o = self.attendre('marche')
+        self.assertEqual((o['etat'], o['lien'], o['peut_arreter']), ('marche', f'http://127.0.0.1:{self.port_outil}/', True))
+        c = http.client.HTTPConnection('127.0.0.1', self.port_outil, timeout=5)
+        c.request('GET', '/')
+        self.assertIn(b'faux outil', c.getresponse().read())
+        c.close()
+        self.assertEqual(self.requete('POST', '/outil/lance', {'id': 'faux'})[0], 409)  # deja en marche
+        self.assertEqual(self.requete('POST', '/outil/arrete', {'id': 'faux'})[0], 200)
+        self.assertEqual(self.attendre('arrete')['etat'], 'arrete')
+
+    def test_id_inconnu_400(self):
+        self.assertEqual(self.requete('POST', '/outil/lance', {'id': 'autre'})[0], 400)
+        self.assertEqual(self.requete('POST', '/outil/lance', {'id': ['faux']})[0], 400)
+
+    def test_arret_d_un_outil_lance_ailleurs_409(self):
+        presence.ecrire_fiche(presence.dossier_presence(Path(self.tmp.name)), 'Faux outil', self.port_outil)
+        o = self.outil()
+        self.assertEqual((o['etat'], o['lance_ailleurs'], o['peut_arreter']), ('marche', True, False))
+        self.assertEqual(self.requete('POST', '/outil/arrete', {'id': 'faux'})[0], 409)
 
 
 class TestMain(unittest.TestCase):
@@ -146,6 +238,14 @@ class TestMain(unittest.TestCase):
             srv.server_close()
         self.assertEqual(code, 0)
         ouvre.assert_called_once_with(f'http://127.0.0.1:{acces.port}/')
+
+    def test_port_hors_plage_sans_trace(self):
+        for port in ('70000', '0'):
+            erreur = io.StringIO()
+            with contextlib.redirect_stderr(erreur), self.assertRaises(SystemExit) as fin:
+                self.lancer('--port', port)
+            self.assertEqual(fin.exception.code, 2)
+            self.assertNotIn('Traceback', erreur.getvalue())
 
     def test_port_pris_par_un_autre_code_1(self):
         with socket.socket() as s:

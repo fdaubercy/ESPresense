@@ -29,6 +29,12 @@ class TestRegistre(unittest.TestCase):
         self.assertEqual(registre.commande(self.racine, ENV, 'flash', True)[-1], '--premier')
         self.assertEqual(registre.commande(self.racine, ENV, 'flash', False)[-2:], [ENV, 'flash'])
 
+    def test_journal_compile(self):
+        attendu = self.racine / 'build' / ENV / 'build_outil.log'
+        self.assertEqual(registre.journal(self.racine, ENV, 'compile'), attendu)
+        self.assertEqual(registre.journal(self.racine, ENV, 'flash'), attendu)  # le flash par URL compile d'abord
+        self.assertIsNone(registre.journal(self.racine, ENV, 'regle'))
+
     def test_refuse_env_inconnu(self):
         with self.assertRaisesRegex(ValueError, 'env'):
             registre.commande(self.racine, 'esp32-cave-inconnu', 'compile', False)
@@ -48,6 +54,13 @@ class TestRegistre(unittest.TestCase):
     def test_refuse_option_non_booleenne(self):
         with self.assertRaisesRegex(ValueError, 'option'):
             registre.commande(self.racine, ENV, 'regle', 'oui')
+
+    def test_refuse_env_non_texte(self):
+        for env in ([], {}, 3):
+            with self.assertRaisesRegex(ValueError, 'env'):
+                registre.commande(self.racine, env, 'compile', False)
+        with self.assertRaisesRegex(ValueError, 'action'):
+            registre.commande(self.racine, ENV, ['regle'], False)
 
     def test_refuse_texte_libre(self):
         with self.assertRaisesRegex(ValueError, 'env'):

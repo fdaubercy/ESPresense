@@ -1,0 +1,19 @@
+{
+  // Fork fdaubercy : l'annuaire des outils (port 7610) s'ouvre a chaque ouverture du dossier dans VS Code.
+  // Guide : outils_docs/guides_outils/annuaire.md. Deja lance : la tache ouvre seulement sa page et se termine.
+  // VS Code demande une fois d'autoriser les taches automatiques de ce dossier.
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Annuaire ESPresense",
+      "type": "process",
+      "command": "python",
+      "args": ["-u", "-m", "outils_espresense.annuaire"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "reveal": "silent", "panel": "dedicated", "showReuseMessage": false },
+      "runOptions": { "runOn": "folderOpen" }
+    }
+  ]
+}
