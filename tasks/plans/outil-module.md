@@ -2,7 +2,7 @@
 chantier: outil-module
 titre: Outil de module (sauvegarde, compilation, flash, Wi-Fi, réglages)
 objectif: Déployer et régler un module depuis son seul fichier .cenv par une commande python outils_espresense/module.py
-statut: actif
+statut: clos
 cree: 2026-12-13
 maj: 2026-12-14
 famille: outils
@@ -167,3 +167,16 @@ Produit : `module.py` (`argparse` : `env`, `action`, `--premier`, `--oui` pour n
 ## Vérification
 
 Bancs verts ; un déploiement complet de la cuisine (plan `module-cuisine`) est l'essai réel.
+
+## Bilan
+
+- Ce qui a marché : TDD tâche par tâche (52 bancs), compilation réelle par l'outil (1 551 264 octets, identique au build
+  manuel), port occupé essayé sur COM9, relecture finale par un relecteur neuf avant la fusion.
+- Ce qui a raté : le faux module acceptait ce que le firmware refuse (valeur vide renvoyée, types non vérifiés) ; 49
+  bancs verts cachaient deux pannes certaines (`flash` par URL, `regle`), trouvées par la relecture et corrigées
+  (commit 5913cdb).
+- Règle retenue : un faux d'appareil reproduit les refus du vrai et un banc part d'un vrai fichier du dépôt
+  (`tasks/lessons.md`, 2026-12-14).
+- Cases ouvertes : « Page de l'outil dans l'annuaire » reportée au plan `annuaire` (action A2, tuile « Module ») ; dix
+  défauts mineurs de la relecture notés sans correction (exceptions non journalisées, port 8266 déjà pris, écriture de
+  `valeurs.ini` non atomique, etc.), à reprendre au premier déploiement (plan `module-cuisine`).

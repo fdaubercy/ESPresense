@@ -1614,10 +1614,10 @@
     "semantic_hash": "d90760373fd971c1e10c25ddb3b14971"
   },
   "tasks/README.md": {
-    "mtime": 1797232662.3755562,
-    "seen": 1797232875.3299704,
-    "ast_hash": "dc01917a40d1e1fa96000b58a6cdebc9",
-    "semantic_hash": "dc01917a40d1e1fa96000b58a6cdebc9"
+    "mtime": 1797272208.814644,
+    "seen": 1797272521.4895508,
+    "ast_hash": "a82111f809aae0a78465a2acea49cf5c",
+    "semantic_hash": "a82111f809aae0a78465a2acea49cf5c"
   },
   "tasks/lessons.md": {
     "mtime": 1797233854.5543604,
@@ -1662,16 +1662,16 @@
     "semantic_hash": "37fabbd87f0639239ea1e3daa2e55ab2"
   },
   "tasks/plans/module-cuisine.md": {
-    "mtime": 1797232662.1096134,
-    "seen": 1797232875.3299704,
-    "ast_hash": "a0c9855aaeb65cbf3c81e4c66d3d3115",
-    "semantic_hash": "a0c9855aaeb65cbf3c81e4c66d3d3115"
+    "mtime": 1797272225.6614745,
+    "seen": 1797272521.4895508,
+    "ast_hash": "50cc6f709335da51b9cb255e4f95e264",
+    "semantic_hash": "50cc6f709335da51b9cb255e4f95e264"
   },
   "tasks/plans/outil-module.md": {
-    "mtime": 1797231964.6634333,
-    "seen": 1797232156.6448064,
-    "ast_hash": "955ac47b9617927f1d625ab8ed7ea401",
-    "semantic_hash": "955ac47b9617927f1d625ab8ed7ea401"
+    "mtime": 1797272208.2338855,
+    "seen": 1797272521.4895508,
+    "ast_hash": "9485e87407f57ed0170ebddd93ce5c48",
+    "semantic_hash": "9485e87407f57ed0170ebddd93ce5c48"
   },
   "tasks/plans/partitions.md": {
     "mtime": 1797200525.0808654,

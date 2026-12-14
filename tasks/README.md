@@ -7,7 +7,7 @@ Mise à jour seule dès qu'un plan change (extension VS Code) ; sans VS Code : `
 
 <!-- debut-index-plans : bloc regenere par .claude/hooks/index_plans.mjs, ne pas editer -->
 
-10 plans : 1 actif, 8 en-pause, 1 clos.
+10 plans : 0 actif, 8 en-pause, 2 clos.
 
 ### depot
 
@@ -31,7 +31,6 @@ Mise à jour seule dès qu'un plan change (extension VS Code) ; sans VS Code : `
 
 | Plan | Objectif | Avancement | Attend | Mis à jour |
 |---|---|---|---|---|
-| [outil-module](plans/outil-module.md) | Déployer et régler un module depuis son seul fichier .cenv par une commande python outils_espresense/module.py | 100 % (22/22) | — | 2026-12-14 |
 | [annuaire](plans/annuaire.md) | Une page locale qui liste, lance et arrête les outils du dépôt, sur le modèle allégé de l'annuaire WLED | 0 % (0/4), en pause | 1 à vous | 2026-12-14 |
 | [configurateur-env](plans/configurateur-env.md) | Créer ou modifier un .cenv dans une page à champs, listes, cases et volets, sans éditer le fichier à la main | 0 % (0/2), en pause | — | 2026-12-13 |
 | [etiquettes-qr](plans/etiquettes-qr.md) | Chaque module affiche et porte sur une étiquette un QR code de ses informations principales | 0 % (0/2), en pause | — | 2026-12-13 |
@@ -40,6 +39,7 @@ Mise à jour seule dès qu'un plan change (extension VS Code) ; sans VS Code : `
 
 ### Plans clos
 
+- outils (1) : [outil-module](plans/outil-module.md)
 - socle (1) : [socle-depot](plans/socle-depot.md)
 
 <!-- fin-index-plans -->

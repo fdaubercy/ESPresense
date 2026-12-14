@@ -39,3 +39,13 @@ seulement (effacement complet accordé le 2026-12-13). Env `esp32s3-rdc-cuisine`
 
 ## A4 : Mise à jour par le réseau
 - [ ] `module.py esp32s3-rdc-cuisine flash` (voie URL) : le module redémarre sur le nouveau binaire.
+
+## Améliorations restantes
+
+- [ ] [projet] Défauts mineurs de l'outil de module (relecture finale du 2026-12-14, plan `outil-module`), à corriger
+  s'ils gênent au déploiement : exceptions sorties en trace Python au lieu d'un message journalisé (port série absent,
+  port 8266 déjà pris, erreurs d'`environnement_idf`, `.cenv` en double clé) ; relance sans fin si le Python d'ESP-IDF
+  n'avait pas pyserial ; `ecrire_valeur` ne reconnaît ni `clé: valeur` ni la casse, écriture non atomique ;
+  `serial_log.py` sur un tube cp1252 (passer `PYTHONIOENCODING=utf-8`) ; serveur 8266 mono-thread sans délai ;
+  `redemarrer` coupé pendant la lecture pris pour un échec ; clés vides de `[reglages]` envoyées ; `purger` plante sur
+  un nom manuel, deux sauvegardes dans la même seconde s'écrasent ; `trouver_cenv` accepte un motif glob.
