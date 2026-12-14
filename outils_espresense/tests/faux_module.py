@@ -13,6 +13,8 @@ class FauxModule:
                                'hardware': {'led_1_pin': -1}}
         self.modele = modele if modele is not None else {'chip': 'esp32s3', 'settings': {}}
         self.requetes = []  # (methode, chemin avec requete, corps)
+        self.redemarrage = 'repond'  # /restart : 'repond', 'coupe' (connexion fermee) ou 'muet' (laissee ouverte)
+        self.libere = threading.Event()
         faux = self
 
         class Gestion(BaseHTTPRequestHandler):
@@ -54,8 +56,16 @@ class FauxModule:
                             return self.repondre(400, {'error': f'{k}: expected a number'})
                     changes = [{'key': k, 'from': tous.get(k), 'to': v} for k, v in envoye.items() if tous.get(k) != v]
                     return self.repondre(200, {'restart': bool(changes) and u.query != 'dry', 'changes': changes})
-                if u.path == '/restart':  # le vrai repond "Restarting..." en texte puis redemarre
-                    return self.repondre(200, {})
+                if u.path == '/restart':  # le vrai repond "Restarting..." en texte puis redemarre (esp_restart)
+                    if faux.redemarrage == 'muet':  # esp_restart sans FIN ni RST : le client attend son delai
+                        faux.libere.wait()
+                    if faux.redemarrage != 'repond':  # redemarre avant d'avoir envoye la reponse
+                        return
+                    self.send_response(200)
+                    self.send_header('Content-Type', 'text/plain')
+                    self.end_headers()
+                    self.wfile.write(b'Restarting...')
+                    return
                 page = u.path[len('/wifi/'):]
                 faux.pages.setdefault(page, {}).update(dict(parse_qsl(corps.decode())))
                 self.repondre(200, {'ok': True})
@@ -65,5 +75,6 @@ class FauxModule:
         threading.Thread(target=self.serveur.serve_forever, daemon=True).start()
 
     def arreter(self):
+        self.libere.set()
         self.serveur.shutdown()
         self.serveur.server_close()

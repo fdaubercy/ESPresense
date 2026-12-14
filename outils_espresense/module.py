@@ -22,11 +22,12 @@ from outils_espresense.commun.secrets import (CLES_MOT_DE_PASSE, CLES_SENSIBLES,
 
 ACTIONS = ('sauvegarde', 'compile', 'flash', 'wifi', 'regle')
 INI = DEPOT / 'secrets' / 'valeurs.ini'
+RELANCE = 'OUTILS_ESPRESENSE_RELANCE'  # pose dans l'outil relance par le Python d'ESP-IDF : une seule relance
 
 
-def journaliser(cenv: Cenv, action: str, resultat: str, secrets: dict, quand: datetime | None = None) -> None:
+def journaliser(chemin_cenv: Path, action: str, resultat: str, secrets: dict, quand: datetime | None = None) -> None:
     ligne = f'- {(quand or datetime.now()):%Y-%m-%d %H:%M} | {action} | {masquer(resultat, secrets, frozenset())}\n'
-    with open(cenv.chemin.parent / 'journal.md', 'a', encoding='utf-8') as f:
+    with open(chemin_cenv.parent / 'journal.md', 'a', encoding='utf-8') as f:
         f.write(ligne)
 
 
@@ -39,7 +40,7 @@ def _sauvegarde_auto(cenv: Cenv, origine: str, secrets: dict) -> Path:
 def regler(cenv: Cenv, secrets: dict, confirmer, mdp: bool = False) -> str:
     """[reglages] du .cenv vers le module : essai (?dry), diff masque, confirmation, puis seulement les cles changees.
     Les mots de passe (masques par le firmware, donc incomparables) ne partent qu'avec mdp=True, par /wifi/main."""
-    valeurs = resoudre(cenv.reglages, secrets)
+    valeurs = resoudre({k: v for k, v in cenv.reglages.items() if v}, secrets)  # cle vide (room =) : non envoyee
     modele = typer({k: v for k, v in valeurs.items() if k not in CLES_MOT_DE_PASSE}, lire_types(cenv.adresse))
     secrets_mdp = {k: v for k, v in valeurs.items() if k in CLES_MOT_DE_PASSE} if mdp else {}
     changes = essayer_modele(cenv.adresse, modele)
@@ -105,28 +106,36 @@ def main(argv: list | None = None) -> int:
     p.add_argument('--oui', action='store_true', help='ne pas demander de confirmation')
     p.add_argument('--mdp', action='store_true', help='regle : envoyer aussi mqtt_user et mqtt_pass')
     a = p.parse_args(argv)
-    if a.action == 'wifi' and importlib.util.find_spec('serial') is None:
-        # pyserial n'est que dans le venv d'ESP-IDF : relancer l'outil avec son Python
-        return subprocess.call([str(python_idf(environnement_idf())), __file__, *argv], env=sans_msys(dict(os.environ)))
+    chemin = None
     try:
-        cenv = lire_cenv(trouver_cenv(a.env, DEPOT))
+        chemin = trouver_cenv(a.env, DEPOT)
+        cenv = lire_cenv(chemin)
         secrets = charger_valeurs(INI)
         if cenv.adresse.startswith(PREFIXE):
             cenv.adresse = resoudre({'adresse': cenv.adresse}, secrets)['adresse']
     except (FileNotFoundError, KeyError, ValueError) as e:  # messages sans valeur secrete (noms seulement)
         print(f'echec : {e}')
+        if chemin:  # .cenv trouve mais illisible, ou secrets illisibles : l'echec va aussi dans son journal
+            journaliser(chemin, a.action, f'echec : {e}', {})
         return 1
     try:
+        if a.action == 'wifi' and importlib.util.find_spec('serial') is None:
+            if os.environ.get(RELANCE):
+                raise RuntimeError(f'pyserial absent de {sys.executable} (Python d ESP-IDF) : pip install pyserial')
+            # pyserial n'est que dans le venv d'ESP-IDF : relancer l'outil avec son Python (il journalise lui-meme)
+            return subprocess.call([str(python_idf(environnement_idf())), __file__, *argv],
+                                   env=sans_msys({**os.environ, RELANCE: '1'}))
         resultat = executer(cenv, a.action, secrets, (lambda t: True) if a.oui else demander, a.premier, a.mdp)
     except PortOccupe as e:
         print(e)
         return 2
-    except (ModuleInjoignable, RuntimeError, KeyError, ValueError, TimeoutError) as e:
+    # OSError : port serie absent (pyserial), export.ps1 introuvable ; CalledProcessError : export.ps1 en echec
+    except (ModuleInjoignable, RuntimeError, KeyError, ValueError, OSError, subprocess.CalledProcessError) as e:
         resultat = f'echec : {e}'
-        journaliser(cenv, a.action, resultat, secrets)
+        journaliser(cenv.chemin, a.action, resultat, secrets)
         print(masquer(resultat, secrets, frozenset()))
         return 1
-    journaliser(cenv, a.action, resultat, secrets)
+    journaliser(cenv.chemin, a.action, resultat, secrets)
     print(masquer(resultat, secrets, frozenset()))
     return 0
 

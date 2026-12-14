@@ -5,3 +5,4 @@
 - 2026-12-14 20:23 | regle | rien a changer
 - 2026-12-14 20:24 | sauvegarde | sauvegarde 20261214-202401_manuelle.json
 - 2026-12-14 20:27 | ecoute MQTT | 60 s (fin 20:27) depuis le PC, compte des modules, lecture seule : 14 messages sur 11 topics de espresense/rooms/cuisine/ (absorption, arduino_ota, auto_update, led_1, max_distance, name, prerelease, rx_offset_rssi, status, telemetry x4, tx_ref_rssi)
+- 2026-12-14 20:52 | flash | flash par URL ; module revenu, version non verifiable (binaire sans FW_VERSION)

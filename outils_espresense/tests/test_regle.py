@@ -68,15 +68,30 @@ class TestRegle(unittest.TestCase):
         # configparser ne rend que des chaines : auto_update = false doit partir en booleen JSON
         from outils_espresense.commun.cenv import lire_cenv
         base = lire_cenv(Path('modules/base/esp32s3-base.cenv'))
-        self.cenv.reglages = {k: v for k, v in base.reglages.items() if v}  # room vide dans le modele
+        self.cenv.reglages = base.reglages  # room vide dans le modele : ni envoyee ni videe sur le module
         regler(self.cenv, SECRETS, self.confirmer(True))
         envoye = json.loads([c for m, ch, c in self.m.requetes if ch == '/json/template?dry'][0])['settings']
         self.assertIs(envoye['auto_update'], False)
+        self.assertNotIn('room', envoye)
         self.assertIn('auto_update : True -> False', self.affiche[0])
 
+    def test_cles_vides_ignorees(self):
+        # ref_rssi vide : le firmware refuse "" pour un nombre (settingFromJson : expected an integer)
+        self.cenv.reglages = {'room': '', 'ref_rssi': '', 'mqtt_user': 'espresense'}
+        self.assertEqual(regler(self.cenv, SECRETS, self.confirmer(True)), 'rien a changer')
+        self.assertEqual(self.m.pages['main']['room'], 'Cuisine')
+
+    def test_redemarrage_coupe_pendant_la_reponse(self):
+        # mots de passe seuls : redemarrage demande ; le vrai module redemarre parfois avant de repondre
+        self.m.redemarrage = 'coupe'
+        self.cenv.reglages = {'room': 'Cuisine', 'mqtt_user': 'espresense', 'mqtt_pass': '@secret:mqtt_pass'}
+        self.assertEqual(regler(self.cenv, SECRETS, self.confirmer(True), mdp=True),
+                         '0 reglage(s) change(s), mots de passe envoyes')
+        self.assertIn('/restart', [c for c, _ in self.posts()])
+
     def test_journal_sans_secret(self):
-        journaliser(self.cenv, 'regle', 'broker-maison.lan joint', SECRETS, datetime(2026, 12, 14, 9, 5))
-        journaliser(self.cenv, 'compile', '1551264 octets', SECRETS, datetime(2026, 12, 14, 9, 6))
+        journaliser(self.cenv.chemin, 'regle', 'broker-maison.lan joint', SECRETS, datetime(2026, 12, 14, 9, 5))
+        journaliser(self.cenv.chemin, 'compile', '1551264 octets', SECRETS, datetime(2026, 12, 14, 9, 6))
         texte = (Path(self.tmp.name) / 'journal.md').read_text(encoding='utf-8')
         self.assertEqual(texte, '- 2026-12-14 09:05 | regle | @secret:mqtt_host joint\n'
                                 '- 2026-12-14 09:06 | compile | 1551264 octets\n')

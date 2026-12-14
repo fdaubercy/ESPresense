@@ -1,5 +1,5 @@
 """Flash d'un module : par cable (premier passage) ou par URL servie depuis le PC (reglage `update` du firmware)."""
-import os, re, socket, subprocess, threading, time, urllib.request
+import http.client, os, re, socket, subprocess, threading, time, urllib.error, urllib.request
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
@@ -10,6 +10,7 @@ from .secrets import PREFIXE, ecrire_valeur
 
 ATTENTE = 120  # secondes : telechargement, ecriture et redemarrage du module
 SECONDES_JOURNAL = 20
+DELAI_CLIENT = 30  # secondes par lecture ou envoi du serveur 8266 (l'ESP ecrit sa flash en telechargeant)
 
 
 def ip_dans_journal(texte: str) -> str | None:
@@ -53,6 +54,8 @@ class ServeurUnique:
         servi = self.servi
 
         class Gestion(BaseHTTPRequestHandler):
+            timeout = DELAI_CLIENT  # serveur mono-thread : un client muet ne bloque le service que ce temps-la
+
             def log_message(self, format, *args):
                 pass
 
@@ -64,11 +67,15 @@ class ServeurUnique:
                 self.send_header('Content-Type', 'application/octet-stream')
                 self.send_header('Content-Length', str(len(donnees)))
                 self.end_headers()
-                self.wfile.write(donnees)
+                for i in range(0, len(donnees), 65536):  # le delai vaut par envoi : par morceaux, pas sur tout le binaire
+                    self.wfile.write(donnees[i:i + 65536])
                 servi.set()
                 threading.Thread(target=self.server.shutdown, daemon=True).start()
 
-        self.httpd = HTTPServer(('', port), Gestion)
+        try:
+            self.httpd = HTTPServer(('', port), Gestion)
+        except OSError as e:  # WinError 10013/10048 : ne nomme pas le port
+            raise RuntimeError(f'port {port} deja pris sur le PC (autre mise a jour en cours ?) : {e}') from None
         self.port = self.httpd.server_address[1]
         self.fil = threading.Thread(target=self._tourner, daemon=True)
         self.fil.start()
@@ -88,6 +95,12 @@ def redemarrer(adresse: str) -> None:
     try:
         urllib.request.urlopen(urllib.request.Request(f'http://{adresse}/restart', data=b'', method='POST'),
                                timeout=DELAI).read()
+    except urllib.error.URLError as e:  # connexion refusee ou sans reponse : la requete n'est pas arrivee
+        raise ModuleInjoignable(f'{adresse} injoignable ({getattr(e, "reason", e)})') from None
+    except (ConnectionError, TimeoutError, http.client.IncompleteRead):
+        # requete envoyee (urllib n'enveloppe pas les erreurs de getresponse) : le module a redemarre avant de finir
+        # sa reponse (esp_restart, HttpWebServer.cpp:294), connexion coupee ou laissee sans reponse
+        pass
     except OSError as e:
         raise ModuleInjoignable(f'{adresse} injoignable ({e})') from None
 
@@ -124,8 +137,8 @@ def flasher_cable(cenv: Cenv, effacer: bool) -> str | None:
     # tools/serial_log.py (amont) ouvre le port DTR et RTS bas : pas de reset a l'ouverture
     idf = environnement_idf()
     journal = subprocess.run([str(python_idf(idf)), str(DEPOT / 'tools' / 'serial_log.py'), cenv.port,
-                              str(SECONDES_JOURNAL)], capture_output=True, text=True, errors='replace',
-                             env=sans_msys({**os.environ, **idf})).stdout
+                              str(SECONDES_JOURNAL)], capture_output=True, text=True, encoding='utf-8',
+                             errors='replace', env=sans_msys({**os.environ, **idf, 'PYTHONIOENCODING': 'utf-8'})).stdout
     (dossier / 'serie_outil.log').write_text(journal, encoding='utf-8')
     ip = ip_dans_journal(journal)
     if ip:

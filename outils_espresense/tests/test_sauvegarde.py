@@ -48,6 +48,28 @@ class TestSauvegarde(unittest.TestCase):
         self.assertEqual(lu['modele']['chip'], 'esp32s3')
         self.assertNotIn('irk-de-test', texte)  # IRK d'un telephone : permettrait de le suivre (depot public)
 
+    def test_meme_seconde_sans_ecrasement(self):
+        m = FauxModule()
+        try:
+            cenv = Cenv('esp32s3-rdc-cuisine', self.dossier / 'esp32s3-rdc-cuisine.cenv', 'esp32s3', 'COM9', 'rdc',
+                        'cuisine', m.adresse, {}, {}, {})
+            f1 = sauvegarder(cenv, 'avant-reglage', {}, MAINTENANT)
+            f2 = sauvegarder(cenv, 'avant-reglage', {}, MAINTENANT)
+        finally:
+            m.arreter()
+        self.assertNotEqual(f1, f2)
+        self.assertEqual(f2.name, nom_sauvegarde('avant-reglage', MAINTENANT + timedelta(seconds=1)))  # purgeable
+        self.assertTrue(f1.exists() and f2.exists())
+
+    def test_purge_ignore_les_noms_poses_a_la_main(self):
+        poses = [self.dossier / n for n in ('copie_avant-flash.json', 'avant-test_manuelle.json', 'notes.json')]
+        for f in poses:
+            f.write_text('{}', encoding='utf-8')
+        for i in range(8):
+            creer(self.dossier, MAINTENANT - timedelta(days=200 + i), 'avant-flash')
+        self.assertEqual(len(purger(self.dossier, MAINTENANT)), 3)
+        self.assertTrue(all(f.exists() for f in poses))
+
     def test_purge_garde_manuelles(self):
         vieille = creer(self.dossier, MAINTENANT - timedelta(days=400), 'manuelle')
         for i in range(8):

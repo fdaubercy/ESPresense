@@ -62,6 +62,20 @@ class TestCenv(unittest.TestCase):
             self.assertEqual(trouver_cenv('esp32s3-rdc-cuisine', Path(d)), p)
             with self.assertRaises(FileNotFoundError):
                 trouver_cenv('esp32-cave-absent', Path(d))
+            for motif in ('esp32s3-*', 'esp32s3-rdc-cuisin?', 'esp32s3-rdc-[c]uisine', '../cuisine/esp32s3-rdc-cuisine'):
+                with self.assertRaises(ValueError):  # sinon un motif glob prendrait un autre module
+                    trouver_cenv(motif, Path(d))
+
+    def test_refuse_cle_en_double(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = ecrit(d, 'modules/rdc/cuisine/esp32s3-rdc-cuisine.cenv',
+                      MODULE.format(base='esp32s3').replace('room = Cuisine', 'room = Cuisine\nroom = Salon'))
+            with self.assertRaises(ValueError) as e:  # configparser.DuplicateOptionError sinon : trace Python
+                lire_cenv(p)
+            self.assertIn('room', str(e.exception))
+            p.write_text(MODULE.format(base='esp32s3') + '[wifi]\n', encoding='utf-8')
+            with self.assertRaises(ValueError):  # DuplicateSectionError
+                lire_cenv(p)
 
 
 if __name__ == '__main__':

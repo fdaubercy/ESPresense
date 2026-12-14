@@ -1,5 +1,6 @@
 """Lecture du fichier .cenv d'un module ESPresense (format : docs/superpowers/specs/2026-12-13-squelette-depot-design.md)."""
 import configparser
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -24,7 +25,10 @@ def lire_cenv(chemin: Path) -> Cenv:
     chemin = Path(chemin)
     lu = configparser.ConfigParser(inline_comment_prefixes=(';',), interpolation=None)
     lu.optionxform = str  # type: ignore[method-assign]  # garder la casse des defines de [compilation]
-    lu.read(chemin, encoding='utf-8')
+    try:
+        lu.read(chemin, encoding='utf-8')
+    except configparser.Error as e:  # cle ou section en double ; le .cenv est public, son texte peut sortir
+        raise ValueError(f'{chemin.name} : {e}') from None
     manque = [s for s in SECTIONS if not lu.has_section(s)]
     if manque:
         raise ValueError(f'{chemin.name} : section(s) manquante(s) {", ".join(manque)}')
@@ -39,6 +43,8 @@ def lire_cenv(chemin: Path) -> Cenv:
 
 
 def trouver_cenv(env: str, racine: Path) -> Path:
+    if not re.fullmatch(r'[\w-]+', env):  # ni motif glob (* ? [ ]) ni chemin (/ \ ..)
+        raise ValueError(f'nom d env invalide : {env!r} (lettres, chiffres, - et _ seulement)')
     trouves = list(Path(racine).glob(f'modules/*/*/{env}.cenv'))
     if not trouves:
         raise FileNotFoundError(f'aucun modules/<etage>/<local>/{env}.cenv sous {racine}')

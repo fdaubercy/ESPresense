@@ -7,7 +7,7 @@ Mise à jour seule dès qu'un plan change (extension VS Code) ; sans VS Code : `
 
 <!-- debut-index-plans : bloc regenere par .claude/hooks/index_plans.mjs, ne pas editer -->
 
-10 plans : 1 actif, 7 en-pause, 2 clos.
+10 plans : 0 actif, 7 en-pause, 3 clos.
 
 ### depot
 
@@ -21,12 +21,6 @@ Mise à jour seule dès qu'un plan change (extension VS Code) ; sans VS Code : `
 |---|---|---|---|---|
 | [berry-etude](plans/berry-etude.md) | Décider, par un essai jetable, si un moteur Berry sur ESP32-S3 avec PSRAM apporte assez pour être intégré | 0 % (0/2), en pause | 1 sur carte | 2026-12-13 |
 
-### modules
-
-| Plan | Objectif | Avancement | Attend | Mis à jour |
-|---|---|---|---|---|
-| [module-cuisine](plans/module-cuisine.md) | Le module de la cuisine publie la présence BLE de la pièce sur le broker, réglé et sauvegardé depuis son .cenv | 75 % (6/7) | 1 sur carte | 2026-12-14 |
-
 ### outils
 
 | Plan | Objectif | Avancement | Attend | Mis à jour |
@@ -39,6 +33,7 @@ Mise à jour seule dès qu'un plan change (extension VS Code) ; sans VS Code : `
 
 ### Plans clos
 
+- modules (1) : [module-cuisine](plans/module-cuisine.md)
 - outils (1) : [outil-module](plans/outil-module.md)
 - socle (1) : [socle-depot](plans/socle-depot.md)
 

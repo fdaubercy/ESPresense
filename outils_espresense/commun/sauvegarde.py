@@ -27,9 +27,15 @@ def sauvegarder(cenv: Cenv, origine: str, secrets: dict | None = None, quand: da
     etat = masquer({'reglages': lire_reglages(cenv.adresse), 'modele': lire_modele(cenv.adresse)}, secrets)
     dossier = cenv.chemin.parent / 'sauvegardes'
     dossier.mkdir(exist_ok=True)
-    chemin = dossier / nom_sauvegarde(origine, quand or datetime.now())
-    chemin.write_text(json.dumps(etat, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
-    return chemin
+    quand = quand or datetime.now()
+    while True:  # deux sauvegardes dans la meme seconde : la seconde suivante, jamais d'ecrasement
+        chemin = dossier / nom_sauvegarde(origine, quand)
+        try:
+            with open(chemin, 'x', encoding='utf-8') as f:
+                f.write(json.dumps(etat, indent=2, ensure_ascii=False) + '\n')
+            return chemin
+        except FileExistsError:
+            quand += timedelta(seconds=1)
 
 
 def purger(dossier: Path, maintenant: datetime) -> list:
@@ -38,7 +44,10 @@ def purger(dossier: Path, maintenant: datetime) -> list:
     for f in dossier.glob('*_*.json'):
         horodatage, _, origine = f.stem.partition('_')
         if origine in ORIGINES and origine != 'manuelle':
-            autos.append((datetime.strptime(horodatage, FORMAT), f))
+            try:
+                autos.append((datetime.strptime(horodatage, FORMAT), f))
+            except ValueError:  # nom pose a la main, hors format : jamais purge
+                pass
     autos.sort(reverse=True)
     supprimees = [f for quand, f in autos[GARDER_AUTO:] if maintenant - quand > timedelta(days=JOURS_MAX)]
     for f in supprimees:

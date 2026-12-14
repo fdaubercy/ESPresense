@@ -1,7 +1,12 @@
-import tempfile, unittest, urllib.error, urllib.request
+import os, socket, sys, tempfile, unittest, urllib.error, urllib.request
 from pathlib import Path
+from unittest import mock
 
-from outils_espresense.commun.flash import ServeurUnique, annoncer_url, ecrire_adresse, ip_dans_journal
+from outils_espresense.commun import flash
+from outils_espresense.commun.cenv import Cenv
+from outils_espresense.commun.flash import (ServeurUnique, annoncer_url, ecrire_adresse, flasher_cable, ip_dans_journal,
+                                            redemarrer)
+from outils_espresense.commun.module_http import ModuleInjoignable
 from outils_espresense.tests.faux_module import FauxModule
 
 # Format de main/main.cpp:293-294 (Log.print("IP address:   ") puis l'IP) ; a remplacer par une ligne d'un vrai
@@ -38,6 +43,65 @@ class TestFlash(unittest.TestCase):
                     urllib.request.urlopen(f'http://127.0.0.1:{s.port}/esp32s3-rdc-cuisine.bin', timeout=2)
             finally:
                 s.arreter()
+
+    def test_client_muet_ne_bloque_pas(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            binaire = Path(tmp) / 'espresense.bin'
+            binaire.write_bytes(b'\xe9' * 200000)
+            with mock.patch.object(flash, 'DELAI_CLIENT', 1):
+                s = ServeurUnique(binaire, 0, 'm.bin')
+            muet = socket.create_connection(('127.0.0.1', s.port))  # connecte, n'envoie rien
+            try:
+                lu = urllib.request.urlopen(f'http://127.0.0.1:{s.port}/m.bin', timeout=10).read()
+                self.assertEqual(lu, binaire.read_bytes())
+            finally:
+                muet.close()
+                s.arreter()
+
+    def test_port_deja_pris(self):
+        with socket.socket() as pris, tempfile.TemporaryDirectory() as tmp:
+            pris.bind(('', 0))
+            pris.listen()
+            binaire = Path(tmp) / 'espresense.bin'
+            binaire.write_bytes(b'\xe9')
+            with self.assertRaises(RuntimeError) as e:
+                ServeurUnique(binaire, pris.getsockname()[1], 'm.bin')
+            self.assertIn(f'port {pris.getsockname()[1]} deja pris', str(e.exception))
+
+    def test_redemarrer(self):
+        m = FauxModule()
+        try:
+            redemarrer(m.adresse)  # repond "Restarting..." puis redemarre
+            m.redemarrage = 'coupe'
+            redemarrer(m.adresse)  # redemarre avant de repondre : attendu, pas un echec
+            m.redemarrage = 'muet'
+            with mock.patch.object(flash, 'DELAI', 0.5):
+                redemarrer(m.adresse)  # le cas probable : l'ESP disparait sans fermer la connexion
+        finally:
+            m.arreter()
+        with socket.socket() as libre:  # port ferme : connexion refusee, la requete n'est pas partie
+            libre.bind(('127.0.0.1', 0))
+            port = libre.getsockname()[1]
+        with self.assertRaises(ModuleInjoignable):
+            redemarrer(f'127.0.0.1:{port}')
+
+    def test_journal_serie_en_utf8(self):
+        # serial_log.py ecrit le decodage du flux serie (U+FFFD sur le bruit du demarrage) : un tube cp1252 le tue
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            (d / 'tools').mkdir()
+            (d / 'tools' / 'serial_log.py').write_text(
+                "import sys\nsys.stdout.write('\\ufffd\\u00e9 boot\\nIP address:   10.0.0.42\\n')\n", encoding='utf-8')
+            cenv = Cenv('esp32s3-rdc-cuisine', d / 'm.cenv', 'esp32s3', 'COM99', 'rdc', 'cuisine', '', {}, {}, {})
+            (d / 'build' / cenv.env).mkdir(parents=True)
+            with mock.patch.object(flash, 'DEPOT', d), mock.patch.object(flash, 'idf_py'), \
+                    mock.patch.object(flash, 'environnement_idf', return_value={}), \
+                    mock.patch.object(flash, 'python_idf', return_value=Path(sys.executable)), \
+                    mock.patch.dict(os.environ, {'PYTHONUTF8': '0'}), \
+                    mock.patch.object(flash, 'ecrire_adresse') as ecrit:  # jamais le vrai secrets/valeurs.ini
+                self.assertEqual(flasher_cable(cenv, effacer=True), '10.0.0.42')
+            ecrit.assert_called_once_with(cenv.chemin, cenv.env, '10.0.0.42')
+            self.assertIn('é boot', (d / 'build' / cenv.env / 'serie_outil.log').read_text(encoding='utf-8'))
 
     def test_ip_extraite_du_journal(self):
         self.assertEqual(ip_dans_journal(JOURNAL), '10.0.0.42')

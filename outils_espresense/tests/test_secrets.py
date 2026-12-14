@@ -1,7 +1,9 @@
 import tempfile, unittest
 from pathlib import Path
+from unittest import mock
 
-from outils_espresense.commun.secrets import CLES_MOT_DE_PASSE, CLES_SENSIBLES, charger_valeurs, masquer, resoudre
+from outils_espresense.commun.secrets import (CLES_MOT_DE_PASSE, CLES_SENSIBLES, charger_valeurs, ecrire_valeur, masquer,
+                                              resoudre)
 
 SECRETS = {'mqtt_pass': 'mdp-mqtt-de-test', 'wifi_maison_ssid': 'reseau-de-test', 'mqtt_host': 'broker-test.lan'}
 
@@ -12,6 +14,39 @@ class TestSecrets(unittest.TestCase):
             p = Path(d) / 'valeurs.ini'
             p.write_text('[valeurs]\nmqtt_pass = abc\nvide =\n', encoding='utf-8')
             self.assertEqual(charger_valeurs(p), {'mqtt_pass': 'abc', 'vide': ''})
+
+    def test_valeurs_illisibles_sans_fuite(self):
+        # le message de configparser recopie la ligne fautive : ce serait un secret affiche
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / 'valeurs.ini'
+            p.write_text('[valeurs]\nligne-secrete-sans-egal\n', encoding='utf-8')
+            with self.assertRaises(KeyError) as e:
+                charger_valeurs(p)
+            self.assertNotIn('ligne-secrete', str(e.exception))
+            p.write_text('[valeurs]\nmqtt_pass = abc\nmqtt_pass = abc\n', encoding='utf-8')
+            with self.assertRaises(KeyError):
+                charger_valeurs(p)
+
+    def test_ecrit_comme_configparser_lit(self):
+        # configparser accepte « cle: valeur » et met les cles en minuscules : la ligne existante est remplacee
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / 'valeurs.ini'
+            p.write_text('[valeurs]\n; Adresse_M = commentaire garde\nAdresse_M: 10.0.0.1\nautre = 10.0.0.1:80\n',
+                         encoding='utf-8')
+            ecrire_valeur(p, 'adresse_m', '10.0.0.42')
+            self.assertEqual(p.read_text(encoding='utf-8'),
+                             '[valeurs]\n; Adresse_M = commentaire garde\nadresse_m = 10.0.0.42\nautre = 10.0.0.1:80\n')
+            self.assertEqual(charger_valeurs(p), {'adresse_m': '10.0.0.42', 'autre': '10.0.0.1:80'})
+            self.assertEqual([f.name for f in Path(d).iterdir()], ['valeurs.ini'])  # pas de fichier temporaire laisse
+
+    def test_ecriture_coupee_garde_le_fichier(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / 'valeurs.ini'
+            p.write_text('[valeurs]\nmqtt_pass = abc\n', encoding='utf-8')
+            with mock.patch('outils_espresense.commun.secrets.os.replace', side_effect=OSError('coupure')):
+                with self.assertRaises(OSError):
+                    ecrire_valeur(p, 'adresse_m', '10.0.0.42')
+            self.assertEqual(p.read_text(encoding='utf-8'), '[valeurs]\nmqtt_pass = abc\n')
 
     def test_resout_reference(self):
         self.assertEqual(resoudre({'mqtt_pass': '@secret:mqtt_pass', 'room': 'Cuisine'}, SECRETS),
