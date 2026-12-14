@@ -21,3 +21,10 @@ dependencies.lock*
 test/deps/build/
 test/deps/managed_components/
 test/deps/dependencies.lock*
+
+# Fork fdaubercy : graphify. La carte (graph.json, rapport, html, manifest) est suivie ; cache et chemins du poste non.
+/graphify-out/cache/
+/graphify-out/.graphify_python
+/graphify-out/.graphify_root
+/graphify-out/.graphify_*.json
+!/graphify-out/.graphify_labels.json

@@ -1,0 +1,4 @@
+#!/bin/sh
+# Refuse le commit si un secret connu ou un motif de secret part en clair, ou si un fichier protege n est pas chiffre.
+# Active par : git config core.hooksPath scripts/git-hooks
+PYTHONIOENCODING=utf-8 exec python "$(git rev-parse --show-toplevel)/scripts/secrets/scan.py" --index

@@ -31,3 +31,6 @@ endif()
 if(BLE_AXIS)
   list(APPEND FW_DEFS BLE_AXIS=1)
 endif()
+
+# Fork fdaubercy : defines propres a chaque module (fork_envs.cmake), seule ligne ajoutee a ce fichier.
+include(${CMAKE_CURRENT_LIST_DIR}/fork_envs.cmake OPTIONAL)

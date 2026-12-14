@@ -1,0 +1,30 @@
+; Modele de module ESPresense (esp32s3-cdc) : console sur l USB natif de l ESP32-S3 (fragment sdkconfig.cdc).
+; A choisir quand la carte est branchee par son port USB natif (pas par un convertisseur CH340/CH343/CP210x).
+; Pour un nouveau module : copier dans modules/<etage>/<local>/<env>.cenv,
+; avec <env> = <base>-<etage>-<local> (ex. esp32s3-cdc-rdc-salon), puis remplir [module] et room.
+; Conception : docs/superpowers/specs/2026-12-13-squelette-depot-design.md. Aucun secret ici : @secret:<nom> renvoie
+; a secrets/valeurs.ini (chiffre).
+
+[module]
+base    = esp32s3-cdc ; env de l'amont (envs.cmake / build.sh) : esp32, esp32s3, esp32s3-cdc, esp32c3...
+port    =            ; port serie (USB natif : le numero peut changer entre mode flash et marche normale ;
+                     ; l'ouverture du port redemarre la carte, lire le log avec DTR et RTS bas)
+etage   =            ; rdc, etage2, bureau (1er etage), cave, garage, jardin
+local   =            ; piece, en minuscules sans accent (ex. cuisine)
+adresse =            ; IP ou nom mDNS, rempli par l'outil apres le premier flash
+
+[compilation]
+; defines ajoutes au build par fork_envs.cmake, un par ligne : NOM = valeur
+; QR_TEXTE = "..."   (plan etiquettes-qr)
+
+[reglages]
+; cles des reglages du firmware (main/*.cpp, Settings::...), envoyees par l'outil seulement si elles different
+room        =                 ; nom de la piece affiche et topic espresense/rooms/<room>
+mqtt_host   = @secret:mqtt_host
+mqtt_user   = espresense      ; compte MQTT des modules (type mot de passe dans le firmware : envoye a part)
+mqtt_pass   = @secret:mqtt_pass
+auto_update = false           ; sinon le module repasse seul au firmware officiel
+
+[wifi]
+ssid = @secret:wifi_maison_ssid
+mdp  = @secret:wifi_maison_pass

@@ -1,0 +1,12 @@
+# graphify ne lit que les parties en clair et utiles : secrets/ est en clair sur ce PC (chiffre sur GitHub).
+/secrets/
+/build/
+/managed_components/
+/ui/node_modules/
+/ui/build/
+/main/ui_*.h
+/test/deps/
+/.idea/
+/.roo/
+/favicon.svg
+/ui/static/favicon.svg

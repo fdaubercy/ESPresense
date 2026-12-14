@@ -1,0 +1,3 @@
+# Chiffrement git-crypt (cle partagee avec serveurs-pi) : tout ce qui decrit le reseau ou contient un secret.
+secrets/** filter=git-crypt diff=git-crypt -text
+.gitattributes !filter !diff
