@@ -8,7 +8,9 @@ from pathlib import Path
 PREFIXE = '@secret:'
 MASQUE_FIRMWARE = '***###***'  # main/Settings.cpp : mot de passe renvoye masque
 # Reglages dont la valeur ne doit jamais etre ecrite en clair dans une sauvegarde ou un journal.
-CLES_SENSIBLES = frozenset({'wifi-ssid', 'mqtt_host', 'mqtt_pass', 'wifi-password', 'ap-password'})
+# known_irks / known_macs : identifiants de telephones, ils permettent de les suivre (depot public)
+CLES_SENSIBLES = frozenset({'wifi-ssid', 'mqtt_host', 'mqtt_pass', 'wifi-password', 'ap-password', 'known_irks',
+                            'known_macs'})
 # Reglages de type mot de passe (pstring) du firmware : masques en lecture, exclus des modeles, envoyes a part.
 CLES_MOT_DE_PASSE = frozenset({'mqtt_user', 'mqtt_pass', 'wifi-password', 'ap-password'})
 LONGUEUR_MIN = 6  # meme seuil que scripts/secrets/scan.py : en dessous, trop de faux positifs

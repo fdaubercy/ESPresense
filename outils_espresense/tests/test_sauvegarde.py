@@ -46,6 +46,7 @@ class TestSauvegarde(unittest.TestCase):
         self.assertEqual(lu['reglages']['main']['wifi-ssid'], '@secret:wifi_maison_ssid')
         self.assertEqual(lu['reglages']['main']['room'], 'Cuisine')
         self.assertEqual(lu['modele']['chip'], 'esp32s3')
+        self.assertNotIn('irk-de-test', texte)  # IRK d'un telephone : permettrait de le suivre (depot public)
 
     def test_purge_garde_manuelles(self):
         vieille = creer(self.dossier, MAINTENANT - timedelta(days=400), 'manuelle')

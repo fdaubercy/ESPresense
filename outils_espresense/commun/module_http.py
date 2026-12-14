@@ -29,6 +29,32 @@ def lire_reglages(adresse: str) -> dict:
     return {p: _requete(adresse, f'/wifi/{p}').get('values', {}) for p in PAGES}
 
 
+def lire_types(adresse: str) -> dict:
+    """Une valeur typee par cle (valeurs, sinon defauts) : le firmware type son JSON (Settings.cpp, jsonNumeric)."""
+    types = {}
+    for p in PAGES:
+        r = _requete(adresse, f'/wifi/{p}')
+        types.update({**r.get('defaults', {}), **r.get('values', {})})
+    return types
+
+
+def typer(valeurs: dict, types: dict) -> dict:
+    """Chaines du .cenv -> types attendus par POST /json/template (settingFromJson refuse "false" pour un booleen)."""
+    sortie = {}
+    for k, v in valeurs.items():
+        ref = types.get(k)
+        if isinstance(v, str) and isinstance(ref, bool):
+            if v.strip().lower() not in ('true', 'false', '1', '0'):
+                raise ValueError(f'{k} : booleen attendu (true/false), lu {v!r}')
+            v = v.strip().lower() in ('true', '1')
+        elif isinstance(v, str) and isinstance(ref, int):
+            v = int(v)
+        elif isinstance(v, str) and isinstance(ref, float):
+            v = float(v)
+        sortie[k] = v
+    return sortie
+
+
 def lire_modele(adresse: str) -> dict:
     return _requete(adresse, '/json/template')
 

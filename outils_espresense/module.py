@@ -14,7 +14,8 @@ from outils_espresense.commun.cenv import Cenv, lire_cenv, trouver_cenv
 from outils_espresense.commun.flash import ecrire_adresse, flasher_cable, flasher_url, redemarrer
 from outils_espresense.commun.idf import DEPOT, compiler, environnement_idf, python_idf, sans_msys
 from outils_espresense.commun.improv import PortOccupe, envoyer_wifi
-from outils_espresense.commun.module_http import ModuleInjoignable, appliquer_modele, ecrire, essayer_modele
+from outils_espresense.commun.module_http import (ModuleInjoignable, appliquer_modele, ecrire, essayer_modele,
+                                                  lire_types, typer)
 from outils_espresense.commun.sauvegarde import purger, sauvegarder
 from outils_espresense.commun.secrets import (CLES_MOT_DE_PASSE, CLES_SENSIBLES, PREFIXE, charger_valeurs, masquer,
                                               resoudre)
@@ -39,7 +40,7 @@ def regler(cenv: Cenv, secrets: dict, confirmer, mdp: bool = False) -> str:
     """[reglages] du .cenv vers le module : essai (?dry), diff masque, confirmation, puis seulement les cles changees.
     Les mots de passe (masques par le firmware, donc incomparables) ne partent qu'avec mdp=True, par /wifi/main."""
     valeurs = resoudre(cenv.reglages, secrets)
-    modele = {k: v for k, v in valeurs.items() if k not in CLES_MOT_DE_PASSE}
+    modele = typer({k: v for k, v in valeurs.items() if k not in CLES_MOT_DE_PASSE}, lire_types(cenv.adresse))
     secrets_mdp = {k: v for k, v in valeurs.items() if k in CLES_MOT_DE_PASSE} if mdp else {}
     changes = essayer_modele(cenv.adresse, modele)
     if not changes and not secrets_mdp:
@@ -72,6 +73,11 @@ def executer(cenv: Cenv, action: str, secrets: dict, confirmer, premier: bool, m
         if premier:
             if not confirmer(f'Effacement complet de la flash de {cenv.env} sur {cenv.port}, puis flash par cable.'):
                 return 'annule'
+            if cenv.adresse:  # module deja deploye : garder ses reglages avant d'effacer
+                try:
+                    _sauvegarde_auto(cenv, 'avant-flash', secrets)
+                except ModuleInjoignable as e:
+                    print(masquer(f'pas de sauvegarde avant effacement : {e}', secrets, frozenset()))
             ip = flasher_cable(cenv, effacer=True)
             return 'flash par cable ; ' + ('adresse rangee dans secrets/valeurs.ini' if ip else
                                            'pas d IP au demarrage (donner le Wi-Fi : action wifi)')
@@ -80,8 +86,8 @@ def executer(cenv: Cenv, action: str, secrets: dict, confirmer, premier: bool, m
         try:
             _sauvegarde_auto(cenv, 'avant-flash', secrets)
         except ModuleInjoignable as e:
-            print(f'pas de sauvegarde avant flash : {e}')
-        return f'flash par URL ; version {flasher_url(cenv, compiler(cenv))}'
+            print(masquer(f'pas de sauvegarde avant flash : {e}', secrets, frozenset()))
+        return f'flash par URL ; module revenu, version {flasher_url(cenv, compiler(cenv))}'
     if action == 'wifi':
         w = resoudre(cenv.wifi, secrets)
         url = envoyer_wifi(cenv.port, w['ssid'], w['mdp'])

@@ -64,6 +64,16 @@ class TestRegle(unittest.TestCase):
         self.assertEqual([c for c, _ in self.posts()], ['/json/template?dry'])
         self.assertEqual(self.affiche, [])
 
+    def test_types_du_firmware(self):
+        # configparser ne rend que des chaines : auto_update = false doit partir en booleen JSON
+        from outils_espresense.commun.cenv import lire_cenv
+        base = lire_cenv(Path('modules/base/esp32s3-base.cenv'))
+        self.cenv.reglages = {k: v for k, v in base.reglages.items() if v}  # room vide dans le modele
+        regler(self.cenv, SECRETS, self.confirmer(True))
+        envoye = json.loads([c for m, ch, c in self.m.requetes if ch == '/json/template?dry'][0])['settings']
+        self.assertIs(envoye['auto_update'], False)
+        self.assertIn('auto_update : True -> False', self.affiche[0])
+
     def test_journal_sans_secret(self):
         journaliser(self.cenv, 'regle', 'broker-maison.lan joint', SECRETS, datetime(2026, 12, 14, 9, 5))
         journaliser(self.cenv, 'compile', '1551264 octets', SECRETS, datetime(2026, 12, 14, 9, 6))

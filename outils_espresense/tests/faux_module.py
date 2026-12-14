@@ -7,8 +7,10 @@ from urllib.parse import parse_qsl, urlsplit
 class FauxModule:
     def __init__(self, pages=None, modele=None):
         self.pages = pages or {'main': {'room': 'Cuisine', 'wifi-ssid': 'reseau-de-test', 'mqtt_host': 'broker-test.lan',
-                                        'mqtt_user': '***###***', 'mqtt_pass': '***###***'},
-                               'extras': {'ref_rssi': -65}, 'hardware': {'led_1_pin': -1}}
+                                        'mqtt_user': '***###***', 'mqtt_pass': '***###***', 'auto_update': True,
+                                        'update': ''},
+                               'extras': {'ref_rssi': -65, 'known_irks': 'irk-de-test-0123456789abcdef'},
+                               'hardware': {'led_1_pin': -1}}
         self.modele = modele if modele is not None else {'chip': 'esp32s3', 'settings': {}}
         self.requetes = []  # (methode, chemin avec requete, corps)
         faux = self
@@ -31,8 +33,9 @@ class FauxModule:
                 if chemin == '/json/template':
                     return self.repondre(200, faux.modele)
                 page = chemin[len('/wifi/'):] if chemin.startswith('/wifi/') else None
-                if page in faux.pages:
-                    return self.repondre(200, {'values': faux.pages[page], 'defaults': {}})
+                if page in faux.pages:  # comme Settings.cpp:83 et :269 : une valeur vide est omise
+                    valeurs = {k: v for k, v in faux.pages[page].items() if v != ''}
+                    return self.repondre(200, {'values': valeurs, 'defaults': {}})
                 self.repondre(404, {'error': 'not found'})
 
             def do_POST(self):
@@ -42,6 +45,13 @@ class FauxModule:
                 if u.path == '/json/template':
                     envoye = json.loads(corps).get('settings', {})
                     tous = {k: v for p in faux.pages.values() for k, v in p.items()}
+                    for k, v in envoye.items():  # comme settingFromJson (SettingsTemplate.h:123) : types verifies, meme en ?dry
+                        ref = tous.get(k)
+                        if isinstance(ref, bool) and not isinstance(v, bool):
+                            return self.repondre(400, {'error': f'{k}: expected true or false'})
+                        if isinstance(ref, (int, float)) and not isinstance(ref, bool) and not (
+                                isinstance(v, (int, float)) and not isinstance(v, bool)):
+                            return self.repondre(400, {'error': f'{k}: expected a number'})
                     changes = [{'key': k, 'from': tous.get(k), 'to': v} for k, v in envoye.items() if tous.get(k) != v]
                     return self.repondre(200, {'restart': bool(changes) and u.query != 'dry', 'changes': changes})
                 if u.path == '/restart':  # le vrai repond "Restarting..." en texte puis redemarre

@@ -76,36 +76,42 @@ def _ouvrir(port: str):
     return s
 
 
-def envoyer_wifi(port: str, ssid: str, mdp: str, delai: float = 30) -> str:
-    """Envoie le Wi-Fi, attend le redemarrage du module, puis rend l'URL qu'il annonce. N'affiche jamais ssid ni mdp."""
-    import serial
+def envoyer_wifi(port: str, ssid: str, mdp: str, delai: float = 60, ouvrir=None) -> str:
+    """Envoie le Wi-Fi, attend le redemarrage du module, puis rend l'URL qu'il annonce. N'affiche jamais ssid ni mdp.
+    Le firmware ne repond pas par RPC a Command_Wifi : il passe a l'etat 0x03 et redemarre, l'URL ne vient qu'a une
+    demande d'etat apres le redemarrage (main/SerialImprov.cpp)."""
+    ouvrir = ouvrir or _ouvrir
     fin = time.monotonic() + delai
-    s = _ouvrir(port)
+    s = ouvrir(port)
     try:
         s.write(trame_wifi(ssid, mdp))
-        recu, envoye = b'', False
+        recu, redemarre, prochaine_demande = b'', False, 0.0
         while time.monotonic() < fin:
-            try:
-                recu += s.read(256)
-            except serial.SerialException:  # USB natif : le port disparait au redemarrage
+            try:  # serial.SerialException derive d'OSError
+                if redemarre and time.monotonic() >= prochaine_demande:
+                    s.write(trame_etat())
+                    prochaine_demande = time.monotonic() + 1
+                recu += s.read(s.in_waiting or 1)
+            except OSError:  # USB natif : le port disparait quand le module redemarre apres la trame Wi-Fi
+                if not redemarre:
+                    redemarre, recu = True, b''
                 s.close()
                 time.sleep(0.5)
                 try:
-                    s = _ouvrir(port)
-                except (serial.SerialException, PortOccupe):
+                    s = ouvrir(port)
+                except (OSError, PortOccupe):
                     pass
                 continue
-            for t in lire_trames(recu):
-                if t['type'] == ERREUR and t['erreur']:
-                    raise RuntimeError(f'Improv : erreur {t["erreur"]} renvoyee par le module')
-                if t['type'] == ETAT and t['etat'] == PROVISIONNEMENT:
-                    envoye = True  # le module a enregistre le Wi-Fi et redemarre
-                if envoye and t['type'] == RPC_REPONSE and t['textes']:
-                    return t['textes'][0]
-            if envoye:
-                recu = b''  # apres le redemarrage, ne garder que les trames du nouveau demarrage
-                s.write(trame_etat())
-                time.sleep(1)
+            for tr in lire_trames(recu):
+                if tr['type'] == ERREUR and tr['erreur']:
+                    raise RuntimeError(f'Improv : erreur {tr["erreur"]} renvoyee par le module')
+                if redemarre and tr['type'] == RPC_REPONSE and tr['commande'] == DEMANDE_ETAT and tr['textes']:
+                    return tr['textes'][0]
+                if not redemarre and tr['type'] == ETAT and tr['etat'] == PROVISIONNEMENT:
+                    redemarre = True  # Wi-Fi enregistre ; ce qui precede vient de l'ancien demarrage
+            if redemarre:
+                k = recu.rfind(ENTETE)  # garder seulement une trame peut-etre incomplete en fin de flux
+                recu = recu[k:] if k >= 0 else recu[-(len(ENTETE) - 1):]
         raise TimeoutError(f'{port} : pas d URL du module en {delai:.0f} s (Wi-Fi refuse ou hors de portee ?)')
     finally:
         s.close()

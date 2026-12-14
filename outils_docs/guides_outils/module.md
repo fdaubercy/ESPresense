@@ -6,7 +6,7 @@ python outils_espresense/module.py <env> <action> [--premier] [--oui] [--mdp]
 
 `<env>` est le nom du module (`esp32s3-rdc-cuisine`). L'outil cherche `modules/<étage>/<local>/<env>.cenv` et lit les
 secrets dans `secrets/valeurs.ini` (dépôt déverrouillé par git-crypt). Chaque action ajoute une ligne à
-`modules/<étage>/<local>/journal.md`. Code de sortie : 0 réussi, 1 échec, 2 port série tenu par un autre programme.
+`modules/<étage>/<local>/journal.md`. Code de sortie : 0 réussi, 1 échec, 2 port série tenu par un autre programme (action `wifi` ; argparse rend aussi 2 sur une erreur de syntaxe).
 
 ## Les actions
 
@@ -14,8 +14,8 @@ secrets dans `secrets/valeurs.ini` (dépôt déverrouillé par git-crypt). Chaqu
 |---|---|
 | `sauvegarde` | Lit les trois pages de réglages et le modèle matériel du module, remplace les valeurs sensibles par `@secret:<nom>`, écrit `sauvegardes/<AAAAMMJJ-HHMMSS>_manuelle.json`. |
 | `compile` | Compile dans `build/<env>/` avec les defines de `[compilation]`. Journal : `build/<env>/build_outil.log`. |
-| `flash --premier` | Efface toute la flash puis flashe par le câble (`port`). Lit ensuite 20 s de journal série pour trouver l'IP. Demande confirmation (sauf `--oui`). |
-| `flash` | Sauvegarde `avant-flash`, compile, puis met à jour par le réseau : le PC sert le binaire sur le port 8266, le module le télécharge au redémarrage. Rend la version relue. |
+| `flash --premier` | Sauvegarde `avant-flash` si le module répond déjà, efface toute la flash, puis flashe par le câble (`port`). Lit ensuite 20 s de journal série pour trouver l'IP. Demande confirmation (sauf `--oui`). |
+| `flash` | Sauvegarde `avant-flash`, compile, puis met à jour par le réseau : le PC sert le binaire sur le port 8266, le module le télécharge au redémarrage. Rend la version relue ; un binaire compilé par l'outil n'en porte pas (pas de `FW_VERSION`) : l'outil prouve alors le retour du module, pas la mise à jour. |
 | `wifi` | Donne le Wi-Fi de `[wifi]` par Improv sur le port série, attend le redémarrage et range l'IP annoncée. |
 | `regle` | Envoie `[reglages]` : essai à blanc, affichage des changements (secrets masqués), confirmation, sauvegarde `avant-reglage`, écriture. |
 | `regle --mdp` | Envoie aussi `mqtt_user` et `mqtt_pass` (par `/wifi/main`). Sans `--mdp`, ils ne partent jamais : le module les renvoie masqués, l'outil ne peut pas savoir s'ils ont changé. |
@@ -46,6 +46,8 @@ Ensuite : `regle` après un changement du `.cenv`, `flash` (sans `--premier`) po
 - Lancé depuis Git Bash, l'outil retire `MSYSTEM` avant d'appeler ESP-IDF (`export.ps1` et `idf.py` refusent MSys).
 - Carte en USB natif (`-cdc`) : ouvrir le port redémarre la carte, et son numéro peut changer entre le mode flash et
   la marche normale. Vérifier `port` après le premier flash.
+- Les sauvegardes masquent `known_irks` et `known_macs` (`@secret:?`) : ces clés permettent de suivre un téléphone et
+  le dépôt est public. Elles ne se restaurent donc pas depuis une sauvegarde.
 - Port série occupé (moniteur ouvert, autre session) : message « COMx est tenu par un autre programme », code 2.
 - Le premier build prend plus d'une demi-heure ; exclure `C:\esp`, `~/.espressif` et `build\` de l'antivirus
   Defender l'accélère nettement (`outils_docs/environnement/BUILD_WINDOWS.md`).

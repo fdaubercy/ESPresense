@@ -5,7 +5,7 @@ from pathlib import Path
 
 from .cenv import Cenv
 from .idf import DEPOT, commande_build, environnement_idf, fork_defs, idf_py, python_idf, sans_msys
-from .module_http import DELAI, ModuleInjoignable, ecrire, lire_modele, lire_reglages
+from .module_http import DELAI, ModuleInjoignable, ecrire, lire_modele
 from .secrets import PREFIXE, ecrire_valeur
 
 ATTENTE = 120  # secondes : telechargement, ecriture et redemarrage du module
@@ -37,12 +37,10 @@ def ip_du_pc(adresse_module: str) -> str:
 
 
 def annoncer_url(adresse: str, env: str, port_http: int) -> str:
-    """Ecrit update=http://<ip du PC>:<port>/<env>.bin sur la page du module qui porte `update`."""
-    page = next((p for p, v in lire_reglages(adresse).items() if 'update' in v), None)
-    if page is None:
-        raise RuntimeError(f'{adresse} : aucune page ne porte le reglage update')
+    """Ecrit update=http://<ip du PC>:<port>/<env>.bin sur le module."""
     url = f'http://{ip_du_pc(adresse)}:{port_http}/{env}.bin'
-    ecrire(adresse, page, {'update': url})
+    # `update` est sur la page main (Updater::ConnectToWifi avant markExtra, main.cpp:225-228) ; vide, le GET l'omet
+    ecrire(adresse, 'main', {'update': url})
     return url
 
 
@@ -108,7 +106,8 @@ def flasher_url(cenv: Cenv, binaire: Path, port_http: int = 8266) -> str:
     fin = time.monotonic() + ATTENTE
     while time.monotonic() < fin:
         try:
-            return lire_modele(cenv.adresse).get('version', '?')
+            # sans -DFW_VERSION le firmware ne publie pas de version : retour du module prouve, mise a jour non
+            return lire_modele(cenv.adresse).get('version') or 'non verifiable (binaire sans FW_VERSION)'
         except ModuleInjoignable:
             time.sleep(3)
     raise ModuleInjoignable(f'{cenv.adresse} ne repond plus {ATTENTE} s apres la mise a jour')
