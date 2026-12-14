@@ -1,0 +1,135 @@
+"""Flash d'un module : par cable (premier passage) ou par URL servie depuis le PC (reglage `update` du firmware)."""
+import os, re, socket, subprocess, threading, time, urllib.request
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+
+from .cenv import Cenv
+from .idf import DEPOT, commande_build, environnement_idf, fork_defs, idf_py, python_idf, sans_msys
+from .module_http import DELAI, ModuleInjoignable, ecrire, lire_modele, lire_reglages
+from .secrets import PREFIXE, ecrire_valeur
+
+ATTENTE = 120  # secondes : telechargement, ecriture et redemarrage du module
+SECONDES_JOURNAL = 20
+
+
+def ip_dans_journal(texte: str) -> str | None:
+    """IP du module dans son journal de demarrage (main/main.cpp : "IP address:   <ip>")."""
+    m = re.search(r'IP address:\s+(\d{1,3}(?:\.\d{1,3}){3})', texte)
+    return m.group(1) if m else None
+
+
+def ecrire_adresse(chemin: Path, env: str, ip: str, ini: Path = DEPOT / 'secrets' / 'valeurs.ini') -> None:
+    """Range l'IP dans secrets/valeurs.ini (adresse_<env>) et fait pointer `adresse` du .cenv dessus (depot public)."""
+    nom = f'adresse_{env}'
+    ecrire_valeur(ini, nom, ip)
+    texte = chemin.read_text(encoding='utf-8')
+    nouveau, n = re.subn(r'^(adresse\s*=)[^;\n]*', rf'\g<1> {PREFIXE}{nom} ', texte, count=1, flags=re.M)
+    if not n:
+        raise ValueError(f'{chemin.name} : ligne adresse absente')
+    chemin.write_text(nouveau, encoding='utf-8')
+
+
+def ip_du_pc(adresse_module: str) -> str:
+    """IP de l'interface du PC qui mene au module (aucun paquet envoye : UDP connect ne fait que choisir la route)."""
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        s.connect((adresse_module.rsplit(':', 1)[0], 80))
+        return s.getsockname()[0]
+
+
+def annoncer_url(adresse: str, env: str, port_http: int) -> str:
+    """Ecrit update=http://<ip du PC>:<port>/<env>.bin sur la page du module qui porte `update`."""
+    page = next((p for p, v in lire_reglages(adresse).items() if 'update' in v), None)
+    if page is None:
+        raise RuntimeError(f'{adresse} : aucune page ne porte le reglage update')
+    url = f'http://{ip_du_pc(adresse)}:{port_http}/{env}.bin'
+    ecrire(adresse, page, {'update': url})
+    return url
+
+
+class ServeurUnique:
+    """Sert un seul fichier, sur toutes les interfaces, et s'arrete apres le premier GET reussi."""
+
+    def __init__(self, binaire: Path, port: int, nom: str):
+        donnees = binaire.read_bytes()
+        self.servi = threading.Event()
+        servi = self.servi
+
+        class Gestion(BaseHTTPRequestHandler):
+            def log_message(self, format, *args):
+                pass
+
+            def do_GET(self):
+                if self.path != f'/{nom}':
+                    self.send_error(404)
+                    return
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/octet-stream')
+                self.send_header('Content-Length', str(len(donnees)))
+                self.end_headers()
+                self.wfile.write(donnees)
+                servi.set()
+                threading.Thread(target=self.server.shutdown, daemon=True).start()
+
+        self.httpd = HTTPServer(('', port), Gestion)
+        self.port = self.httpd.server_address[1]
+        self.fil = threading.Thread(target=self._tourner, daemon=True)
+        self.fil.start()
+
+    def _tourner(self):
+        self.httpd.serve_forever()
+        self.httpd.server_close()
+
+    def arreter(self):
+        if self.fil.is_alive():
+            self.httpd.shutdown()
+        self.fil.join()
+
+
+def redemarrer(adresse: str) -> None:
+    # /restart repond en texte ("Restarting..."), pas en JSON : hors de module_http._requete
+    try:
+        urllib.request.urlopen(urllib.request.Request(f'http://{adresse}/restart', data=b'', method='POST'),
+                               timeout=DELAI).read()
+    except OSError as e:
+        raise ModuleInjoignable(f'{adresse} injoignable ({e})') from None
+
+
+def flasher_url(cenv: Cenv, binaire: Path, port_http: int = 8266) -> str:
+    """Mise a jour par le reseau ; rend la version relue sur le module redemarre."""
+    serveur = ServeurUnique(binaire, port_http, f'{cenv.env}.bin')
+    try:
+        annoncer_url(cenv.adresse, cenv.env, port_http)
+        redemarrer(cenv.adresse)
+        if not serveur.servi.wait(ATTENTE):
+            raise RuntimeError(f'{cenv.env} n a pas telecharge le binaire en {ATTENTE} s (pare-feu sur {port_http} ?)')
+    finally:
+        serveur.arreter()
+    # le firmware telecharge pendant son demarrage, serveur web eteint : il ne repond qu'une fois redemarre
+    fin = time.monotonic() + ATTENTE
+    while time.monotonic() < fin:
+        try:
+            return lire_modele(cenv.adresse).get('version', '?')
+        except ModuleInjoignable:
+            time.sleep(3)
+    raise ModuleInjoignable(f'{cenv.adresse} ne repond plus {ATTENTE} s apres la mise a jour')
+
+
+def flasher_cable(cenv: Cenv, effacer: bool) -> str | None:
+    """Flash par le port serie (idf.py flash, effacement complet d'abord si demande), puis lit l'IP au demarrage."""
+    if not cenv.port:
+        raise ValueError(f'{cenv.env} : [module] port vide')
+    args, env_sup = commande_build(cenv.env, cenv.base, fork_defs(cenv.compilation))
+    actions = ['erase-flash', 'flash'] if effacer else ['flash']
+    dossier = DEPOT / 'build' / cenv.env
+    idf_py([*args[:-1], '-p', cenv.port, *actions], env_sup, dossier / 'flash_outil.log')
+    # tools/serial_log.py (amont) ouvre le port DTR et RTS bas : pas de reset a l'ouverture
+    idf = environnement_idf()
+    journal = subprocess.run([str(python_idf(idf)), str(DEPOT / 'tools' / 'serial_log.py'), cenv.port,
+                              str(SECONDES_JOURNAL)], capture_output=True, text=True, errors='replace',
+                             env=sans_msys({**os.environ, **idf})).stdout
+    (dossier / 'serie_outil.log').write_text(journal, encoding='utf-8')
+    ip = ip_dans_journal(journal)
+    if ip:
+        ecrire_adresse(cenv.chemin, cenv.env, ip)
+        cenv.adresse = ip
+    return ip
