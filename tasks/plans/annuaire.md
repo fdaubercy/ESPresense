@@ -126,18 +126,18 @@ Produit :
 
 Consomme : A1 (`registre.modules`, `registre.commande`, `Lanceur`, routes `/lance`, `/repond`, `/arrete`, `/etat`).
 
-- [ ] Banc `tests/test_annuaire_module.py` : `test_marqueur_egal_invite_de_module` (`module.demander` avec `input`
+- [x] Banc `tests/test_annuaire_module.py` : `test_marqueur_egal_invite_de_module` (`module.demander` avec `input`
   remplacé : l'invite finit par `lanceur.MARQUEUR`) ; `test_regle_par_le_lanceur` (vrai `module.py` dans un
   sous-processus dont `DEPOT` et `INI` pointent un dossier temporaire bâti sur `modules/base/esp32s3-base.cenv`,
   adresse = `faux_module` : la console montre le différentiel avant tout POST sans `?dry` ; « Annuler » -> aucun POST
-  d'écriture ; nouveau lancement et « Appliquer » -> `POST /json/template` sans `?dry` reçu). Rouge, code, vert.
-- [ ] Tuile « Module » : liste des modules, cinq boutons dans l'ordre d'un premier déploiement, case « effacer et
+  d'écriture ; nouveau lancement et « Appliquer » -> `POST /json/template` sans `?dry` reçu). Rouge, code, vert. - preuve : outils_espresense/tests/test_annuaire_module.py (test_marqueur_egal_invite_de_module, test_annuler_puis_appliquer), 2 tests OK ; vert du premier coup, le lanceur d'A1 suffisait (rouge non observe)
+- [x] Tuile « Module » : liste des modules, cinq boutons dans l'ordre d'un premier déploiement, case « effacer et
   flasher par câble (module neuf) » pour `flash` et « envoyer aussi les mots de passe » pour `regle`, console
   défilante, boutons « Appliquer » et « Annuler » visibles quand `attend`, « Arrêter » quand `en_cours`, message à part
-  pour le code 2 (port série occupé).
-- [ ] Essai réel sans écriture : `regle` sur `esp32s3-rdc-cuisine` depuis la page ; différentiel (ou « rien a
-  changer ») affiché, réponse « Annuler » ; ligne consignée dans `modules/rdc/cuisine/journal.md`.
-- [ ] Commit `feat: tuile Module de l'annuaire`.
+  pour le code 2 (port série occupé). - preuve : outils_espresense/annuaire/page.html (cases premier et mdp, boutons appliquer, annuler, arreter, message du code 2) ; suite 108 tests OK
+- [x] Essai réel sans écriture : `regle` sur `esp32s3-rdc-cuisine` depuis la page ; différentiel (ou « rien a
+  changer ») affiché, réponse « Annuler » ; ligne consignée dans `modules/rdc/cuisine/journal.md`. - preuve : essai 2026-12-14 par les requetes de la page (curl /lance, /etat, /repond ; pas de clic au navigateur) : `regle` -> « rien a changer » (module conforme, pas d'invite) ; `regle --mdp` -> console « mqtt_user : envoye (valeur masquee) » puis l'invite, `attend` vrai, reponse Annuler, code 0, aucune sauvegarde avant-reglage ; modules/rdc/cuisine/journal.md, lignes « regle | rien a changer » et « regle | annule »
+- [ ] Commit `feat: tuile Module et page Plans de l'annuaire` (un seul commit pour A2 et A3 : `page.html` et `serveur.py` portent les deux).
 
 ## A3 : Progression des plans
 
@@ -146,12 +146,12 @@ Produit : `outils_espresense/annuaire/plans.mjs` (argument : dossier des plans ;
 `lignes()`, trois prochaines étapes) ; `outils_espresense/annuaire/plans.py` : `plans(depot: Path) -> list[dict]`
 (`RuntimeError("node introuvable ...")` sans Node) ; route `GET /plans`.
 
-- [ ] Banc `tests/test_annuaire_plans.py` : `test_memes_chiffres_que_readme` (pour chaque plan non clos du dépôt,
+- [x] Banc `tests/test_annuaire_plans.py` : `test_memes_chiffres_que_readme` (pour chaque plan non clos du dépôt,
   `tasks/README.md` contient `<global> % (<fait>/<total>)` sur la ligne du plan) ; `test_prochaines_dans_l_ordre`
-  (plan temporaire) ; `test_page_sans_innerHTML`. Ignorés avec raison si `node` manque. Rouge, code, vert.
-- [ ] Onglet « Plans » : une ligne par plan (statut, famille, barre et pourcentage, étapes faites sur le total, trois
-  prochaines étapes), plans actifs d'abord, clos repliés. Essai : `curl /plans` comparé à `tasks/README.md`.
-- [ ] Commit `feat: page Plans de l'annuaire`.
+  (plan temporaire) ; `test_page_sans_innerHTML`. Ignorés avec raison si `node` manque. Rouge, code, vert. - preuve : outils_espresense/tests/test_annuaire_plans.py, rouge (plans absent) puis 3 tests OK ; outils_espresense/annuaire/plans.mjs, plans.py
+- [x] Onglet « Plans » : une ligne par plan (statut, famille, barre et pourcentage, étapes faites sur le total, trois
+  prochaines étapes), plans actifs d'abord, clos repliés. Essai : `curl /plans` comparé à `tasks/README.md`. - preuve : page.html (chargePlans, details des clos) ; essai 2026-12-14 : /plans et tasks/README.md donnent les memes chiffres pour les 7 plans ouverts (annuaire 21 % (5/16), les 6 en pause)
+- [ ] Commit : celui d'A2 (`feat: tuile Module et page Plans de l'annuaire`).
 
 ## A4 : Bancs et relecture
 

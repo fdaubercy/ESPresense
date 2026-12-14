@@ -32,6 +32,16 @@
   #etat.ok { color: var(--ok); } #etat.ko { color: var(--ko); }
   pre#console { background: #0b1020; color: #d1d5db; padding: .7rem; border-radius: 6px; height: 22rem; overflow: auto;
                 white-space: pre-wrap; word-break: break-word; margin: 0; font-size: 13px; }
+  .options { gap: 1.2rem; }
+  .options label { color: var(--texte); }
+  button.action.fort { border-color: var(--accent); }
+  .plan { border-top: 1px solid var(--bord); padding: .7rem 0; }
+  .plan:first-of-type { border-top: 0; }
+  .plan h3 { margin: 0; font-size: 1rem; display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; }
+  .plan .meta { color: var(--doux); font-size: 13px; font-weight: normal; }
+  .plan ul { margin: .3rem 0 0; padding-left: 1.2rem; color: var(--doux); font-size: 14px; }
+  progress { width: 9rem; height: .7rem; accent-color: var(--accent); }
+  details > summary { cursor: pointer; color: var(--doux); margin-top: 1rem; }
   footer { color: var(--doux); padding: 0 1.2rem 1.2rem; font-size: 13px; }
   [hidden] { display: none !important; }
 </style>
@@ -55,11 +65,20 @@
         <select id="env"></select>
       </div>
       <div class="ligne" id="actions"></div>
+      <div class="ligne options">
+        <label><input type="checkbox" id="premier"> Flash : effacer et flasher par câble (module neuf)</label>
+        <label><input type="checkbox" id="mdp"> Réglages : envoyer aussi les mots de passe MQTT</label>
+      </div>
       <div id="etat" role="status"></div>
+      <div class="ligne">
+        <button class="action fort" id="appliquer" hidden>Appliquer</button>
+        <button class="action" id="annuler" hidden>Annuler</button>
+        <button class="action" id="arreter" hidden>Arrêter</button>
+      </div>
       <pre id="console" aria-label="Console de la commande"></pre>
     </div>
   </section>
-  <section id="plans" hidden></section>
+  <section id="plans" hidden><div class="carte" id="liste-plans">Chargement…</div></section>
 </main>
 <footer id="reseau" hidden></footer>
 <script>
@@ -87,6 +106,7 @@ for (const b of document.querySelectorAll("nav button")) b.onclick = () => {
     x.setAttribute("aria-selected", x === b);
     $(x.dataset.onglet).hidden = x !== b;
   }
+  if (b.dataset.onglet === "plans") chargePlans();
 };
 
 async function chargeModules() {
@@ -102,10 +122,21 @@ function boutons() {
 }
 
 async function lance(action) {
-  try { await appel("/lance", {env: $("env").value, action, option: false}); }
+  const option = action === "flash" ? $("premier").checked : action === "regle" ? $("mdp").checked : false;
+  try { await appel("/lance", {env: $("env").value, action, option}); }
   catch (e) { montreEtat(e.message, "ko"); }
   rafraichit();
 }
+
+async function poste(chemin, corps) {
+  try { await appel(chemin, corps); } catch (e) { montreEtat(e.message, "ko"); }
+  rafraichit();
+}
+$("appliquer").onclick = () => poste("/repond", {oui: true});
+$("annuler").onclick = () => poste("/repond", {oui: false});
+$("arreter").onclick = () => {
+  if (confirm("Arrêter la commande en cours et tous ses sous-processus ?")) poste("/arrete", {});
+};
 
 function montreEtat(texte, classe = "") { $("etat").textContent = texte; $("etat").className = classe; }
 
@@ -115,8 +146,12 @@ async function rafraichit() {
   const c = $("console"), enBas = c.scrollTop + c.clientHeight >= c.scrollHeight - 4;
   if (c.textContent !== e.console) { c.textContent = e.console; if (enBas) c.scrollTop = c.scrollHeight; }
   for (const b of document.querySelectorAll("button[data-action]")) b.disabled = e.en_cours;
-  if (e.en_cours) montreEtat(`En cours : ${e.commande}`);
+  $("appliquer").hidden = $("annuler").hidden = !e.attend;
+  $("arreter").hidden = !e.en_cours;
+  if (e.attend) montreEtat("Confirmation demandée : lire la console, puis Appliquer ou Annuler");
+  else if (e.en_cours) montreEtat(`En cours : ${e.commande}`);
   else if (e.code === 0) montreEtat(`Terminé : ${e.commande}`, "ok");
+  else if (e.code === 2) montreEtat("Port série tenu par un autre programme (moniteur, autre outil) : le fermer puis relancer", "ko");
   else if (e.code != null) montreEtat(`Échec (code ${e.code}) : ${e.commande}`, "ko");
   const pied = $("reseau");
   pied.replaceChildren();
@@ -125,6 +160,36 @@ async function rafraichit() {
     pied.append("Depuis un autre appareil du réseau : ");
     for (const l of e.liens_reseau) pied.append(el("a", l, {href: l}), " ");
   }
+}
+
+async function chargePlans() {
+  const liste = $("liste-plans");
+  let plans;
+  try { plans = await appel("/plans"); }
+  catch (e) { return liste.replaceChildren(el("p", "Plans illisibles : " + e.message, {class: "aide"})); }
+  const ouverts = plans.filter(p => p.statut !== "clos"), clos = plans.filter(p => p.statut === "clos");
+  const ligne = p => {
+    const d = el("div", null, {class: "plan"}), h = el("h3", p.nom);
+    const pct = p.global == null ? "—" : `${p.global} %`;
+    const barre = el("progress", null, {max: "100", value: String(p.global ?? 0), "aria-label": `${p.nom} : ${pct}`});
+    h.append(el("span", `${p.statut}${p.famille ? " · " + p.famille : ""}`, {class: "meta"}), barre,
+             el("span", `${pct} (${p.fait}/${p.total} étapes)`, {class: "meta"}));
+    d.append(h);
+    if (p.objectif) d.append(el("div", p.objectif, {class: "aide"}));
+    if (p.prochaines.length) {
+      const ul = el("ul");
+      for (const e of p.prochaines) ul.append(el("li", `${e.action} : ${e.texte}`));
+      d.append(ul);
+    }
+    return d;
+  };
+  const tout = [el("h2", `Plans : ${ouverts.length} ouverts, ${clos.length} clos`), ...ouverts.map(ligne)];
+  if (clos.length) {
+    const det = el("details");
+    det.append(el("summary", `Plans clos (${clos.length})`), ...clos.map(ligne));
+    tout.push(det);
+  }
+  liste.replaceChildren(...tout);
 }
 
 boutons();

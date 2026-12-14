@@ -8,7 +8,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from outils_espresense.annuaire import acces as ac, registre
+from outils_espresense.annuaire import acces as ac, plans, registre
 from outils_espresense.annuaire.acces import Acces
 from outils_espresense.annuaire.lanceur import Lanceur, Occupe
 from outils_espresense.commun.idf import DEPOT
@@ -63,6 +63,11 @@ def cree(port: int, lanceur: Lanceur, acces: Acces, racine: Path = DEPOT) -> Thr
                 return self.repondre(200, PAGE.read_bytes(), 'text/html; charset=utf-8')
             if chemin == '/modules':
                 return self.repondre(200, registre.modules(racine))
+            if chemin == '/plans':
+                try:
+                    return self.repondre(200, plans.plans(racine))
+                except (RuntimeError, ValueError) as e:  # node absent ou en echec, sortie illisible
+                    return self.repondre(500, {'erreur': str(e)})
             if chemin == '/etat':
                 liens = acces.liens_reseau() if ac.est_local(self.client_address) else []
                 return self.repondre(200, {'annuaire': 'espresense', **lanceur.etat(), 'liens_reseau': liens})
