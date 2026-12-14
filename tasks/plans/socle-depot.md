@@ -2,9 +2,9 @@
 chantier: socle-depot
 titre: Socle du fork ESPresense (build Windows, secrets, envs du fork, règles)
 objectif: Un dépôt où l'on compile esp32s3 sous Windows, où les secrets sont chiffrés et où les règles du fork sont écrites
-statut: actif
+statut: clos
 cree: 2026-12-13
-maj: 2026-12-13
+maj: 2026-12-14
 famille: socle
 spec: 2026-12-13-squelette-depot-design.md
 ---
@@ -95,15 +95,27 @@ Points d'attention (non couverts ailleurs) :
 
 ## A7 : Premier commit du fork
 
-- [ ] Agent `controleur-secrets` sur l'index : verdict sans bloquant.
-- [ ] `/commite` : commit(s) du socle sur `master`.
-- [ ] Push sur `origin` après `preparateur-push` (« on peut pousser »), sur demande de l'utilisateur.
+- [x] Agent `controleur-secrets` sur l'index : verdict sans bloquant. - preuve : deux passages : 1er bloquant (MAC en clair, déplacée dans secrets/reseau-notes.md), 2e « rien de bloquant », 52 fichiers
+- [x] `/commite` : commit(s) du socle sur `master`. - preuve : commit e620ef9 sur master (52 fichiers), blobs de secrets/ chiffrés dans HEAD
+- [x] Push sur `origin` après `preparateur-push` (« on peut pousser »), sur demande de l'utilisateur. - preuve : push 2026-12-14 `f8ac9c5..49e29c3 master -> master` (commit refait avec l adresse noreply GitHub, arbre identique a e620ef9)
 
 ## Améliorations restantes
 
-- [ ] [projet] Variante `-cdc` d'un `.cenv` de base quand une carte branchée en USB natif arrivera.
+- [x] [projet] Variante `-cdc` d'un `.cenv` de base quand une carte branchée en USB natif arrivera. - preuve : `modules/base/esp32s3-cdc-base.cenv` ; build `build/esp32s3-cdc/espresense.bin` 1 549 968 octets (0x17a690), `CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y` dans son sdkconfig
 
 ## Vérification
 
 `idf.py` sort en 0 pour esp32 et esp32s3 ; `git-crypt status` ; `python scripts/secrets/test_scan.py` vert ;
 `node .claude/hooks/index_plans.mjs --verifier` vert.
+
+## Bilan
+
+- Ce qui a marché : build ESP-IDF 5.4.4 sous Windows (esp32, esp32s3, esp32s3-cdc), secrets chiffrés par git-crypt
+  avec la clé de serveurs-pi, `FORK_DEFS` passé sans toucher au code de l'amont, contrôle de pré-push avant le premier
+  push.
+- Ce qui a raté : affichage de valeurs secrètes de serveurs-pi dans la conversation ; MAC écrite dans deux fichiers
+  publics (bloquée par `controleur-secrets`) ; commit d'abord signé de l'adresse e-mail personnelle, refait avec
+  l'adresse noreply avant le push.
+- Règle retenue : rien de la maison (MAC, IP, nom d'hôte) hors de `secrets/` ; ne jamais imprimer une ligne d'un
+  fichier de secrets (`tasks/lessons.md`, 2026-12-13) ; identité git du dépôt = adresse noreply GitHub.
+- Cases ouvertes : aucune.

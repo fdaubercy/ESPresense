@@ -28,3 +28,5 @@ test/deps/dependencies.lock*
 /graphify-out/.graphify_root
 /graphify-out/.graphify_*.json
 !/graphify-out/.graphify_labels.json
+/graphify-out/20*/
+/graphify-out/*.sig

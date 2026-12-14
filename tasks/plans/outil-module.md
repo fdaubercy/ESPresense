@@ -4,7 +4,7 @@ titre: Outil de module (sauvegarde, compilation, flash, Wi-Fi, réglages)
 objectif: Déployer et régler un module depuis son seul fichier .cenv par une commande python outils_espresense/module.py
 statut: actif
 cree: 2026-12-13
-maj: 2026-12-13
+maj: 2026-12-14
 famille: outils
 parent: socle-depot
 liens: module-cuisine, annuaire, configurateur-env
@@ -54,13 +54,13 @@ compilation: dict[str, str], reglages: dict[str, str], wifi: dict[str, str])` ;
 `lire_cenv(chemin: Path) -> Cenv` ; `trouver_cenv(env: str, racine: Path) -> Path` (cherche
 `modules/*/*/<env>.cenv`, `FileNotFoundError` sinon).
 
-- [ ] Banc `tests/test_cenv.py` : `test_lit_modele_esp32s3` (lit `modules/base/esp32s3-base.cenv`, `base ==
+- [x] Banc `tests/test_cenv.py` : `test_lit_modele_esp32s3` (lit `modules/base/esp32s3-base.cenv`, `base ==
   "esp32s3"`, `reglages["auto_update"] == "false"`) ; `test_refuse_base_incoherente` (`esp32s3-rdc-cuisine` avec
   `base = esp32` -> `ValueError` qui cite les deux) ; `test_refuse_section_manquante` (`[module]` absente ->
-  `ValueError`) ; `test_trouve_par_env` (dossier temporaire `modules/rdc/cuisine/esp32s3-rdc-cuisine.cenv`).
-- [ ] Rouge, puis `configparser` (commentaires `;`), règle : `env` commence par `base + "-"` (ou égale `base` pour
-  les fichiers de `modules/base/`), puis vert.
-- [ ] Commit `feat: lecture des fichiers .cenv des modules`.
+  `ValueError`) ; `test_trouve_par_env` (dossier temporaire `modules/rdc/cuisine/esp32s3-rdc-cuisine.cenv`). - preuve : outils_espresense/tests/test_cenv.py, 5 tests OK
+- [x] Rouge, puis `configparser` (commentaires `;`), règle : `env` commence par `base + "-"` (ou égale `base` pour
+  les fichiers de `modules/base/`), puis vert. - preuve : outils_espresense/commun/cenv.py (lire_cenv, trouver_cenv) ; test_cenv 5/5 OK
+- [x] Commit `feat: lecture des fichiers .cenv des modules`. - preuve : commit « feat: lecture des fichiers .cenv des modules » (branche outil-module)
 
 ## A2 : Secrets et masquage (`commun/secrets.py`)
 
@@ -71,13 +71,13 @@ dict[str, str], cles_sensibles: frozenset[str]) -> dict` ; constantes `CLES_SENS
 "mqtt_pass", "wifi-password", "ap-password"})` (réglages `pstring` du firmware, `main/main.cpp:186,201-202` : masqués
 `***###***` en lecture, exclus des modèles, envoyés à part par `POST /wifi/main`).
 
-- [ ] Banc `tests/test_secrets.py` : `test_resout_reference` (`{"mqtt_pass": "@secret:mqtt_pass"}` -> la valeur) ;
+- [x] Banc `tests/test_secrets.py` : `test_resout_reference` (`{"mqtt_pass": "@secret:mqtt_pass"}` -> la valeur) ;
   `test_secret_absent` (`KeyError` dont le message contient `mqtt_pass` et pas la valeur d'un autre secret) ;
   `test_masque_valeur_connue` (une valeur égale à un secret, sous une clé quelconque, devient `@secret:<nom>`) ;
   `test_masque_cle_sensible_inconnue` (`wifi-ssid` sans secret correspondant -> `@secret:?`) ;
   `test_masque_garde_valeur_masquee` (`***###***` reste tel quel) ;
-  `test_masque_recursif` (dictionnaires imbriqués `{"values": {...}}`).
-- [ ] Rouge, code, vert, commit `feat: resolution et masquage des secrets des modules`.
+  `test_masque_recursif` (dictionnaires imbriqués `{"values": {...}}`). - preuve : outils_espresense/tests/test_secrets.py, 10 tests OK
+- [x] Rouge, code, vert, commit `feat: resolution et masquage des secrets des modules`. - preuve : outils_espresense/commun/secrets.py ; commit « feat: resolution et masquage des secrets des modules »
 
 ## A3 : Dialogue HTTP avec le module (`commun/module_http.py`)
 
@@ -86,11 +86,11 @@ Produit : `lire_reglages(adresse: str) -> dict[str, dict]` (clés `main`, `extra
 `appliquer_modele(adresse: str, reglages: dict) -> bool` (vrai si redémarrage) ; `ecrire(adresse: str, page: str,
 cles: dict[str, str]) -> None` ; `ModuleInjoignable(Exception)`. `urllib.request`, délai 5 s.
 
-- [ ] Banc `tests/test_module_http.py` avec un faux module (`http.server` sur un port libre, réponses du firmware
+- [x] Banc `tests/test_module_http.py` avec un faux module (`http.server` sur un port libre, réponses du firmware
   recopiées des faits du Contexte) : `test_lit_trois_pages` ; `test_essai_ne_fait_que_dry` (le faux module voit
   `?dry`) ; `test_ecrit_seulement_les_cles` (corps POST = les clés données, en `x-www-form-urlencoded`) ;
-  `test_injoignable` (port fermé -> `ModuleInjoignable` en moins de 6 s).
-- [ ] Rouge, code, vert, commit `feat: dialogue HTTP avec un module ESPresense`.
+  `test_injoignable` (port fermé -> `ModuleInjoignable` en moins de 6 s). - preuve : outils_espresense/tests/test_module_http.py + faux_module.py, 6 tests OK
+- [x] Rouge, code, vert, commit `feat: dialogue HTTP avec un module ESPresense`. - preuve : outils_espresense/commun/module_http.py ; commit « feat: dialogue HTTP avec un module ESPresense »
 
 ## A4 : Compilation (`commun/idf.py`)
 
@@ -102,11 +102,11 @@ si `-cdc`, `sdkconfig.verbose` si `-verbose`, `-B build/<env>`, `-DFW_ENV=<env>`
 si `export.ps1` change) ; `compiler(cenv: Cenv) -> Path` (rend `build/<env>/espresense.bin`, `RuntimeError` si la
 taille dépasse `0x1E0000`).
 
-- [ ] Banc `tests/test_idf.py` : `test_cible_s3` (`base="esp32s3"` -> `IDF_TARGET=esp32s3`, pas de `sdkconfig.cdc`) ;
+- [x] Banc `tests/test_idf.py` : `test_cible_s3` (`base="esp32s3"` -> `IDF_TARGET=esp32s3`, pas de `sdkconfig.cdc`) ;
   `test_cible_cdc` (`esp32s3-cdc` -> `sdkconfig.defaults;sdkconfig.cdc`) ; `test_fork_defs`
-  (`["QR_TEXTE=\"x\""]` présent une fois) ; `test_sans_fork_defs` (aucun `-DFORK_DEFS`) ; `test_fw_env_est_le_module`.
-- [ ] Rouge, code, vert ; essai réel : `compiler()` sur `modules/base/esp32s3-base.cenv` sort un binaire.
-- [ ] Commit `feat: compilation d'un module depuis son .cenv`.
+  (`["QR_TEXTE=\"x\""]` présent une fois) ; `test_sans_fork_defs` (aucun `-DFORK_DEFS`) ; `test_fw_env_est_le_module`. - preuve : outils_espresense/tests/test_idf.py, 11 tests OK (dont test_sans_msys)
+- [x] Rouge, code, vert ; essai réel : `compiler()` sur `modules/base/esp32s3-base.cenv` sort un binaire. - preuve : essai reel 2026-12-14 : compiler(esp32s3) -> build/esp32s3/espresense.bin 1 551 264 octets (0x17aba0), lance depuis Git Bash
+- [x] Commit `feat: compilation d'un module depuis son .cenv`. - preuve : commit « feat: compilation d'un module depuis son .cenv »
 
 ## A5 : Sauvegarde (`commun/sauvegarde.py` et action `sauvegarde`)
 
@@ -116,9 +116,9 @@ Path` (écrit `{"reglages": lire_reglages(...), "modele": lire_modele(...)}` pas
 `purger(dossier: Path, maintenant: datetime) -> list[Path]` (garde 5 automatiques, supprime au-delà de 90 jours,
 jamais une `manuelle`).
 
-- [ ] Banc `tests/test_sauvegarde.py` : `test_nom` ; `test_aucun_secret_ecrit` (faux module qui renvoie le SSID et le
-  broker en clair -> fichier sans ces valeurs, avec `@secret:`) ; `test_purge_garde_manuelles` ; `test_purge_garde_5`.
-- [ ] Rouge, code, vert, commit `feat: sauvegarde des reglages d'un module`.
+- [x] Banc `tests/test_sauvegarde.py` : `test_nom` ; `test_aucun_secret_ecrit` (faux module qui renvoie le SSID et le
+  broker en clair -> fichier sans ces valeurs, avec `@secret:`) ; `test_purge_garde_manuelles` ; `test_purge_garde_5`. - preuve : outils_espresense/tests/test_sauvegarde.py, 4 tests OK
+- [x] Rouge, code, vert, commit `feat: sauvegarde des reglages d'un module`. - preuve : outils_espresense/commun/sauvegarde.py ; commit « feat: sauvegarde des reglages d'un module »
 
 ## A6 : Flash par câble et par URL (action `flash`)
 
@@ -130,22 +130,22 @@ PC>:<port>/<env>.bin` sur la page qui porte `update`, redémarre le module, atte
 version). `--premier` sur la ligne de commande = câble + effacement ; sinon URL. Sauvegarde `avant-flash` d'abord
 si le module répond.
 
-- [ ] Banc `tests/test_flash.py` : `test_url_annoncee` (l'URL écrite contient l'IP du PC et le nom du binaire) ;
+- [x] Banc `tests/test_flash.py` : `test_url_annoncee` (l'URL écrite contient l'IP du PC et le nom du binaire) ;
   `test_serveur_rend_le_binaire_puis_s_arrete` ; `test_ip_extraite_du_journal` (ligne de journal de démarrage
-  recopiée d'un vrai `serial.log` au premier essai).
-- [ ] Règle de pare-feu Windows entrante sur 8266, réseau privé, documentée dans `outils_docs/guides_outils/module.md`.
-- [ ] Rouge, code, vert, commit `feat: flash d'un module par cable ou par URL`.
+  recopiée d'un vrai `serial.log` au premier essai). - preuve : outils_espresense/tests/test_flash.py, 4 tests OK (ligne d'IP prise de main/main.cpp:293-294, a remplacer par un vrai journal au premier flash)
+- [x] Règle de pare-feu Windows entrante sur 8266, réseau privé, documentée dans `outils_docs/guides_outils/module.md`. - preuve : outils_docs/guides_outils/module.md § Pieges (commande New-NetFirewallRule, a lancer par l'utilisateur en administrateur)
+- [x] Rouge, code, vert, commit `feat: flash d'un module par cable ou par URL`. - preuve : outils_espresense/commun/flash.py ; commit « feat: flash d'un module par cable ou par URL »
 
 ## A7 : Wi-Fi par Improv (`commun/improv.py` et action `wifi`)
 
 Produit : `trame_wifi(ssid: str, mdp: str) -> bytes` (RPC `Command_Wifi`) ; `lire_reponse(octets: bytes) -> dict` ;
 `envoyer_wifi(port: str, ssid: str, mdp: str, delai: float = 30) -> str` (rend l'URL ou l'IP renvoyée par le module).
 
-- [ ] Banc `tests/test_improv.py` : `test_entete_et_somme` (mêmes règles que `test/test_native_improv` : en-tête
+- [x] Banc `tests/test_improv.py` : `test_entete_et_somme` (mêmes règles que `test/test_native_improv` : en-tête
   `IMPROV`, version 1, somme de contrôle sur tout le paquet) ; `test_trame_wifi_longueurs` ; `test_lit_etat_provisionne`
-  (trame `BuildStateResponse(0x04)` recopiée du banc C++).
-- [ ] Port occupé -> message « COM9 est tenu par un autre programme », code 2.
-- [ ] Rouge, code, vert, commit `feat: reglage du Wi-Fi d'un module par Improv`.
+  (trame `BuildStateResponse(0x04)` recopiée du banc C++). - preuve : outils_espresense/tests/test_improv.py, 5 tests OK
+- [x] Port occupé -> message « COM9 est tenu par un autre programme », code 2. - preuve : essai reel 2026-12-14, COM9 tenu par un 2e processus : « COM9 est tenu par un autre programme » ; code 2 dans module.py main()
+- [x] Rouge, code, vert, commit `feat: reglage du Wi-Fi d'un module par Improv`. - preuve : outils_espresense/commun/improv.py ; commit « feat: reglage du Wi-Fi d'un module par Improv »
 
 ## A8 : Réglages (action `regle`) et ligne de commande
 
@@ -153,12 +153,12 @@ Produit : `module.py` (`argparse` : `env`, `action`, `--premier`, `--oui` pour n
 `journaliser(cenv, action: str, resultat: str)` (une ligne datée dans `modules/<étage>/<local>/journal.md`, passée par
 `masquer`).
 
-- [ ] Banc `tests/test_regle.py` : `test_dry_puis_ecrit` (faux module : un `?dry`, affichage du diff, puis un POST réel
+- [x] Banc `tests/test_regle.py` : `test_dry_puis_ecrit` (faux module : un `?dry`, affichage du diff, puis un POST réel
   seulement après confirmation) ; `test_mots_de_passe_a_part` (`mqtt_user` et `mqtt_pass` jamais dans le modèle,
-  envoyés seuls par `ecrire(..., "main", ...)`) ; `test_rien_a_faire` (diff vide -> aucun POST) ; `test_journal_sans_secret`.
-- [ ] Rouge, code, vert ; `python -m unittest discover outils_espresense/tests` tout vert.
-- [ ] `outils_docs/guides_outils/module.md` (créé) : les cinq actions, l'ordre d'un premier déploiement, les pièges.
-- [ ] Commit `feat: outil de module en ligne de commande`.
+  envoyés seuls par `ecrire(..., "main", ...)`) ; `test_rien_a_faire` (diff vide -> aucun POST) ; `test_journal_sans_secret`. - preuve : outils_espresense/tests/test_regle.py, 4 tests OK
+- [x] Rouge, code, vert ; `python -m unittest discover outils_espresense/tests` tout vert. - preuve : `python -m unittest discover -s outils_espresense/tests -t .` : Ran 49 tests, OK
+- [x] `outils_docs/guides_outils/module.md` (créé) : les cinq actions, l'ordre d'un premier déploiement, les pièges. - preuve : outils_docs/guides_outils/module.md (relu ecriture-naturelle)
+- [x] Commit `feat: outil de module en ligne de commande`. - preuve : commit « feat: outil de module en ligne de commande »
 
 ## Améliorations restantes
 

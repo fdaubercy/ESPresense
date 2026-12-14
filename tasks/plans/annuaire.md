@@ -4,7 +4,7 @@ titre: Annuaire des outils (port 7610)
 objectif: Une page locale qui liste, lance et arrête les outils du dépôt, sur le modèle allégé de l'annuaire WLED
 statut: en-pause
 cree: 2026-12-13
-maj: 2026-12-13
+maj: 2026-12-14
 famille: outils
 parent: outil-module
 liens: configurateur-env, etiquettes-qr, syslog, partitions
@@ -24,5 +24,7 @@ accès 127.0.0.1 ou jeton) ; détails dans `outils_docs/connaissances/REPRISES_D
 - [ ] Registre des outils, page d'accueil, présence, lancement et arrêt, console, port 7610.
 ## A2 : Outil de module
 - [ ] Tuile « Module » : choix du module, boutons des cinq actions, différentiel affiché avant écriture.
-## A3 : Bancs
+## A3 : Progression des plans
+- [ ] Page « Plans » : progression globale de tous les plans de `tasks/plans/` (statut, pourcentage, étapes faites sur le total, prochaines étapes), lue depuis le même analyseur que `tasks/README.md` (`.claude/hooks/index_plans.mjs`). Demande de l'utilisateur, 2026-12-14.
+## A4 : Bancs
 - [ ] Bancs du registre, du lanceur et de la sécurité (origine, jeton).

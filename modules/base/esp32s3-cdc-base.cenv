@@ -11,7 +11,7 @@ port    =            ; port serie (USB natif : le numero peut changer entre mode
                      ; l'ouverture du port redemarre la carte, lire le log avec DTR et RTS bas)
 etage   =            ; rdc, etage2, bureau (1er etage), cave, garage, jardin
 local   =            ; piece, en minuscules sans accent (ex. cuisine)
-adresse =            ; IP ou nom mDNS, rempli par l'outil apres le premier flash
+adresse =            ; rempli par l'outil : @secret:adresse_<env> (l'IP va dans secrets/valeurs.ini, depot public)
 
 [compilation]
 ; defines ajoutes au build par fork_envs.cmake, un par ligne : NOM = valeur
@@ -21,7 +21,7 @@ adresse =            ; IP ou nom mDNS, rempli par l'outil apres le premier flash
 ; cles des reglages du firmware (main/*.cpp, Settings::...), envoyees par l'outil seulement si elles different
 room        =                 ; nom de la piece affiche et topic espresense/rooms/<room>
 mqtt_host   = @secret:mqtt_host
-mqtt_user   = espresense      ; compte MQTT des modules (type mot de passe dans le firmware : envoye a part)
+mqtt_user   = fdaubercy      ; compte MQTT des modules (type mot de passe dans le firmware : envoye a part)
 mqtt_pass   = @secret:mqtt_pass
 auto_update = false           ; sinon le module repasse seul au firmware officiel
 
