@@ -13,7 +13,8 @@ class FauxModule:
                                'hardware': {'led_1_pin': -1}}
         self.modele = modele if modele is not None else {'chip': 'esp32s3', 'settings': {}}
         self.requetes = []  # (methode, chemin avec requete, corps)
-        self.redemarrage = 'repond'  # /restart : 'repond', 'coupe' (connexion fermee) ou 'muet' (laissee ouverte)
+        # /restart et POST reel de /json/template qui change : 'repond', 'coupe' (connexion fermee) ou 'muet' (ouverte)
+        self.redemarrage = 'repond'
         self.libere = threading.Event()
         faux = self
 
@@ -55,6 +56,10 @@ class FauxModule:
                                 isinstance(v, (int, float)) and not isinstance(v, bool)):
                             return self.repondre(400, {'error': f'{k}: expected a number'})
                     changes = [{'key': k, 'from': tous.get(k), 'to': v} for k, v in envoye.items() if tous.get(k) != v]
+                    if changes and u.query != 'dry' and faux.redemarrage != 'repond':  # esp_restart avant la reponse
+                        if faux.redemarrage == 'muet':
+                            faux.libere.wait()
+                        return
                     return self.repondre(200, {'restart': bool(changes) and u.query != 'dry', 'changes': changes})
                 if u.path == '/restart':  # le vrai repond "Restarting..." en texte puis redemarre (esp_restart)
                     if faux.redemarrage == 'muet':  # esp_restart sans FIN ni RST : le client attend son delai

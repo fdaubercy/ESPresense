@@ -52,9 +52,12 @@ seulement (effacement complet accordé le 2026-12-13). Env `esp32s3-rdc-cuisine`
   neuf corrigés par un sous-agent dans un worktree, diff relu ; `python -m unittest discover -s outils_espresense/tests -t .`
   : 70 bancs OK (52 avant), relancés dans le dépôt principal après report du diff, code commité avec la clôture du plan, les 20 bancs nouveaux échouent sur l'ancien code ; écriture de `valeurs.ini` par fichier voisin,
   `fsync` puis `os.replace` (`outils_espresense/commun/secrets.py`)
-- [ ] [projet] `appliquer_modele` : le firmware redémarre après un POST `/json/template` réel
+- [x] [projet] `appliquer_modele` : le firmware redémarre après un POST `/json/template` réel
   (`main/HttpWebServer.cpp:178-180`) ; une coupure de la réponse y sortirait en « injoignable » comme `redemarrer`
-  avant correction (risque faible : réponse envoyée avant `delay(100)`).
+  avant correction (risque faible : réponse envoyée avant `delay(100)`). - preuve : `ModuleCoupe`
+  (`outils_espresense/commun/module_http.py:16`, levée à `:31` pour une erreur après l'envoi), rendue comme redémarrage
+  par `appliquer_modele` (`:78`) ; bancs `test_module_http.py:35` (coupure et connexion muette) et `:52` (module absent
+  jamais pris pour un redémarrage), 71 bancs OK ; l'ancien `module_http.py` rend `ModuleInjoignable` dans les deux cas
 
 ## Bilan
 
@@ -65,6 +68,6 @@ seulement (effacement complet accordé le 2026-12-13). Env `esp32s3-rdc-cuisine`
   reconstruite après une suppression trop tôt de ses fichiers temporaires ; deux preuves d'A3 étaient inexactes ou
   sans trace, relevées par `verificateur-plans` et corrigées (écoute MQTT consignée dans `journal.md`).
 - Règles retenues : `tasks/lessons.md`, entrées du 2026-12-14 (nom d'usine, graphify, preuve dans le journal).
-- Cases ouvertes : `appliquer_modele` face au redémarrage du firmware (ci-dessus), reportée sans plan destinataire ;
+- Cases ouvertes : `appliquer_modele` face au redémarrage du firmware, corrigée après la clôture (ci-dessus) ;
   version installée non relisible par la voie URL tant que le binaire du fork n'a pas de `FW_VERSION`, reportée sans
   plan destinataire (à reprendre si une mise à jour doit être prouvée).

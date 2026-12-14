@@ -1,4 +1,5 @@
 """Dialogue HTTP avec un module ESPresense (routes de main/Settings.cpp et main/HttpWebServer.cpp)."""
+import http.client
 import json
 import urllib.error
 import urllib.request
@@ -12,6 +13,10 @@ class ModuleInjoignable(Exception):
     pass
 
 
+class ModuleCoupe(ModuleInjoignable):
+    """Requete arrivee, reponse coupee : le module a redemarre en repondant."""
+
+
 def _requete(adresse: str, chemin: str, corps: bytes | None = None, type_corps: str | None = None):
     req = urllib.request.Request(f'http://{adresse}{chemin}', data=corps, method='POST' if corps is not None else 'GET')
     if type_corps:
@@ -21,8 +26,10 @@ def _requete(adresse: str, chemin: str, corps: bytes | None = None, type_corps: 
             return json.loads(r.read() or b'{}')
     except urllib.error.HTTPError as e:
         raise RuntimeError(f'{adresse}{chemin} : HTTP {e.code} {e.read()[:200].decode(errors="replace")}') from None
-    except (urllib.error.URLError, OSError) as e:
+    except urllib.error.URLError as e:  # connexion refusee ou sans reponse : la requete n'est pas arrivee
         raise ModuleInjoignable(f'{adresse} injoignable ({getattr(e, "reason", e)})') from None
+    except (OSError, http.client.HTTPException, ValueError) as e:  # apres l'envoi : urllib n'enveloppe pas getresponse
+        raise ModuleCoupe(f'{adresse} : reponse coupee ({e})') from None
 
 
 def lire_reglages(adresse: str) -> dict:
@@ -69,7 +76,10 @@ def essayer_modele(adresse: str, reglages: dict) -> list:
 
 
 def appliquer_modele(adresse: str, reglages: dict) -> bool:
-    return bool(_poster_modele(adresse, reglages, False).get('restart'))
+    try:
+        return bool(_poster_modele(adresse, reglages, False).get('restart'))
+    except ModuleCoupe:  # POST reel avec changements : le firmware redemarre aussitot (HttpWebServer.cpp:178-180)
+        return True
 
 
 def ecrire(adresse: str, page: str, cles: dict) -> None:
