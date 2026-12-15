@@ -27,6 +27,14 @@ class TestSecrets(unittest.TestCase):
             with self.assertRaises(KeyError):
                 charger_valeurs(p)
 
+    def test_depot_verrouille(self):
+        # valeurs.ini chiffre par git-crypt : binaire, pas de l'UTF-8 (UnicodeDecodeError, pas configparser.Error)
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / 'valeurs.ini'
+            p.write_bytes(b'\x00GITCRYPT\x00\x8f\xd3\xff\x10\xc0\xaf' * 8)
+            with self.assertRaises(KeyError):
+                charger_valeurs(p)
+
     def test_ecrit_comme_configparser_lit(self):
         # configparser accepte « cle: valeur » et met les cles en minuscules : la ligne existante est remplacee
         with tempfile.TemporaryDirectory() as d:

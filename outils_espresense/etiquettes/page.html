@@ -72,7 +72,7 @@
 "use strict";
 const $ = id => document.getElementById(id);
 const NIVEAUX = {lisible: "Lisible", limite: "Limite", trop_dense: "Trop dense", trop_long: "Texte trop long"};
-let etiquette = null, attente = null, tour = 0;
+let etiquette = null, attente = null, tour = 0, choix = 0;
 
 async function lire(chemin) {
   const r = await fetch(chemin);
@@ -125,15 +125,22 @@ async function majVerdict() {
 }
 
 async function choisir() {
+  const n = ++choix;
+  tour++;  // un /verdict encore en vol ne redessine pas l'ancien module
   etiquette = null;
   $("imprimer").disabled = true;
   $("texte").textContent = "Lecture du module…";
-  vider($("manque"));
+  $("verdict").textContent = ""; $("verdict").className = ""; $("message").textContent = "";
+  vider($("manque")); vider($("cadre")); $("cadre").style.display = "none";
+  let e;
   try {
-    etiquette = await lire(`/etiquette?env=${encodeURIComponent($("choix").value)}`);
-  } catch (e) {
-    $("texte").textContent = ""; $("message").textContent = e.message; return;
+    e = await lire(`/etiquette?env=${encodeURIComponent($("choix").value)}`);
+  } catch (err) {
+    if (n !== choix) return;
+    $("texte").textContent = ""; $("message").textContent = err.message; return;
   }
+  if (n !== choix) return;  // module lent (jusqu'a 5 s) : un autre a ete choisi entre-temps
+  etiquette = e;
   $("texte").textContent = etiquette.texte;
   for (const m of etiquette.manque) {
     const li = document.createElement("li"); li.textContent = m; $("manque").appendChild(li);

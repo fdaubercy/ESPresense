@@ -75,7 +75,7 @@ class TestServeur(unittest.TestCase):
         self.assertEqual(len(e['manque']), 1)  # version : binaire sans FW_VERSION
 
     def test_depot_verrouille(self):
-        self.ini.write_text('\x00GITCRYPT\x00...', encoding='utf-8')
+        self.ini.write_bytes(b'\x00GITCRYPT\x00\x8f\xd3\xff\x10\xc0\xaf' * 8)  # vrai fichier chiffre : binaire
         code, e = self.json(f'/etiquette?env={CUISINE}')
         self.assertEqual(code, 200)
         self.assertEqual(e['lignes'], [['Module', CUISINE], ['Piece', 'Cuisine']])

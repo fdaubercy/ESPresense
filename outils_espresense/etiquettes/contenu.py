@@ -14,9 +14,13 @@ MAC = r'[0-9a-f]{2}(?:[-:][0-9a-f]{2}){5}'
 
 
 def mac_arp(sortie: str, ip: str) -> str | None:
-    """MAC de la ligne qui commence par l'IP exacte ; une IP hors du sous-reseau n'a pas de ligne (pas celle du routeur)."""
-    m = re.search(rf'^\s*{re.escape(ip)}\s+({MAC})\b', sortie, re.M | re.I)
-    return m.group(1).replace('-', ':').upper() if m else None
+    """MAC de la ligne qui commence par l'IP exacte ; une IP hors du sous-reseau n'a pas de ligne (pas celle du routeur).
+    Les entrees 00-00-... (invalide, resolution en cours) et ff-ff-... ne sont pas des MAC du module."""
+    for m in re.finditer(rf'^\s*{re.escape(ip)}\s+({MAC})\b', sortie, re.M | re.I):
+        mac = m.group(1).replace('-', ':').upper()
+        if mac not in ('00:00:00:00:00:00', 'FF:FF:FF:FF:FF:FF'):
+            return mac
+    return None
 
 
 def lire_arp(ip: str) -> str:
@@ -42,14 +46,20 @@ def etiquette(cenv: Cenv, secrets: dict | None, lire_json=lire_info, arp=lire_ar
     if ip:
         try:
             info = lire_json(ip)
+            if not isinstance(info, dict) or not info:
+                info = {}
+                manque.append('reponse inattendue a cette adresse (autre appareil ?) : piece du .cenv, ni MAC ni version')
         except (ModuleInjoignable, RuntimeError):  # RuntimeError : reponse HTTP d'erreur (429 quand /json est occupe)
             manque.append('module injoignable ou occupe : piece du .cenv, ni MAC ni version')
-    mac = mac_arp(arp(ip), ip) if info else None  # entree ARP fraiche seulement apres une reponse du module
+    mac = mac_arp(arp(ip), ip) if ip and info else None  # entree ARP fraiche seulement apres une reponse du module
     if info and not mac:
         manque.append('MAC absente de la table ARP de ce PC')
     if info and not info.get('ver'):
         manque.append('version non publiee : binaire compile sans -DFW_VERSION')
-    valeurs = [('Module', cenv.env), ('Piece', info.get('room') or cenv.reglages.get('room', '')), ('IP', ip),
+    piece = info.get('room') or cenv.reglages.get('room', '')
+    if not piece:
+        manque.append('piece inconnue : room vide dans le module et dans le .cenv')
+    valeurs = [('Module', cenv.env), ('Piece', piece), ('IP', ip),
                ('MAC', mac), ('Version', info.get('ver'))]
     lignes = [[libelle, str(v).strip()] for libelle, v in valeurs if v and str(v).strip()]
     return {'env': cenv.env, 'lignes': lignes, 'texte': '\n'.join(f'{l} : {v}' for l, v in lignes), 'manque': manque}

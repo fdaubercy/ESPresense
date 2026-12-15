@@ -113,7 +113,6 @@ local    = cuisine
 adresse  =                  ; IP ou nom mDNS une fois sur le réseau (rempli par l'outil)
 
 [compilation]               ; defines ajoutés au build, un par ligne
-; QR_TEXTE = "..."          ; plan etiquettes-qr
 
 [reglages]                  ; clés envoyées par POST partiel, noms = ceux de main/Settings
 room        = Cuisine
@@ -191,7 +190,7 @@ règles d'AGENTS.md de l'amont (reprises ou référencées), secrets, fichiers d
 | module-cuisine | modules | prérequis : compte MQTT « espresense » sur le broker (accord de l'utilisateur) ; puis `.cenv`, flash, Wi-Fi, réglages, sauvegarde, vérification MQTT |
 | annuaire | outils | annuaire allégé, port 7610, modèle WLED ; page de l'outil de module |
 | configurateur-env | outils | page qui crée ou modifie un `.cenv` (champs, listes, cases, volets) |
-| etiquettes-qr | outils, firmware | define `QR_TEXTE`, page du module qui l'affiche, outil d'impression (seuils Tasmota) |
+| etiquettes-qr | outils | page d'impression des étiquettes (port 8630) : IP et MAC lues par le PC (secrets, table ARP), seuils Tasmota ; sans firmware ni define (décision du 2026-12-15) |
 | syslog | outils | relais PC du miroir TCP 6053 de chaque module vers le serveur syslog (sans toucher au firmware) ; syslog natif = candidat PR amont |
 | partitions | outils | import de l'outil de partitions de Tasmota, pour un futur système de fichiers |
 | berry-etude | firmware | faisabilité d'un moteur Berry (S3 avec PSRAM), essai jetable avant décision |

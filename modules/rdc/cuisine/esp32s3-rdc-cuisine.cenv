@@ -11,7 +11,6 @@ adresse = @secret:adresse_esp32s3-rdc-cuisine ; rempli par l'outil : @secret:adr
 
 [compilation]
 ; defines ajoutes au build par fork_envs.cmake, un par ligne : NOM = valeur
-; QR_TEXTE = "..."   (plan etiquettes-qr)
 
 [reglages]
 ; cles des reglages du firmware (main/*.cpp, Settings::...), envoyees par l'outil seulement si elles different

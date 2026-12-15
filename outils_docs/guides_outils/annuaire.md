@@ -22,7 +22,7 @@ Automatic Tasks »).
   s'arrête avec elle, et tout meurt avec l'annuaire. Pendant `compile` et `flash`, le volet « Journal de
   compilation » montre la fin de `build/<env>/build_outil.log`.
 - **Outils**, outils à page : un outil qui sert sa propre page sur son port (registre `OUTILS_PAGE` : le configurateur
-  d'env, `outils_docs/guides_outils/configurateur.md`). L'annuaire le lance, donne le lien de sa page quand sa fiche de présence est
+  d'env, `outils_docs/guides_outils/configurateur.md` ; les étiquettes QR, `outils_docs/guides_outils/etiquettes.md`). L'annuaire le lance, donne le lien de sa page quand sa fiche de présence est
   vivante (PID vivant, processus né avant la fiche), et ne l'arrête que s'il l'a lancé lui-même.
 - **Plans** : progression des plans de `tasks/plans/`, mêmes chiffres que `tasks/README.md` (Node requis).
 

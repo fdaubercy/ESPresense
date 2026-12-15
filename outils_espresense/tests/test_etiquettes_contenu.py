@@ -39,6 +39,11 @@ class TestMacArp(unittest.TestCase):
         self.assertIsNone(mac_arp(ARP, '192.168.100.2'))  # sous-chaine de .20 et .200 : pas de MAC empruntee
         self.assertIsNone(mac_arp('Aucune entr�e ARP trouv�e.\r\n', '192.168.100.200'))
         self.assertIsNone(mac_arp('', '192.168.100.200'))
+        # entree invalide (resolution ARP en cours) : jamais de MAC inventee ; une entree valide plus loin compte
+        invalide = '  192.168.100.200       00-00-00-00-00-00     invalide\r\n'
+        self.assertIsNone(mac_arp(invalide, '192.168.100.200'))
+        self.assertEqual(mac_arp(invalide + ARP, '192.168.100.200'), 'AA:BB:CC:DD:EE:FF')
+        self.assertIsNone(mac_arp('  192.168.100.200       ff-ff-ff-ff-ff-ff     statique\r\n', '192.168.100.200'))
 
 
 class TestEtiquette(unittest.TestCase):
@@ -79,6 +84,19 @@ class TestEtiquette(unittest.TestCase):
             raise RuntimeError(f'{ip}/json : HTTP 429 Too Many Requests')
         e = etiquette(CENV, SECRETS, occupe, jamais)
         self.assertEqual([l[0] for l in e['lignes']], ['Module', 'Piece', 'IP'])
+
+    def test_reponse_inattendue(self):
+        # {} (corps vide) ou pas un objet (un autre appareil a repris l'IP) : ce n'est pas le module, donc pas sa MAC
+        for rendu in ({}, [], 'bonjour', 3, None):
+            e = etiquette(CENV, SECRETS, json_de(rendu), jamais)
+            self.assertEqual([l[0] for l in e['lignes']], ['Module', 'Piece', 'IP'], rendu)
+            self.assertTrue(any('inattendue' in m for m in e['manque']), rendu)
+
+    def test_sans_piece(self):
+        c = dataclasses.replace(CENV, reglages={})
+        e = etiquette(c, SECRETS, json_de({'room': '', 'firm': 'x', 'ver': 'v1'}), lambda ip: ARP)
+        self.assertNotIn('Piece', [l[0] for l in e['lignes']])
+        self.assertTrue(any('piece' in m for m in e['manque']))
 
     def test_sans_adresse(self):
         e = etiquette(dataclasses.replace(CENV, adresse=''), SECRETS, jamais, jamais)

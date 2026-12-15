@@ -15,7 +15,6 @@ adresse =            ; rempli par l'outil : @secret:adresse_<env> (l'IP va dans 
 
 [compilation]
 ; defines ajoutes au build par fork_envs.cmake, un par ligne : NOM = valeur
-; QR_TEXTE = "..."   (plan etiquettes-qr)
 
 [reglages]
 ; cles des reglages du firmware (main/*.cpp, Settings::...), envoyees par l'outil seulement si elles different

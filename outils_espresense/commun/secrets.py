@@ -24,6 +24,8 @@ def charger_valeurs(chemin: Path) -> dict:
         lu.read(chemin, encoding='utf-8')
     except configparser.Error as e:  # le message de configparser peut recopier une ligne de secret : jamais affiche
         raise KeyError(f'{Path(chemin).name} illisible ({type(e).__name__}, ligne {getattr(e, "lineno", "?")})') from None
+    except UnicodeDecodeError:  # fichier chiffre par git-crypt : binaire
+        raise KeyError(f'{Path(chemin).name} illisible (depot verrouille ? git-crypt unlock)') from None
     if not lu.has_section('valeurs'):
         raise KeyError(f'{Path(chemin).name} : section [valeurs] absente (depot verrouille ? git-crypt unlock)')
     return {k: v.strip() for k, v in lu['valeurs'].items()}

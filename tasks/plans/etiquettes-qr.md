@@ -106,7 +106,7 @@ Produit : `outils_espresense/etiquettes/__init__.py` (vide), `verdict.py`, `lib/
 
 Produit : `contenu.py`, `module_http.lire_info` (voir Interfaces).
 
-- [ ] Banc `tests/test_etiquettes_contenu.py` : `test_mac_arp` (sortie Windows réelle avec tirets -> `AA:BB:...` ;
+- [x] Banc `tests/test_etiquettes_contenu.py` : `test_mac_arp` (sortie Windows réelle avec tirets -> `AA:BB:...` ;
   `192.168.100.2` absent mais `192.168.100.20` présent -> `None` ; « Aucune entrée ARP trouvée. » -> `None`) ;
   `test_complet` (faux `/json` avec `ver`, ARP injecté : 5 lignes dans l'ordre Module, Pièce, IP, MAC, Version,
   `manque == []`) ; `test_sans_version` (`/json` réel sans `ver`) ; `test_injoignable` (`lire_json` lève
@@ -127,17 +127,21 @@ Produit : `serveur.py`, `__main__.py`, `page.html`, entrée de `registre.OUTILS_
   marge du Contexte), verdict à chaque changement de taille (`/verdict`, délai 300 ms), bouton Imprimer
   (`@media print` : l'étiquette seule à sa taille en mm et une règle de 50 mm, consigne « imprimer à 100 % »). Essai
   par `playwright-cli` depuis le scratchpad sur un faux module : QR rendu, aperçu d'impression. - preuve : outils_espresense/etiquettes/page.html ; essai playwright-cli du 2026-12-15 : verdict « Lisible : carré de 0,472 mm (version 7, 45 modules, 115 octets) », SVG de 45 colonnes, cadre de 25 mm, console sans erreur, aperçu d'impression = étiquette seule et règle de 50 mm
-- [ ] Commit `feat: page des etiquettes QR (port 8630)`.
+- [x] Commit `feat: page des etiquettes QR (port 8630)`. - preuve : commit f9eed47
 
 ## A4 : Essai réel, nettoyage et clôture
 
 - [ ] Essai sur le module de la cuisine : étiquette imprimée à 25 mm, règle à 50 mm, lue au téléphone (à vous) ;
   résultat dans `modules/rdc/cuisine/journal.md`, sans IP ni MAC.
-- [ ] Nettoyage du canevas : lignes `; QR_TEXTE` des `.cenv` (`modules/base/*.cenv`, `esp32s3-rdc-cuisine.cenv`) et
-  spec (lignes 116 et 194) alignées sur la décision du 2026-12-15.
-- [ ] Guide `outils_docs/guides_outils/etiquettes.md`, ligne dans `outils_docs/INDEX.md`, renvoi dans
-  `outils_docs/guides_outils/annuaire.md`.
-- [ ] Relecture finale (agent Opus) et corrections ; suite complète verte.
+- [x] Nettoyage du canevas : lignes `; QR_TEXTE` des `.cenv` (`modules/base/*.cenv`, `esp32s3-rdc-cuisine.cenv`) et
+  spec (lignes 116 et 194) alignées sur la décision du 2026-12-15. - preuve : grep QR_TEXTE vide dans modules/ et docs/ ; docs/superpowers/specs/2026-12-13-squelette-depot-design.md:193 ; suite 207 tests OK
+- [x] Guide `outils_docs/guides_outils/etiquettes.md`, ligne dans `outils_docs/INDEX.md`, renvoi dans
+  `outils_docs/guides_outils/annuaire.md`. - preuve : outils_docs/guides_outils/etiquettes.md ; ligne « Imprimer l'étiquette QR » de outils_docs/INDEX.md ; outils_docs/guides_outils/annuaire.md:24-25
+- [x] Relecture finale (agent Opus) et corrections ; suite complète verte. - preuve : relecture de 6adcda8..f9eed47 (0 critique, 2 importants) ; suite 210 tests OK (2026-12-15) ; corrections, bancs rouges puis verts :
+  - dépôt verrouillé : `valeurs.ini` chiffré est binaire, `charger_valeurs` le rend en `KeyError` (`test_secrets.py::test_depot_verrouille` ; vaut aussi pour le configurateur) ;
+  - module lent puis changement de module : la page affichait l'étiquette de l'autre (essai playwright-cli : cuisine affichée avec salon choisi, puis salon après correction) ;
+  - MAC à zéros ou à `ff` ignorée (`test_mac_arp`) ; `/json` inattendu et pièce inconnue expliqués (`test_reponse_inattendue`, `test_sans_piece`).
+- [x] Annuaire : la console d'un outil arrêté débordait de sa tuile (vu par l'utilisateur). - preuve : outils_espresense/annuaire/page.html, `pre.aide` ; mesure playwright-cli : contenu de 547 px dans une tuile de 286 px avant, 286 px après
 - [ ] `/graphify --update`, `controleur-secrets`, commit de clôture, bilan.
 
 ## Améliorations restantes
