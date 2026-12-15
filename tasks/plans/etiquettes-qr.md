@@ -100,7 +100,7 @@ Produit : `outils_espresense/etiquettes/__init__.py` (vide), `verdict.py`, `lib/
 - [x] Banc `tests/test_etiquettes_verdict.py` : bancs de `test_etiquettes_qr_verdict.py` de Tasmota portés sur
   `verdict(octets, ...)` ; `test_texte_type` (115 octets : `trop_dense` à 20 mm, `lisible` à 25 mm, version 7) ;
   `test_lib_intacte` (sha256 du `.js` lu en octets avec `\r\n` -> `\n` = empreinte ci-dessus). Rouge, code, vert. - preuve : outils_espresense/tests/test_etiquettes_verdict.py, rouge (module absent) puis 4 tests OK ; outils_espresense/etiquettes/verdict.py
-- [ ] Commit `feat: verdict et bibliotheque QR repris de Tasmota`.
+- [x] Commit `feat: verdict et bibliotheque QR repris de Tasmota`. - preuve : commit 04c2b0d
 
 ## A2 : Contenu de l'étiquette
 
@@ -112,21 +112,21 @@ Produit : `contenu.py`, `module_http.lire_info` (voir Interfaces).
   `manque == []`) ; `test_sans_version` (`/json` réel sans `ver`) ; `test_injoignable` (`lire_json` lève
   `ModuleInjoignable` : Module, Pièce du `.cenv`, IP ; ARP jamais appelé) ; `test_sans_adresse` (`adresse =` vide) ;
   `test_verrouille` (`secrets=None` : pas d'IP, raison dans `manque`). Rouge, code, vert. - preuve : outils_espresense/tests/test_etiquettes_contenu.py, rouge (module absent) puis 10 tests OK (dont test_piece_du_module, test_occupe, test_secret_absent) ; outils_espresense/etiquettes/contenu.py ; lire_arp essayé sur ce PC (sortie lue, rien affiché)
-- [ ] Commit `feat: contenu des etiquettes QR (module, ARP)`.
+- [x] Commit `feat: contenu des etiquettes QR (module, ARP)`. - preuve : commit 22e676b
 
 ## A3 : Serveur, page et tuile de l'annuaire
 
 Produit : `serveur.py`, `__main__.py`, `page.html`, entrée de `registre.OUTILS_PAGE`.
 
-- [ ] Banc `tests/test_etiquettes_serveur.py` : `test_modules` ; `test_etiquette` (faux module, ARP injecté) ;
+- [x] Banc `tests/test_etiquettes_serveur.py` : `test_modules` ; `test_etiquette` (faux module, ARP injecté) ;
   `test_env_inconnu` (404) ; `test_verdict_bornes` (`octets=0`, `mm=5`, `mm=abc` -> 400) ; `test_qr_js` (type
   JavaScript, même sha256) ; `test_autre_origine` et `test_host_reseau` (403) ; `test_rien_ecrit` (arbre du dossier
   temporaire identique avant et après les requêtes) ; `test_nom_lie` (`OUTILS_PAGE` `etiquettes` = `NOM`, `PORT`,
-  module). Rouge, code, vert.
-- [ ] Page : liste des modules, taille (10-100 mm, défaut 25), lignes et `manque`, QR dessiné (règle d'encodage et
+  module). Rouge, code, vert. - preuve : outils_espresense/tests/test_etiquettes_serveur.py, rouge (module absent) puis 12 tests OK ; outils_espresense/etiquettes/serveur.py ; suite complete 207 tests OK
+- [x] Page : liste des modules, taille (10-100 mm, défaut 25), lignes et `manque`, QR dessiné (règle d'encodage et
   marge du Contexte), verdict à chaque changement de taille (`/verdict`, délai 300 ms), bouton Imprimer
   (`@media print` : l'étiquette seule à sa taille en mm et une règle de 50 mm, consigne « imprimer à 100 % »). Essai
-  par `playwright-cli` depuis le scratchpad sur un faux module : QR rendu, aperçu d'impression.
+  par `playwright-cli` depuis le scratchpad sur un faux module : QR rendu, aperçu d'impression. - preuve : outils_espresense/etiquettes/page.html ; essai playwright-cli du 2026-12-15 : verdict « Lisible : carré de 0,472 mm (version 7, 45 modules, 115 octets) », SVG de 45 colonnes, cadre de 25 mm, console sans erreur, aperçu d'impression = étiquette seule et règle de 50 mm
 - [ ] Commit `feat: page des etiquettes QR (port 8630)`.
 
 ## A4 : Essai réel, nettoyage et clôture

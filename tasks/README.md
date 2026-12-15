@@ -25,7 +25,7 @@ Mise à jour seule dès qu'un plan change (extension VS Code) ; sans VS Code : `
 
 | Plan | Objectif | Avancement | Attend | Mis à jour |
 |---|---|---|---|---|
-| [etiquettes-qr](plans/etiquettes-qr.md) | Imprimer pour chaque module une étiquette QR lisible (env, pièce, IP, MAC, version) sans toucher au firmware | 13 % (1/12) | 1 sur carte | 2026-12-15 |
+| [etiquettes-qr](plans/etiquettes-qr.md) | Imprimer pour chaque module une étiquette QR lisible (env, pièce, IP, MAC, version) sans toucher au firmware | 54 % (5/12) | 1 sur carte | 2026-12-15 |
 | [partitions](plans/partitions.md) | Pouvoir composer une table de partitions avec un système de fichiers plus grand le jour où un module en aura… | 0 % (0/1), en pause | — | 2026-12-13 |
 | [syslog](plans/syslog.md) | Les journaux de chaque module arrivent dans le serveur syslog de la maison sans modifier le firmware | 0 % (0/2), en pause | 1 à vous | 2026-12-13 |
 

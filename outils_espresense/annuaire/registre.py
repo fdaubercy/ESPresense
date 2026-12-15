@@ -27,6 +27,8 @@ class OutilPage:
 OUTILS_PAGE = [
     OutilPage('configurateur', "Configurateur d'env", "Creer ou modifier le .cenv d'un module",
               'outils_espresense.configurateur', 8620),
+    OutilPage('etiquettes', 'Etiquettes QR', "Imprimer l'etiquette QR d'un module", 'outils_espresense.etiquettes',
+              8630),
 ]
 
 
