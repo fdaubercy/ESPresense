@@ -7,7 +7,7 @@ Mise à jour seule dès qu'un plan change (extension VS Code) ; sans VS Code : `
 
 <!-- debut-index-plans : bloc regenere par .claude/hooks/index_plans.mjs, ne pas editer -->
 
-10 plans : 0 actif, 5 en-pause, 5 clos.
+10 plans : 1 actif, 4 en-pause, 5 clos.
 
 ### depot
 
@@ -25,7 +25,7 @@ Mise à jour seule dès qu'un plan change (extension VS Code) ; sans VS Code : `
 
 | Plan | Objectif | Avancement | Attend | Mis à jour |
 |---|---|---|---|---|
-| [etiquettes-qr](plans/etiquettes-qr.md) | Chaque module affiche et porte sur une étiquette un QR code de ses informations principales | 0 % (0/2), en pause | — | 2026-12-13 |
+| [etiquettes-qr](plans/etiquettes-qr.md) | Imprimer pour chaque module une étiquette QR lisible (env, pièce, IP, MAC, version) sans toucher au firmware | 13 % (1/12) | 1 sur carte | 2026-12-15 |
 | [partitions](plans/partitions.md) | Pouvoir composer une table de partitions avec un système de fichiers plus grand le jour où un module en aura… | 0 % (0/1), en pause | — | 2026-12-13 |
 | [syslog](plans/syslog.md) | Les journaux de chaque module arrivent dans le serveur syslog de la maison sans modifier le firmware | 0 % (0/2), en pause | 1 à vous | 2026-12-13 |
 
