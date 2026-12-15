@@ -62,6 +62,11 @@ def typer(valeurs: dict, types: dict) -> dict:
     return sortie
 
 
+def lire_info(adresse: str) -> dict:
+    """room, board, firm (et ver si le binaire a -DFW_VERSION) : serializeInfo, main/HttpWebServer.cpp."""
+    return _requete(adresse, '/json')
+
+
 def lire_modele(adresse: str) -> dict:
     return _requete(adresse, '/json/template')
 
