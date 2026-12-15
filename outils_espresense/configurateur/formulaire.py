@@ -19,31 +19,35 @@ def _texte(v, sensible: bool, noms: set, connues: list) -> str | None:
     """Message d'erreur de la valeur, ou None. Le message ne recopie jamais la valeur."""
     if not isinstance(v, str):
         return 'texte attendu'
-    if any(c in v for c in '\r\n;'):
-        return 'ni retour a la ligne ni « ; »'
+    if not v.isprintable():  # splitlines coupe aussi sur \x0b, \x85, \u2028... : le .cenv se corromprait
+        return 'ni retour a la ligne ni caractere de controle'
+    if ';' in v:
+        return 'pas de « ; » (commentaire INI, separateur de FORK_DEFS)'
     if len(v) > LONGUEUR_MAX:
         return f'{LONGUEUR_MAX} caracteres au plus'
     if any(c in v for c in connues):
         return f'valeur secrete en clair : choisir son nom {PREFIXE}<nom>'
     v = v.strip()
     if v.startswith(PREFIXE):
-        return None if v[len(PREFIXE):] in noms else f'secret inconnu de secrets/valeurs.ini : {v}'
+        return None if v[len(PREFIXE):] in noms else 'secret inconnu de secrets/valeurs.ini'  # sans recopier v
     return f'choisir un nom {PREFIXE}<nom> (depot public)' if sensible else None
 
 
-def _type(v: str, type_: str) -> str | None:
-    v = v.strip()
+def _type(v: str, decl: dict) -> str | None:
+    """Type, bornes et index declares dans main/ (listes.cles_firmware)."""
+    v, type_ = v.strip(), decl['type']
     if v.startswith(PREFIXE) or not v:
         return None
     if type_ == 'checkbox' and v not in ('true', 'false'):
         return 'true ou false'
-    try:
-        if type_ == 'integer':
-            int(v)
-        elif type_ == 'floating':
-            float(v)
-    except ValueError:
-        return 'nombre entier attendu' if type_ == 'integer' else 'nombre attendu'
+    if type_ in ('integer', 'dropdown') and not re.fullmatch(r'-?[0-9]+', v):  # dropdown : index (Settings.cpp, toInt)
+        return 'nombre entier attendu' if type_ == 'integer' else 'index de la liste attendu (0, 1, 2...)'
+    if type_ == 'floating' and not re.fullmatch(r'-?[0-9]+(\.[0-9]+)?', v):  # ni nan, ni inf, ni 1_000
+        return 'nombre attendu (ex. 5.5)'
+    if decl.get('min') is not None and not decl['min'] <= float(v) <= decl['max']:
+        return f"entre {decl['min']} et {decl['max']}"
+    if decl.get('options') is not None and not 0 <= int(v) < len(decl['options']):
+        return 'index de 0 a ' + str(len(decl['options']) - 1) + ' (' + ', '.join(decl['options']) + ')'
     return None
 
 
@@ -81,7 +85,7 @@ def valider(d: dict, racine: Path, noms: set, connues: list) -> tuple:
         faute('module.etage', f'lieu parmi {", ".join(LIEUX)}')
     if not re.fullmatch(r'[a-z0-9]+', m['local']):
         faute('module.local', 'minuscules sans accent et chiffres seulement (ex. cuisine)')
-    if m['port'] and not re.fullmatch(r'COM[1-9]\d*', m['port']):
+    if m['port'] and not re.fullmatch(r'COM[1-9][0-9]*', m['port']):
         faute('module.port', 'vide ou COM<n>')
     env = f"{m['base']}-{m['etage']}-{m['local']}"
 
@@ -101,7 +105,8 @@ def valider(d: dict, racine: Path, noms: set, connues: list) -> tuple:
     compilation, vus = [], set()
     for i, nom, val in _paires(d.get('compilation', []), 'compilation', erreurs):
         message = ('nom de define en MAJUSCULES_ET_SOULIGNES' if not DEFINE.fullmatch(nom) else
-                   'define en double' if nom in vus else _texte(val, False, noms, connues))
+                   'define en double' if nom in vus else _texte(val, False, noms, connues) or
+                   ('ni [ ni ] ni \\ : FORK_DEFS est une liste CMake' if any(c in val for c in '[]\\') else None))
         if message:
             faute(f'compilation.{i}', message)
         vus.add(nom)
@@ -110,7 +115,7 @@ def valider(d: dict, racine: Path, noms: set, connues: list) -> tuple:
     cles, reglages, vus = cles_firmware(racine), [], set()
     for i, cle, val in _paires(d.get('reglages', []), 'reglages', erreurs):
         message = ('cle inconnue du firmware (main/)' if cle not in cles else 'cle en double' if cle in vus else
-                   _texte(val, cle in CLES_SENSIBLES, noms, connues) or _type(val, cles[cle]['type']))
+                   _texte(val, cle in CLES_SENSIBLES, noms, connues) or _type(val, cles[cle]))
         if message:
             faute(f'reglages.{i}', message)
         vus.add(cle)

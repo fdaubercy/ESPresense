@@ -47,6 +47,8 @@ class TestFormulaire(unittest.TestCase):
     def test_refuse_port(self):
         _, _, erreurs = valider(requete(module={'port': '/dev/ttyUSB0'}), RACINE, NOMS, CONNUES)
         self.assertIn('module.port', champs(erreurs))
+        _, _, erreurs = valider(requete(module={'port': 'COM\u0661'}), RACINE, NOMS, CONNUES)
+        self.assertIn('module.port', champs(erreurs))
         _, _, erreurs = valider(requete(module={'port': ''}), RACINE, NOMS, CONNUES)
         self.assertEqual(erreurs, [])
 
@@ -62,6 +64,27 @@ class TestFormulaire(unittest.TestCase):
         _, _, erreurs = valider(requete(compilation=[['QR_TEXTE', '"Salon"'], ['SANS_VALEUR', '']]), RACINE, NOMS,
                                 CONNUES)
         self.assertEqual(erreurs, [])
+
+    def test_refuse_caracteres_de_controle(self):
+        # str.splitlines coupe sur ces caracteres, configparser non : le .cenv se corromprait a l'edition suivante
+        for c in ['\x0b', '\x0c', '\x1c', '\x1d', '\x1e', '\x85', '\u2028', '\u2029', '\t', '\x00']:
+            with self.subTest(c=repr(c)):
+                _, _, erreurs = valider(requete(reglages=[['room', f'a{c}[autre]']]), RACINE, NOMS, CONNUES)
+                self.assertIn('reglages.0', champs(erreurs))
+                _, sections, erreurs = valider(requete(module={'port': f'COM1{c}'}), RACINE, NOMS, CONNUES)
+                self.assertTrue('module.port' in champs(erreurs) or dict(sections['module'])['port'] == 'COM1')
+
+    def test_define_sans_crochet_ni_barre(self):
+        # FORK_DEFS est une liste CMake : un [ non ferme avale le define suivant
+        for valeur in ['[x', 'x]', 'a\\']:
+            with self.subTest(valeur=valeur):
+                _, _, erreurs = valider(requete(compilation=[['C', valeur], ['D', '2']]), RACINE, NOMS, CONNUES)
+                self.assertIn('compilation.0', champs(erreurs))
+
+    def test_message_ne_recopie_pas_la_valeur(self):
+        _, _, erreurs = valider(requete(reglages=[['room', '@secret:abc123']]), RACINE, NOMS, CONNUES)
+        self.assertIn('reglages.0', champs(erreurs))
+        self.assertNotIn('abc123', repr(erreurs))
 
     def test_refuse_cle_inconnue_et_double(self):
         _, _, erreurs = valider(requete(reglages=[['pas_une_cle', 'x']]), RACINE, NOMS, CONNUES)
@@ -91,12 +114,25 @@ class TestFormulaire(unittest.TestCase):
         self.assertIn('compilation.0', champs(erreurs))
 
     def test_types(self):
-        for cle, valeur in [('auto_update', 'oui'), ('requery_ms', 'x'), ('max_dist', 'loin'), ('requery_ms', '1.5')]:
+        for cle, valeur in [('auto_update', 'oui'), ('requery_ms', 'x'), ('max_dist', 'loin'), ('requery_ms', '1.5'),
+                            ('requery_ms', '1_000'), ('requery_ms', '\u0661\u0662'), ('max_dist', 'nan'),
+                            ('max_dist', 'inf'), ('batt_gauge', 'AXP192')]:
             with self.subTest(cle=cle, valeur=valeur):
                 _, _, erreurs = valider(requete(reglages=[[cle, valeur]]), RACINE, NOMS, CONNUES)
                 self.assertIn('reglages.0', champs(erreurs))
-        _, _, erreurs = valider(requete(reglages=[['auto_update', 'true'], ['requery_ms', '30000'],
-                                                  ['max_dist', '5.5']]), RACINE, NOMS, CONNUES)
+        _, _, erreurs = valider(requete(reglages=[['auto_update', 'true'], ['requery_ms', '300'],
+                                                  ['max_dist', '5.5'], ['batt_gauge', '1']]), RACINE, NOMS, CONNUES)
+        self.assertEqual(erreurs, [])
+
+    def test_bornes_et_index(self):
+        # bornes et options declarees dans main/ : requery_ms 30..3600, max_dist 0..100, batt_gauge 2 options
+        for cle, valeur in [('requery_ms', '20'), ('requery_ms', '4000'), ('max_dist', '101'), ('max_dist', '-1'),
+                            ('batt_gauge', '2'), ('batt_gauge', '-1')]:
+            with self.subTest(cle=cle, valeur=valeur):
+                _, _, erreurs = valider(requete(reglages=[[cle, valeur]]), RACINE, NOMS, CONNUES)
+                self.assertIn('reglages.0', champs(erreurs))
+        _, _, erreurs = valider(requete(reglages=[['requery_ms', '30'], ['max_dist', '100'], ['batt_gauge', '0'],
+                                                  ['wifi_timeout', '-1'], ['eth', '5']]), RACINE, NOMS, CONNUES)
         self.assertEqual(erreurs, [])
 
     def test_forme_refusee(self):

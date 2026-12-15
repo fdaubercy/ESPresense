@@ -2,7 +2,7 @@
 chantier: configurateur-env
 titre: Configurateur d'environnement (port 8620)
 objectif: Créer ou modifier un .cenv dans une page à champs, listes, cases et volets, sans éditer le fichier à la main
-statut: actif
+statut: clos
 cree: 2026-12-13
 maj: 2026-12-15
 famille: outils
@@ -43,7 +43,7 @@ Décisions (détail du canevas, 2026-12-15) :
   - lieux = `LIEUX = ('rdc', 'etage2', 'bureau', 'cave', 'garage', 'jardin')` (CLAUDE.md du dépôt ; seul endroit à
     compléter quand un lieu s'ajoute) ;
   - clés de réglage = déclarations de `main/*.cpp` (`string|pstring|integer|floating|checkbox|dropdown("cle", défaut,
-    "Libellé")`, 55 clés le 2026-12-15, dont 7 en majuscules des capteurs I2C) avec leur type et leur libellé ; pas besoin d'un module en ligne ;
+    "Libellé")`, 54 clés le 2026-12-15, dont 7 en majuscules des capteurs I2C ; `std::string("disabled")` écarté en A5) avec leur type et leur libellé ; pas besoin d'un module en ligne ;
   - secrets = noms de `secrets/valeurs.ini` (`charger_valeurs(...).keys()`) ; jamais une valeur dans une réponse.
 - **Champs** : `env = <base>-<etage>-<local>` est calculé, jamais saisi ; `local` en `[a-z0-9]+` ; `port` vide ou
   `COM<n>` ; `adresse` n'est pas un champ (rempli par `flash`, `flash.ecrire_adresse`), gardé tel quel. Clé de
@@ -150,7 +150,7 @@ Consomme : A1, A2 ; `annuaire.acces.Acces`, `GestionBase`, `_Serveur`, `jette`.
   `test_post_sans_en_tete_403` ; `test_post_origine_etrangere_403` (rien écrit) ; `test_listes` ;
   `test_cenv_existant` (valeurs et empreinte) ; `test_essai_nouveau_module` (différentiel depuis le modèle, rien
   écrit) ; `test_ecris_nouveau_module` (fichier créé, `lire_cenv` le relit) ; `test_ecris_erreurs_400` (rien écrit) ;
-  `test_empreinte_changee_409` ; `test_cible_existante_409` ; `test_verrouille_409` ;
+  `test_modifie_existant_et_empreinte_changee_409` ; `test_cible_existante_409` ; `test_verrouille_409` ;
   `test_port_pris_code_1` (une ligne, pas de `Traceback`) ; `test_nom_egal_outil_page` (`registre.OUTILS_PAGE`
   contient l'outil `configurateur` de `nom == serveur.NOM`, `port == serveur.PORT`, `module ==
   "outils_espresense.configurateur"`). Rouge, code, vert. - preuve : outils_espresense/tests/test_configurateur_serveur.py, rouge (module absent) puis 16 tests OK (plus test_cenv_modele et test_modifie_existant_et_empreinte_changee_409) ; outils_espresense/configurateur/serveur.py. Écarts : `proposer` rend (réponse, privé) pour ne pas renvoyer le texte à la page ; réponse augmentée de `conflit` et `verrouille` ; `GET /cenv?base=` (modèle d'une base, pour préremplir un nouveau module) ; `listes` rend aussi `sensibles`
@@ -169,8 +169,61 @@ Consomme : A1, A2 ; `annuaire.acces.Acces`, `GestionBase`, `_Serveur`, `jette`.
 
 ## A4 : Relecture et clôture
 
-- [ ] Suite entière verte : `python -m unittest discover -s outils_espresense/tests -t .` (132 + les nouveaux).
-- [ ] Relecture finale du code du configurateur (agent de relecture, contexte vierge), corrections avec leur banc.
-- [ ] `verificateur-plans` sur ce plan ; bilan ; `statut: clos` ; `/graphify --update` puis commit de clôture.
+- [x] Suite entière verte : `python -m unittest discover -s outils_espresense/tests -t .` (132 + les nouveaux). - preuve : Ran 175 tests, OK (2026-12-15, après les corrections de la relecture) ; après A5 : Ran 181 tests, OK
+- [x] Relecture finale du code du configurateur (agent de relecture, contexte vierge), corrections avec leur banc. - preuve : relecture 2026-12-15 (agent Opus, lecture seule, 171 tests relancés) résumée ci-dessous ; bancs test_refuse_caracteres_de_controle, test_define_sans_crochet_ni_barre, test_message_ne_recopie_pas_la_valeur, test_types (5 cas de plus), test_refuse_port (chiffres Unicode), test_ecrire_desactive_a_la_frappe : 20 rouges puis verts ; suite 175 tests OK
+  Relecture 2026-12-15 : rien de critique ; pas de contournement d'accès, d'injection de chemin ni de XSS ; secrets,
+  empreinte et conflits conformes. Corrigé : sauts de ligne Unicode (`\x0b`, `\x85`, `\u2028`…) acceptés, que
+  `splitlines` coupe et pas configparser (le `.cenv` se corrompait à l'édition suivante) -> `isprintable` ; `[`, `]`
+  ou `\` dans un define (liste CMake : un `[` non fermé avale le define suivant) ; `dropdown` sans index, `nan`,
+  `inf`, `1_000`, chiffres Unicode (valeur et port) ; « Écrire » actif pendant les 300 ms avant le différentiel ;
+  message d'erreur qui recopiait la valeur après `@secret:`. Reportés : « Améliorations restantes ».
+- [x] `verificateur-plans` sur ce plan ; bilan ; `statut: clos` ; `/graphify --update` puis commit de clôture. - preuve : verificateur-plans 2026-12-15 (voir A5) ; `statut: clos` ; /graphify --update 2026-12-15 : 21 fichiers re-extraits (14 code par AST, 7 documents par un sous-agent, couverture complète), « graph.json ecrit True » (3730 nœuds, 7360 arêtes, 193 communautés nommées ; force=True après contrôle : les 39 nœuds perdus viennent tous des fichiers re-extraits) ; commit de clôture « fix: corrections de la relecture, ameliorations et cloture du plan configurateur-env » (SANS_GRAPHIFY=1 : seule cette case a changé après graphify)
+
+## A5 : Améliorations reportées (demande de l'utilisateur, 2026-12-15)
+
+Rouvert avant la clôture : l'utilisateur demande les trois « Améliorations restantes ».
+
+Produit : `listes.cles_firmware` lit tous les arguments d'une déclaration (`{"type", "libelle", "min", "max",
+"options"}` : libellé = dernier argument s'il est une chaîne ; bornes = littéraux entiers de `integer`/`floating` à
+cinq arguments ; options = liste `{"...", "..."}` d'un `dropdown`, sinon `None`) ; `formulaire._type` contrôle bornes
+et index ; la page montre une liste pour un `dropdown` à options. `GestionBase.lire_post` : `RecursionError` -> 400.
+`ecriture.ecrire` : fichier temporaire retiré si `os.replace` échoue ; nouveau fichier retiré si l'ancien ne peut
+pas l'être (état d'origine rendu).
+
+- [x] Libellés, bornes et options : bancs `test_declarations_completes` (listes) et `test_bornes_et_index`
+  (formulaire) ; rouge, code, vert. - preuve : listes._arguments et cles_firmware (libellé = dernier argument, bornes, options), formulaire._type ; bancs rouges (1 + 6 sous-cas) puis verts ; faux positif `std::string("disabled")` de DHT.cpp écarté (`(?<!std::)`, banc rouge puis vert : 54 clés réelles) ; test_types ajusté (`requery_ms` 30..3600, `batt_gauge` 2 options) ; page : liste « 0 : AXP192, 1 : BQ27220 » vue dans Playwright, libellé de `requery_ms` juste, console sans erreur
+- [x] JSON très imbriqué : bancs `test_json_trop_imbrique_400` (configurateur et annuaire) ; rouge, code, vert. - preuve : annuaire/serveur.py (GestionBase.lire_post : `except (ValueError, RecursionError)`) ; 2 bancs en erreur (connexion coupée) puis verts
+- [x] Renommage sûr : bancs `test_replace_en_echec_sans_tmp` et `test_ancien_verrouille_rend_l_etat_d_origine`
+  (écriture) ; rouge, code, vert. - preuve : configurateur/ecriture.py (ecrire : .tmp retiré si os.replace échoue ; nouveau fichier retiré si l'ancien est verrouillé) ; 2 bancs rouges puis verts
+- [x] Suite entière verte, `verificateur-plans`, bilan mis à jour. - preuve : Ran 181 tests, OK (2026-12-15) ; verificateur-plans 2026-12-15 : preuves A1 à A3 vraies, un nom de banc corrigé dans A3, doublon A5 / « Améliorations restantes » levé, index --verifier code 0 ; Bilan ci-dessous
 
 ## Améliorations restantes
+- [x] [projet] Libellés des `dropdown` faux dans la page (`listes.DECLARATION` prend la 2e option de la liste) ; bornes min et max des `integer(nom, min, max, ...)` non contrôlées (relecture 2026-12-15, affichage seulement). Fait en A5.
+- [x] [projet] JSON très imbriqué (`[` x 15000) : `RecursionError` dans `GestionBase.lire_post`, connexion coupée sans réponse ; annuaire et configurateur, client déjà autorisé seulement (relecture 2026-12-15). Fait en A5.
+- [x] [projet] Changement de base : si `unlink` de l'ancien `.cenv` échoue (fichier verrouillé sous Windows), deux `.cenv` restent dans le dossier ; un `os.replace` en échec laisse un `.cenv.tmp` (relecture 2026-12-15). Fait en A5.
+
+## Bilan
+
+Ce qui a marché :
+- Validation à la frappe côté serveur : une seule source de règles, la page n'affiche que ce que `POST /essai` rend ;
+  essai Playwright conforme (erreur sous son champ, différentiel, module existant figé).
+- Écriture ligne à ligne relue par `lire_cenv` : commentaires, alignement et CRLF de la copie de travail gardés ;
+  « rien à changer » rend le fichier octet pour octet.
+- Genre « outil à page » de l'annuaire (A5) réutilisé tel quel : lancement, lien et arrêt par l'annuaire, sans
+  retouche ; garde HTTP partagée par `GestionBase`, bancs de l'annuaire verts sans changement.
+
+Ce qui a raté :
+- Règle « ni retour à la ligne » écrite pour `\r\n` seulement : `splitlines` coupe sur huit autres caractères que
+  configparser garde dans la valeur (vu par la relecture, corrigé avec banc).
+- Le comptage des clés du plan (48) ignorait les clés en majuscules des capteurs I2C (55).
+
+Règle retenue (remontée dans `tasks/lessons.md`, 2026-12-15) : un texte relu par `splitlines` et par un autre analyseur
+se valide par `isprintable()`, pas par une liste de caractères.
+
+Rouvert avant la clôture pour A5 (les trois améliorations, à la demande de l'utilisateur) :
+- Marché : bornes et options lues dans `main/` (le module reçoit un index valide, une valeur hors bornes est
+  refusée) ; écriture qui rend l'état d'origine quand l'ancien `.cenv` est verrouillé.
+- Raté : `std::string("disabled")` comptait comme réglage depuis A1, vu seulement en contrôlant les libellés vides.
+
+Cases ouvertes : aucune. Les trois « Améliorations restantes » sont faites en A5.
+

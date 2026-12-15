@@ -23,6 +23,20 @@ class TestListes(unittest.TestCase):
         self.assertEqual(cles['auto_update']['libelle'], 'Automatically update')
         self.assertGreaterEqual(len(cles), 40)
 
+    def test_declarations_completes(self):
+        cles = cles_firmware(RACINE)
+        self.assertEqual(cles['batt_gauge'], {'type': 'dropdown', 'libelle': 'Battery gauge chip', 'min': None,
+                                              'max': None, 'options': ['AXP192', 'BQ27220']})
+        self.assertEqual(cles['batt_type']['libelle'], 'Battery type')
+        self.assertEqual((cles['requery_ms']['min'], cles['requery_ms']['max'], cles['requery_ms']['libelle']),
+                         (30, 3600, 'Requery interval in seconds'))
+        self.assertEqual((cles['max_dist']['min'], cles['max_dist']['max']), (0, 100))
+        self.assertEqual((cles['ref_rssi']['min'], cles['ref_rssi']['max']), (-100, 100))
+        self.assertEqual((cles['wifi_timeout']['min'], cles['wifi_timeout']['libelle'][:7]), (None, 'Seconds'))
+        self.assertEqual((cles['eth']['options'], cles['eth']['libelle']), (None, 'Ethernet Type'))
+        self.assertEqual(cles['room']['options'], None)
+        self.assertNotIn('disabled', cles)  # std::string("disabled") de DHT.cpp n'est pas un reglage
+
     def test_noms_sans_valeurs(self):
         with tempfile.TemporaryDirectory() as d:
             ini = Path(d) / 'valeurs.ini'

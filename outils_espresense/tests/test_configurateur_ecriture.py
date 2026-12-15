@@ -1,4 +1,5 @@
 import tempfile, unittest
+from unittest import mock
 from pathlib import Path
 
 from outils_espresense.commun.cenv import lire_cenv
@@ -82,6 +83,32 @@ class TestEcriture(unittest.TestCase):
             self.assertEqual(lire(autre), texte)
             self.assertEqual((neuf.parent / 'journal.md').read_text(encoding='utf-8'), 'journal')
             self.assertEqual(sorted(p.name for p in neuf.parent.iterdir()), ['esp32-rdc-salon.cenv', 'journal.md'])
+
+    def test_replace_en_echec_sans_tmp(self):
+        with tempfile.TemporaryDirectory() as d:
+            chemin = Path(d) / 'esp32s3-rdc-salon.cenv'
+            chemin.write_text('avant', encoding='utf-8')
+            with mock.patch('os.replace', side_effect=PermissionError('verrouille')):
+                with self.assertRaises(OSError):
+                    ecrire(chemin, 'apres', None)
+            self.assertEqual(sorted(p.name for p in Path(d).iterdir()), ['esp32s3-rdc-salon.cenv'])
+            self.assertEqual(chemin.read_text(encoding='utf-8'), 'avant')
+
+    def test_ancien_verrouille_rend_l_etat_d_origine(self):
+        with tempfile.TemporaryDirectory() as d:
+            ancien = Path(d) / 'esp32s3-rdc-salon.cenv'
+            ancien.write_text('avant', encoding='utf-8')
+            vrai = Path.unlink
+
+            def unlink(self, *a, **k):
+                if self == ancien:
+                    raise PermissionError('verrouille')
+                return vrai(self, *a, **k)
+            with mock.patch.object(Path, 'unlink', autospec=True, side_effect=unlink):
+                with self.assertRaises(OSError):
+                    ecrire(ancien.with_name('esp32-rdc-salon.cenv'), 'apres', ancien)
+            self.assertEqual(sorted(p.name for p in Path(d).iterdir()), ['esp32s3-rdc-salon.cenv'])
+            self.assertEqual(ancien.read_text(encoding='utf-8'), 'avant')
 
     def test_differentiel(self):
         diff = differentiel('room = A\nport =\n', 'room = B\nport =\n', 'modules/x.cenv', 'modules/y.cenv')

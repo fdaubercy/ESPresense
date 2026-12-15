@@ -69,6 +69,13 @@ class TestServeur(Base):
     def test_post_origine_locale_200(self):
         self.assertEqual(self.requete('POST', '/arrete', {}, Origin=f'http://127.0.0.1:{self.acces.port}')[0], 200)
 
+    def test_json_trop_imbrique_400(self):
+        c = http.client.HTTPConnection('127.0.0.1', self.acces.port, timeout=10)
+        c.request('POST', '/lance', body='[' * 4000, headers={'Host': f'127.0.0.1:{self.acces.port}', 'X-Annuaire': '1',
+                                                            'Content-Type': 'application/json'})
+        self.assertEqual(c.getresponse().status, 400)
+        c.close()
+
     def test_lance_parametre_refuse_400(self):
         code, corps, _ = self.requete('POST', '/lance', {'env': ENV, 'action': 'efface', 'option': False})
         self.assertEqual(code, 400)

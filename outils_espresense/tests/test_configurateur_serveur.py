@@ -94,6 +94,13 @@ class TestServeur(Base):
         self.assertEqual(self.requete('POST', '/ecris', nouveau(), Origin='http://attaquant.example')[0], 403)
         self.assertEqual(self.fichiers(), avant)
 
+    def test_json_trop_imbrique_400(self):
+        c = http.client.HTTPConnection('127.0.0.1', self.port, timeout=10)
+        c.request('POST', '/essai', body='[' * 15000, headers={'Host': f'127.0.0.1:{self.port}', 'X-Annuaire': '1',
+                                                             'Content-Type': 'application/json'})
+        self.assertEqual(c.getresponse().status, 400)
+        c.close()
+
     def test_listes(self):
         code, l = self.json('GET', '/listes')
         self.assertEqual(code, 200)
@@ -171,6 +178,12 @@ class TestServeur(Base):
         code, p = self.json('POST', '/ecris', nouveau())
         self.assertEqual(code, 409)
         self.assertEqual(self.fichiers(), avant)
+
+    def test_ecrire_desactive_a_la_frappe(self):
+        # le bouton ne doit pas partir sur un differentiel que la page n'a pas encore affiche
+        page = serveur.PAGE.read_text(encoding='utf-8')
+        debut = page.index('function essai(')
+        self.assertIn('$("ecrire").disabled = true;', page[debut:page.index('minuteur = setTimeout', debut)])
 
     def test_page_sans_innerHTML(self):
         self.assertNotIn('innerHTML', serveur.PAGE.read_text(encoding='utf-8'))

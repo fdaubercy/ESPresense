@@ -71,7 +71,7 @@ class GestionBase(BaseHTTPRequestHandler):
             return None
         try:
             d = json.loads(corps or b'{}')
-        except ValueError:
+        except (ValueError, RecursionError):  # [[[[... tres imbrique : RecursionError, pas une ValueError
             d = None
         if not isinstance(d, dict):
             self.repondre(400, {'erreur': 'objet JSON attendu'})

@@ -88,10 +88,18 @@ def ecrire(chemin: Path, texte: str, ancien: Path | None) -> None:
     chemin = Path(chemin)
     chemin.parent.mkdir(parents=True, exist_ok=True)
     temporaire = chemin.with_name(chemin.name + '.tmp')
-    with open(temporaire, 'w', encoding='utf-8', newline='') as f:
-        f.write(texte)
-        f.flush()
-        os.fsync(f.fileno())
-    os.replace(temporaire, chemin)
+    try:
+        with open(temporaire, 'w', encoding='utf-8', newline='') as f:
+            f.write(texte)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(temporaire, chemin)
+    except OSError:  # pas de .cenv.tmp laisse dans modules/
+        temporaire.unlink(missing_ok=True)
+        raise
     if ancien is not None and Path(ancien).resolve() != chemin.resolve():
-        Path(ancien).unlink()
+        try:
+            Path(ancien).unlink()
+        except OSError:  # ancien verrouille : retirer le nouveau rend l'etat d'origine plutot que deux .cenv
+            chemin.unlink(missing_ok=True)
+            raise

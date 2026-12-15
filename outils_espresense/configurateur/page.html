@@ -110,6 +110,11 @@ function controle(cle, valeur) {
     options(c, secrets(), "(choisir un secret)");
     if (valeur && !secrets().includes(valeur)) c.append(new Option(valeur, valeur));
     c.value = valeur;
+  } else if (type === "dropdown" && L.cles[cle].options) {  // le module attend l'index de l'option
+    c = document.createElement("select");
+    options(c, L.cles[cle].options.map((o, i) => [String(i), i + " : " + o]), "(choisir)");
+    if (valeur && !c.querySelector('option[value="' + CSS.escape(valeur) + '"]')) c.append(new Option(valeur, valeur));
+    c.value = valeur;
   } else if (type === "checkbox") {
     c = document.createElement("input"); c.type = "checkbox"; c.checked = valeur === "true";
   } else {
@@ -192,6 +197,7 @@ async function charge(choix) {
 }
 
 function essai(delai = 300) {
+  $("ecrire").disabled = true;  // jusqu'a l'affichage du differentiel de ce qui est saisi
   clearTimeout(minuteur);
   minuteur = setTimeout(async () => {
     const n = ++numero;

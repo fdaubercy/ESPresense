@@ -17,7 +17,8 @@ main. Si le port est pris, l'outil sort en code 1 avec une ligne.
 - **Compilation** : defines `NOM = valeur` (nom en majuscules, valeur facultative), passés au build par
   `fork_envs.cmake`.
 - **Réglages** : clés déclarées dans `main/*.cpp`, avec leur libellé. Le contrôle suit le type de la clé (case pour
-  `checkbox`, nombre pour `integer` et `floating`). Les clés sensibles se choisissent parmi les noms de
+  `checkbox`, nombre pour `integer` et `floating`, liste pour un `dropdown` qui déclare ses options : le module reçoit
+  l'index). Les bornes déclarées (`integer("requery_ms", 30, 3600, ...)`) sont contrôlées. Les clés sensibles se choisissent parmi les noms de
   `secrets/valeurs.ini` (`@secret:<nom>`), jamais par saisie.
 - **Wi-Fi** : réseau et mot de passe, choisis parmi les noms de secrets.
 
