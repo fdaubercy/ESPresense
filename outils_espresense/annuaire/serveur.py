@@ -35,6 +35,50 @@ def jette(rfile, restant: int) -> None:
         pass
 
 
+class GestionBase(BaseHTTPRequestHandler):
+    """Garde HTTP commune aux pages d'outils (annuaire, configurateur) : en-tetes anti-iframe, corps d'un POST lu
+    avant le controle d'acces et vide s'il est refuse, en-tete X-Annuaire et Origin exiges."""
+    timeout = 30
+
+    def log_message(self, *args):  # pas de journal des requetes : le jeton passe dans l'adresse
+        pass
+
+    def repondre(self, code: int, donnees, type_='application/json; charset=utf-8'):
+        corps = donnees if isinstance(donnees, bytes) else json.dumps(donnees, ensure_ascii=False).encode('utf-8')
+        self.send_response(code)
+        self.send_header('Content-Type', type_)
+        self.send_header('Cache-Control', 'no-store')
+        self.send_header('X-Frame-Options', 'DENY')  # pas de page dans une iframe d'un autre site (clic leurre)
+        self.send_header('Content-Security-Policy', "frame-ancestors 'none'")
+        self.send_header('Content-Length', str(len(corps)))
+        self.end_headers()
+        self.wfile.write(corps)
+
+    def lire_post(self, acces: Acces, taille_max: int) -> dict | None:
+        """Objet JSON du corps ; None si la reponse (400, 403, 413) est deja envoyee."""
+        n = self.headers.get('Content-Length', '0')
+        n = (int(n) if len(n) <= 9 else VIDAGE_MAX + 1) if n.isdigit() and n.isascii() else -1
+        if n < 0 or n > taille_max:  # avant le controle d'acces : un 403 aussi doit trouver le corps vide
+            self.close_connection = True
+            self.repondre(400 if n < 0 else 413, {'erreur': 'corps refuse'})
+            jette(self.rfile, n if 0 < n <= VIDAGE_MAX else 0)
+            return None
+        corps = self.rfile.read(n)  # taille_max au plus, lu avant le controle pour la meme raison
+        if not acces.controle(self):
+            return None
+        if self.headers.get('X-Annuaire') != '1' or not acces.origine_autorisee(self):
+            self.repondre(403, {'erreur': 'origine ou en-tete X-Annuaire refuses'})
+            return None
+        try:
+            d = json.loads(corps or b'{}')
+        except ValueError:
+            d = None
+        if not isinstance(d, dict):
+            self.repondre(400, {'erreur': 'objet JSON attendu'})
+            return None
+        return d
+
+
 class _Serveur(ThreadingHTTPServer):
     daemon_threads = True
     allow_reuse_address = False
@@ -66,23 +110,7 @@ def cree(port: int, lanceur: Lanceur, acces: Acces, racine: Path = DEPOT, outils
     def etat_outils(local: bool) -> list:
         return presence.etat_outils(presence.dossier_presence(dossier_donnees()), outils, lanceurs, local)
 
-    class Gestion(BaseHTTPRequestHandler):
-        timeout = 30
-
-        def log_message(self, *args):  # pas de journal des requetes : le jeton passe dans l'adresse
-            pass
-
-        def repondre(self, code: int, donnees, type_='application/json; charset=utf-8'):
-            corps = donnees if isinstance(donnees, bytes) else json.dumps(donnees, ensure_ascii=False).encode('utf-8')
-            self.send_response(code)
-            self.send_header('Content-Type', type_)
-            self.send_header('Cache-Control', 'no-store')
-            self.send_header('X-Frame-Options', 'DENY')  # pas de page dans une iframe d'un autre site (clic leurre)
-            self.send_header('Content-Security-Policy', "frame-ancestors 'none'")
-            self.send_header('Content-Length', str(len(corps)))
-            self.end_headers()
-            self.wfile.write(corps)
-
+    class Gestion(GestionBase):
         def do_GET(self):
             if not acces.controle(self):
                 return
@@ -104,21 +132,10 @@ def cree(port: int, lanceur: Lanceur, acces: Acces, racine: Path = DEPOT, outils
             self.repondre(404, {'erreur': 'introuvable'})
 
         def do_POST(self):
-            n = self.headers.get('Content-Length', '0')
-            n = (int(n) if len(n) <= 9 else VIDAGE_MAX + 1) if n.isdigit() and n.isascii() else -1
-            if n < 0 or n > TAILLE_MAX:  # avant le controle d'acces : un 403 aussi doit trouver le corps vide
-                self.close_connection = True
-                self.repondre(400 if n < 0 else 413, {'erreur': 'corps refuse'})
-                return jette(self.rfile, n if 0 < n <= VIDAGE_MAX else 0)
-            corps = self.rfile.read(n)  # 4 Ko au plus, lu avant le controle pour la meme raison
-            if not acces.controle(self):
+            d = self.lire_post(acces, TAILLE_MAX)
+            if d is None:
                 return
-            if self.headers.get('X-Annuaire') != '1' or not acces.origine_autorisee(self):
-                return self.repondre(403, {'erreur': 'origine ou en-tete X-Annuaire refuses'})
             try:
-                d = json.loads(corps or b'{}')
-                if not isinstance(d, dict):
-                    raise ValueError('objet JSON attendu')
                 chemin = urlsplit(self.path).path
                 if chemin == '/lance':
                     cmd = registre.commande(racine, d.get('env'), d.get('action'), d.get('option', False))

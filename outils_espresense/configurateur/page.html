@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configurateur d'env ESPresense</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --fond: #f4f5f7; --carte: #fff; --texte: #1f2937; --doux: #6b7280; --accent: #2563eb; --bord: #d1d5db;
+          --ok: #15803d; --ko: #b91c1c; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fond: #111827; --carte: #1f2937; --texte: #e5e7eb; --doux: #9ca3af; --bord: #374151; --accent: #60a5fa;
+            --ok: #4ade80; --ko: #f87171; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, sans-serif; background: var(--fond); color: var(--texte); }
+  header { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; padding: .8rem 1.2rem;
+           border-bottom: 1px solid var(--bord); }
+  header h1 { font-size: 1.1rem; margin: 0 1rem 0 0; }
+  main { padding: 1.2rem; max-width: 60rem; display: grid; gap: .8rem; }
+  details { background: var(--carte); border: 1px solid var(--bord); border-radius: 8px; padding: .6rem 1.2rem; }
+  summary { font-weight: 600; cursor: pointer; padding: .2rem 0; }
+  .champ { display: grid; grid-template-columns: 9rem 1fr; gap: .2rem .8rem; align-items: center; margin: .5rem 0; }
+  .champ label, .aide { color: var(--doux); }
+  .rangee { display: grid; grid-template-columns: minmax(10rem, 16rem) 1fr auto; gap: .5rem; align-items: center;
+            margin: .4rem 0; }
+  input, select, button { font: inherit; padding: .3rem .6rem; border: 1px solid var(--bord); border-radius: 6px;
+                          background: var(--carte); color: var(--texte); }
+  input[type=checkbox] { justify-self: start; width: 1.1rem; height: 1.1rem; }
+  input[readonly] { color: var(--doux); }
+  button { cursor: pointer; }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button:disabled { opacity: .5; cursor: default; }
+  button.fort { border-color: var(--accent); font-weight: 600; }
+  .erreur { color: var(--ko); font-size: 13px; grid-column: 2 / -1; }
+  .erreur:empty { display: none; }
+  .rangee .erreur { grid-column: 1 / -1; }
+  #env { font-family: ui-monospace, monospace; }
+  #general, #message { margin: 0; }
+  #general { color: var(--ko); } #message.ok { color: var(--ok); } #message.ko { color: var(--ko); }
+  pre#diff { background: #0b1020; color: #d1d5db; padding: .7rem; border-radius: 6px; max-height: 24rem; overflow: auto;
+             white-space: pre-wrap; word-break: break-word; margin: .4rem 0; font-size: 13px; }
+  .bas { display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Configurateur d'env</h1>
+  <label for="choix">Module</label>
+  <select id="choix"><option value="">Nouveau module</option></select>
+  <button id="recharger" type="button">Recharger</button>
+  <span class="aide" id="verrou" hidden>Dépôt verrouillé (secrets/valeurs.ini illisible) : écriture impossible.</span>
+</header>
+<main>
+  <details open><summary>Module</summary>
+    <div class="champ"><label for="base">Base (carte)</label><select id="base"></select>
+      <small class="erreur" data-champ="module.base"></small></div>
+    <div class="champ"><label for="etage">Étage</label><select id="etage"></select>
+      <small class="erreur" data-champ="module.etage"></small></div>
+    <div class="champ"><label for="local">Local</label><input id="local" placeholder="ex. cuisine" autocomplete="off">
+      <small class="erreur" data-champ="module.local"></small></div>
+    <div class="champ"><label for="port">Port série</label><input id="port" placeholder="ex. COM9 (vide si inconnu)">
+      <small class="erreur" data-champ="module.port"></small></div>
+    <div class="champ"><label for="env">Env</label><output id="env"></output></div>
+    <div class="champ"><label for="adresse">Adresse</label><input id="adresse" readonly
+      title="Remplie par l'outil de module au premier flash"></div>
+  </details>
+  <details open><summary>Compilation</summary>
+    <p class="aide">Defines ajoutés au build (NOM en majuscules, valeur facultative).</p>
+    <div id="compilation"></div>
+    <button type="button" id="ajoute-define">Ajouter un define</button>
+  </details>
+  <details open><summary>Réglages</summary>
+    <p class="aide">Clés du firmware envoyées au module. Les clés sensibles se choisissent parmi les secrets.</p>
+    <div id="reglages"></div>
+    <button type="button" id="ajoute-reglage">Ajouter un réglage</button>
+  </details>
+  <details open><summary>Wi-Fi</summary>
+    <div class="champ"><label for="ssid">Réseau</label><select id="ssid"></select>
+      <small class="erreur" data-champ="wifi.ssid"></small></div>
+    <div class="champ"><label for="mdp">Mot de passe</label><select id="mdp"></select>
+      <small class="erreur" data-champ="wifi.mdp"></small></div>
+  </details>
+  <section>
+    <p id="general" role="alert"></p>
+    <pre id="diff" aria-label="Différentiel du fichier"></pre>
+    <div class="bas">
+      <button type="button" class="fort" id="ecrire" disabled>Écrire le fichier</button>
+      <span id="chemin" class="aide"></span>
+      <p id="message" role="status"></p>
+    </div>
+  </section>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+let L = null, courant = {origine: null, empreinte: null}, minuteur = null, numero = 0;
+
+function options(select, valeurs, vide) {
+  select.replaceChildren();
+  if (vide !== undefined) select.append(new Option(vide, ""));
+  for (const v of valeurs) select.append(typeof v === "string" ? new Option(v, v) : new Option(v[1], v[0]));
+}
+const secrets = () => L.secrets.map(n => "@secret:" + n);
+
+function controle(cle, valeur) {
+  const type = (L.cles[cle] || {}).type;
+  let c;
+  if (L.sensibles.includes(cle)) {
+    c = document.createElement("select");
+    options(c, secrets(), "(choisir un secret)");
+    if (valeur && !secrets().includes(valeur)) c.append(new Option(valeur, valeur));
+    c.value = valeur;
+  } else if (type === "checkbox") {
+    c = document.createElement("input"); c.type = "checkbox"; c.checked = valeur === "true";
+  } else {
+    c = document.createElement("input");
+    if (type === "integer" || type === "floating") { c.inputMode = "decimal"; }
+    c.value = valeur;
+  }
+  c.className = "valeur";
+  c.setAttribute("aria-label", "valeur de " + (cle || "la clé"));
+  return c;
+}
+const valeurDe = c => c.type === "checkbox" ? String(c.checked) : c.value;
+
+function rangee(conteneur, section, nom, valeur) {
+  const r = document.createElement("div"); r.className = "rangee";
+  let n;
+  if (section === "reglages") {
+    n = document.createElement("select");
+    options(n, Object.keys(L.cles).sort().map(k => [k, L.cles[k].libelle ? k + " : " + L.cles[k].libelle : k]),
+            "(choisir une clé)");
+    if (nom && !(nom in L.cles)) n.append(new Option(nom, nom));
+    n.value = nom;
+    n.addEventListener("change", () => { r.querySelector(".valeur").replaceWith(controle(n.value, "")); essai(); });
+  } else {
+    n = document.createElement("input"); n.value = nom; n.placeholder = "NOM_DU_DEFINE";
+  }
+  n.className = "nom"; n.setAttribute("aria-label", section === "reglages" ? "clé" : "nom du define");
+  const retire = document.createElement("button");
+  retire.type = "button"; retire.textContent = "Retirer"; retire.setAttribute("aria-label", "retirer la ligne");
+  retire.addEventListener("click", () => { r.remove(); numerote(); essai(); });
+  const err = document.createElement("small"); err.className = "erreur";
+  r.append(n, section === "reglages" ? controle(nom, valeur) : Object.assign(document.createElement("input"),
+           {value: valeur, className: "valeur", placeholder: "valeur"}), retire, err);
+  conteneur.append(r);
+  numerote();
+}
+function numerote() {
+  for (const s of ["compilation", "reglages"])
+    [...$(s).children].forEach((r, i) => r.querySelector(".erreur").dataset.champ = s + "." + i);
+}
+const paires = s => [...$(s).children].map(r => [r.querySelector(".nom").value, valeurDe(r.querySelector(".valeur"))]);
+
+function requete() {
+  return {origine: courant.origine, empreinte: courant.empreinte,
+          module: {base: $("base").value, etage: $("etage").value, local: $("local").value, port: $("port").value},
+          compilation: paires("compilation"), reglages: paires("reglages"),
+          wifi: {ssid: $("ssid").value, mdp: $("mdp").value}};
+}
+
+function remplir(c, origine) {
+  courant = {origine, empreinte: c.empreinte};
+  $("base").value = c.module.base; $("etage").value = c.module.etage; $("local").value = c.module.local;
+  $("port").value = c.module.port; $("adresse").value = c.module.adresse || "";
+  $("etage").disabled = $("local").disabled = origine !== null;  // le dossier porte journal.md et sauvegardes/
+  for (const s of ["compilation", "reglages"]) {
+    $(s).replaceChildren();
+    for (const [k, v] of c[s]) rangee($(s), s, k, v);
+  }
+  for (const k of ["ssid", "mdp"]) {
+    options($(k), secrets(), "(choisir un secret)");
+    if (c.wifi[k] && !secrets().includes(c.wifi[k])) $(k).append(new Option(c.wifi[k], c.wifi[k]));
+    $(k).value = c.wifi[k];
+  }
+  $("message").textContent = "";
+  essai(0);
+}
+
+async function lireJSON(r) { try { return await r.json(); } catch { return {erreur: "réponse illisible (" + r.status + ")"}; } }
+async function appel(chemin, corps) {
+  const r = await fetch(chemin, corps === undefined ? {} : {method: "POST", body: JSON.stringify(corps),
+                        headers: {"Content-Type": "application/json", "X-Annuaire": "1"}});
+  return [r.status, await lireJSON(r)];
+}
+
+async function charge(choix) {
+  const [code, c] = await appel(choix ? "/cenv?env=" + encodeURIComponent(choix)
+                                      : "/cenv?base=" + encodeURIComponent($("base").value || L.modeles[0]));
+  if (code !== 200) { $("general").textContent = c.erreur || "lecture impossible"; return; }
+  remplir(c, choix || null);
+}
+
+function essai(delai = 300) {
+  clearTimeout(minuteur);
+  minuteur = setTimeout(async () => {
+    const n = ++numero;
+    const [code, p] = await appel("/essai", requete());
+    if (n !== numero) return;  // une frappe plus recente a deja relance l'essai
+    for (const e of document.querySelectorAll(".erreur")) e.textContent = "";
+    const generales = [];
+    for (const e of p.erreurs || []) {
+      const cible = document.querySelector('.erreur[data-champ="' + CSS.escape(e.champ) + '"]');
+      if (cible) cible.textContent = e.message; else generales.push(e.champ + " : " + e.message);
+    }
+    if (code !== 200) generales.push(p.erreur || "essai refusé (" + code + ")");
+    if (p.conflit) generales.push(p.conflit);
+    $("general").textContent = generales.join(" · ");
+    $("env").textContent = p.env || "";
+    $("chemin").textContent = p.chemin || "";
+    $("diff").textContent = p.diff || (p.erreurs && p.erreurs.length ? "" : "Rien à changer.");
+    $("ecrire").disabled = code !== 200 || p.erreurs.length > 0 || !p.diff || !!p.conflit || p.verrouille;
+  }, delai);
+}
+
+async function ecrire() {
+  $("ecrire").disabled = true;
+  const [code, p] = await appel("/ecris", requete());
+  const ok = code === 200;
+  $("message").className = ok ? "ok" : "ko";
+  $("message").textContent = ok ? "Écrit : " + p.chemin : (p.erreur || "écriture refusée (" + code + ")");
+  if (ok) { await chargeListes(); $("choix").value = p.env; await charge(p.env); $("message").className = "ok";
+            $("message").textContent = "Écrit : " + p.chemin; }
+  else essai(0);
+}
+
+async function chargeListes() {
+  const [code, l] = await appel("/listes");
+  if (code !== 200) { $("general").textContent = l.erreur || "listes illisibles"; return; }
+  L = l;
+  const choisi = $("choix").value;
+  options($("choix"), L.modules.map(m => m.env), "Nouveau module");
+  $("choix").value = L.modules.some(m => m.env === choisi) ? choisi : "";
+  if ($("base").options.length === 0) { options($("base"), L.modeles); options($("etage"), L.lieux); }
+  $("verrou").hidden = !L.verrouille;
+}
+
+$("choix").addEventListener("change", () => charge($("choix").value));
+$("recharger").addEventListener("click", async () => { await chargeListes(); await charge($("choix").value); });
+$("ajoute-define").addEventListener("click", () => { rangee($("compilation"), "compilation", "", ""); essai(); });
+$("ajoute-reglage").addEventListener("click", () => { rangee($("reglages"), "reglages", "", ""); essai(); });
+$("ecrire").addEventListener("click", ecrire);
+document.querySelector("main").addEventListener("input", () => essai());
+document.querySelector("main").addEventListener("change", () => essai());
+chargeListes().then(() => charge(""));
+</script>
+</body>
+</html>

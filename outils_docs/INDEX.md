@@ -8,6 +8,7 @@ Une situation, le fichier à lire, et rien d'autre. Les règles de travail sont 
 | Créer un module, remplir un `.cenv` | `modules/base/` : `esp32-base`, `esp32s3-base` (carte branchée par un convertisseur série CH34x/CP210x), `esp32s3-cdc-base` (carte branchée par son USB natif) ; conception § « Le fichier `.cenv` » |
 | Déployer ou régler un module (sauvegarde, compile, flash, wifi, regle) | `outils_docs/guides_outils/module.md` (plan `outil-module`) |
 | Lancer un outil depuis une page, voir l'avancement des plans (annuaire, port 7610) | `outils_docs/guides_outils/annuaire.md` (plan `annuaire`) |
+| Créer ou modifier le `.cenv` d'un module dans une page (configurateur, port 8620) | `outils_docs/guides_outils/configurateur.md` (plan `configurateur-env`) |
 | Un secret à ajouter ou à utiliser | `secrets/valeurs.ini` (ne jamais l'afficher), `scripts/secrets/scan.py` |
 | Un commit refusé par le hook pre-commit | sortie de `python scripts/secrets/scan.py --index` (fichier:ligne et nature) |
 | Organisation de la maison, lieux, pièces | `outils_docs/connaissances/REPRISES_DEPOTS_VOISINS.md` § 1 |

@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 
 from outils_espresense.annuaire import registre
-from outils_espresense.commun.secrets import charger_valeurs
+from outils_espresense.commun.secrets import CLES_SENSIBLES, charger_valeurs
 
 LIEUX = ('rdc', 'etage2', 'bureau', 'cave', 'garage', 'jardin')  # CLAUDE.md du depot ; seul endroit a completer
 # Declarations des reglages dans main/*.cpp : Settings::checkbox("auto_update", DEFAUT, "Libelle")
@@ -36,4 +36,4 @@ def noms_secrets(ini: Path) -> list | None:
 def listes(racine: Path, ini: Path) -> dict:
     noms = noms_secrets(ini)
     return {'modeles': modeles(racine), 'lieux': list(LIEUX), 'cles': cles_firmware(racine), 'secrets': noms or [],
-            'modules': registre.modules(racine), 'verrouille': noms is None}
+            'sensibles': sorted(CLES_SENSIBLES), 'modules': registre.modules(racine), 'verrouille': noms is None}

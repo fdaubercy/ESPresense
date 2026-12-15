@@ -23,7 +23,11 @@ class OutilPage:
     port: int
 
 
-OUTILS_PAGE = []  # premier prevu : le configurateur d'env (plan configurateur-env) ; ports hors 7000-7995 et 7810-7819
+# Ports hors 7000-7995 (Tasmota) et 7810-7819 (WLED). nom = NOM de l'outil (fiche de presence), lie par un banc.
+OUTILS_PAGE = [
+    OutilPage('configurateur', "Configurateur d'env", "Creer ou modifier le .cenv d'un module",
+              'outils_espresense.configurateur', 8620),
+]
 
 
 def commande_outil(outil: OutilPage) -> list:

@@ -25,7 +25,7 @@ Mise à jour seule dès qu'un plan change (extension VS Code) ; sans VS Code : `
 
 | Plan | Objectif | Avancement | Attend | Mis à jour |
 |---|---|---|---|---|
-| [configurateur-env](plans/configurateur-env.md) | Créer ou modifier un .cenv dans une page à champs, listes, cases et volets, sans éditer le fichier à la main | 38 % (4/13) | 1 à vous | 2026-12-15 |
+| [configurateur-env](plans/configurateur-env.md) | Créer ou modifier un .cenv dans une page à champs, listes, cases et volets, sans éditer le fichier à la main | 75 % (10/13) | — | 2026-12-15 |
 | [etiquettes-qr](plans/etiquettes-qr.md) | Chaque module affiche et porte sur une étiquette un QR code de ses informations principales | 0 % (0/2), en pause | — | 2026-12-13 |
 | [partitions](plans/partitions.md) | Pouvoir composer une table de partitions avec un système de fichiers plus grand le jour où un module en aura… | 0 % (0/1), en pause | — | 2026-12-13 |
 | [syslog](plans/syslog.md) | Les journaux de chaque module arrivent dans le serveur syslog de la maison sans modifier le firmware | 0 % (0/2), en pause | 1 à vous | 2026-12-13 |

@@ -136,16 +136,16 @@ Consomme : A1 (`sections`).
   différentiel vide) ; `test_verifier_relit_par_lire_cenv` ; `test_ecrire_nouveau_dossier_et_renommage` (dossier
   `modules/rdc/salon/` créé ; changement de base : nouveau nom, ancien fichier supprimé, `journal.md` voisin intact) ;
   `test_differentiel` (en-têtes `de`/`vers`, ligne `-`/`+` de `room`). Rouge, code, vert. - preuve : outils_espresense/tests/test_configurateur_ecriture.py (plus test_garde_les_fins_de_ligne : copie de travail en CRLF, et test_empreinte), rouge (module absent) puis 8 tests OK ; outils_espresense/configurateur/ecriture.py (fonction `lire` ajoutée : lecture sans traduction des fins de ligne)
-- [ ] Commit du lot (`feat: ecriture du .cenv par le configurateur`), selon le choix fait pour graphify.
+- [x] Commit du lot (`feat: ecriture du .cenv par le configurateur`), selon le choix fait pour graphify. - preuve : commit e21ab03 (SANS_GRAPHIFY=1 ; hook : « 4 fichier(s) examiné(s), 0 trouvaille(s) » ; controleur-secrets : rien à signaler)
 
 ## A3 : Serveur et page
 
 Consomme : A1, A2 ; `annuaire.acces.Acces`, `GestionBase`, `_Serveur`, `jette`.
 
-- [ ] Sortir `GestionBase` de `annuaire/serveur.py` (méthodes `repondre(code, donnees, type_)` et
+- [x] Sortir `GestionBase` de `annuaire/serveur.py` (méthodes `repondre(code, donnees, type_)` et
   `lire_post(acces, taille_max) -> dict | None` : `None` = réponse 400/403/413 déjà envoyée) ; la `Gestion` de
-  l'annuaire en hérite. Les 132 tests restent verts, sans retouche des bancs de l'annuaire.
-- [ ] Banc `tests/test_configurateur_serveur.py` (serveur sur un port libre, dépôt temporaire, `valeurs.ini`
+  l'annuaire en hérite. Les 132 tests restent verts, sans retouche des bancs de l'annuaire. - preuve : outils_espresense/annuaire/serveur.py (class GestionBase, lire_post ; Gestion de l'annuaire en hérite) ; test_annuaire_serveur et test_annuaire_module : 30 tests OK sans retouche
+- [x] Banc `tests/test_configurateur_serveur.py` (serveur sur un port libre, dépôt temporaire, `valeurs.ini`
   factice) : `test_page_servie_sans_iframe` (`X-Frame-Options: DENY`) ; `test_host_etranger_403` ;
   `test_post_sans_en_tete_403` ; `test_post_origine_etrangere_403` (rien écrit) ; `test_listes` ;
   `test_cenv_existant` (valeurs et empreinte) ; `test_essai_nouveau_module` (différentiel depuis le modèle, rien
@@ -153,19 +153,19 @@ Consomme : A1, A2 ; `annuaire.acces.Acces`, `GestionBase`, `_Serveur`, `jette`.
   `test_empreinte_changee_409` ; `test_cible_existante_409` ; `test_verrouille_409` ;
   `test_port_pris_code_1` (une ligne, pas de `Traceback`) ; `test_nom_egal_outil_page` (`registre.OUTILS_PAGE`
   contient l'outil `configurateur` de `nom == serveur.NOM`, `port == serveur.PORT`, `module ==
-  "outils_espresense.configurateur"`). Rouge, code, vert.
-- [ ] `outils_espresense/configurateur/__main__.py` (appelle `serveur.main`), `page.html` : liste « Nouveau module »
+  "outils_espresense.configurateur"`). Rouge, code, vert. - preuve : outils_espresense/tests/test_configurateur_serveur.py, rouge (module absent) puis 16 tests OK (plus test_cenv_modele et test_modifie_existant_et_empreinte_changee_409) ; outils_espresense/configurateur/serveur.py. Écarts : `proposer` rend (réponse, privé) pour ne pas renvoyer le texte à la page ; réponse augmentée de `conflit` et `verrouille` ; `GET /cenv?base=` (modèle d'une base, pour préremplir un nouveau module) ; `listes` rend aussi `sensibles`
+- [x] `outils_espresense/configurateur/__main__.py` (appelle `serveur.main`), `page.html` : liste « Nouveau module »
   ou module existant, volets `<details>` Module, Compilation, Réglages, Wi-Fi ; lignes ajoutables et supprimables en
   Compilation et Réglages ; contrôle par type de clé ; erreurs sous leur champ ; différentiel dans un `<pre>` ;
   bouton « Écrire » actif seulement sans erreur et avec un différentiel non vide ; `fetch` avec `X-Annuaire: 1`.
-  Banc `test_page_sans_innerHTML`.
-- [ ] Ligne `OutilPage("configurateur", NOM, "Créer ou modifier le .cenv d'un module", "outils_espresense.configurateur",
+  Banc `test_page_sans_innerHTML`. - preuve : outils_espresense/configurateur/__main__.py, page.html ; test_page_sans_innerHTML OK ; essai Playwright 2026-12-15 (Chrome) : saisie rdc/salon -> env esp32s3-rdc-salon, différentiel de etage, local, room, « Écrire » actif, rien écrit ; local « Salon 2 » -> erreur sous le champ, « Écrire » inactif ; module de la cuisine -> étage et local figés, « Rien à changer. » ; console sans erreur hormis favicon.ico (neutralisé par `<link rel="icon" href="data:,">`)
+- [x] Ligne `OutilPage("configurateur", NOM, "Créer ou modifier le .cenv d'un module", "outils_espresense.configurateur",
   8620)` dans `registre.OUTILS_PAGE`. Essai réel : l'annuaire lance l'outil, le lien s'affiche, `GET /listes` répond ;
   `POST /essai` d'un module `rdc/salon` montre le différentiel sans rien écrire (`git status` propre) ; l'annuaire
-  l'arrête.
-- [ ] Guide `outils_docs/guides_outils/configurateur.md` (lancement, port, listes, écriture) et sa ligne dans
+  l'arrête. - preuve : outils_espresense/annuaire/registre.py (OUTILS_PAGE) ; essai 2026-12-15 (annuaire --local) : /outils « arrete » puis /outil/lance -> « marche http://127.0.0.1:8620/ » ; /listes : 3 modèles, 6 lieux, 55 clés, 6 noms de secrets ; /essai rdc/salon : différentiel aligné sur les commentaires du modèle ; `git status modules/` vide ; /outil/arrete -> « arrete »
+- [x] Guide `outils_docs/guides_outils/configurateur.md` (lancement, port, listes, écriture) et sa ligne dans
   `outils_docs/INDEX.md` ; commit du lot (`feat: page du configurateur d'env (port 8620)`), selon le choix fait pour
-  graphify.
+  graphify. - preuve : outils_docs/guides_outils/configurateur.md ; outils_docs/INDEX.md (ligne « configurateur, port 8620 ») ; guide de l'annuaire à jour (OUTILS_PAGE) ; suite 171 tests OK ; commit du lot ci-dessous
 
 ## A4 : Relecture et clôture
 
