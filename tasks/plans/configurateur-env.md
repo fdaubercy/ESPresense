@@ -123,19 +123,19 @@ Produit : `outils_espresense/configurateur/__init__.py` (vide), `listes.py`, `fo
   accepté) ; `test_secret_connu_refuse_sans_le_repeter` (valeur connue dans `room` : erreur sur `reglages.0`, la
   valeur absente du message) ; `test_types` (`auto_update = "oui"` et `requery_ms = "x"` refusés) ;
   `test_existant_etage_local_figes`. Rouge, code, vert. - preuve : outils_espresense/tests/test_configurateur_formulaire.py (plus test_forme_refusee), rouge (module absent) puis 10 tests OK ; outils_espresense/configurateur/formulaire.py
-- [ ] Commit du lot (`feat: listes et validation du configurateur d'env`), selon le choix fait pour graphify.
+- [x] Commit du lot (`feat: listes et validation du configurateur d'env`), selon le choix fait pour graphify. - preuve : commit daf51b5 (SANS_GRAPHIFY=1 ; hook : « 7 fichier(s) examiné(s), 0 trouvaille(s) » ; controleur-secrets : rien à signaler)
 
 ## A2 : Écriture du `.cenv`
 
 Consomme : A1 (`sections`).
 
-- [ ] Banc `tests/test_configurateur_ecriture.py` : `test_remplace_en_gardant_le_commentaire` (sur le vrai
+- [x] Banc `tests/test_configurateur_ecriture.py` : `test_remplace_en_gardant_le_commentaire` (sur le vrai
   `modules/base/esp32s3-base.cenv` : `room` rempli, le commentaire `; nom de la piece...` toujours sur sa ligne,
   en-tête intact) ; `test_ajoute_et_retire` (réglage ajouté en fin de `[reglages]`, define retiré de `[compilation]`,
   `adresse` gardée sans être dans `sections`) ; `test_rien_a_changer` (`rendre` du texte relu = même texte,
   différentiel vide) ; `test_verifier_relit_par_lire_cenv` ; `test_ecrire_nouveau_dossier_et_renommage` (dossier
   `modules/rdc/salon/` créé ; changement de base : nouveau nom, ancien fichier supprimé, `journal.md` voisin intact) ;
-  `test_differentiel` (en-têtes `de`/`vers`, ligne `-`/`+` de `room`). Rouge, code, vert.
+  `test_differentiel` (en-têtes `de`/`vers`, ligne `-`/`+` de `room`). Rouge, code, vert. - preuve : outils_espresense/tests/test_configurateur_ecriture.py (plus test_garde_les_fins_de_ligne : copie de travail en CRLF, et test_empreinte), rouge (module absent) puis 8 tests OK ; outils_espresense/configurateur/ecriture.py (fonction `lire` ajoutée : lecture sans traduction des fins de ligne)
 - [ ] Commit du lot (`feat: ecriture du .cenv par le configurateur`), selon le choix fait pour graphify.
 
 ## A3 : Serveur et page
