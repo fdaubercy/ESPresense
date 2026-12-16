@@ -23,7 +23,7 @@ class OutilPage:
     port: int
 
 
-# Ports hors 7000-7995 (Tasmota) et 7810-7819 (WLED). nom = NOM de l'outil (fiche de presence), lie par un banc.
+# Ports hors 7000-7995 (Tasmota) et 7810-7819 (WLED), sauf 7200 : c'est l'outil de Tasmota lui-meme. nom = NOM de l'outil (fiche de presence), lie par un banc.
 OUTILS_PAGE = [
     OutilPage('configurateur', "Configurateur d'env", "Creer ou modifier le .cenv d'un module",
               'outils_espresense.configurateur', 8620),
@@ -31,6 +31,8 @@ OUTILS_PAGE = [
               8630),
     OutilPage('syslog', 'Relais syslog', 'Envoyer les journaux des modules au serveur syslog (page 7200 de Tasmota)',
               'outils_espresense.syslog', 8640),
+    OutilPage('serveur-syslog', 'Serveur syslog (Tasmota)', 'Recevoir et lire les journaux (a lancer avec le relais)',
+              'outils_espresense.syslog.recepteur', 7200),
 ]
 
 

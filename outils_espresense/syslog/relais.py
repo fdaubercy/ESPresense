@@ -59,6 +59,8 @@ class Relais:
             print(f'{self.env} : {etat}', flush=True)
 
     def _envoyer(self, ligne: str) -> None:
+        # shortcut: Windows limite ses refus UDP, compte et presence faux vers 200 lignes/s sans serveur ; a revoir si un
+        # module devient aussi bavard (mesure : 1 ligne en 20 s)
         try:
             self._udp.send(trame(self.env, ligne))
             self._udp.recv(1)

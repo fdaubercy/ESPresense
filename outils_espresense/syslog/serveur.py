@@ -35,8 +35,9 @@ def page(etats: list) -> str:
     lignes = [f'Journaux des modules -> serveur syslog ({PAGE_SYSLOG})', '']
     if not etats:
         lignes.append('Aucun module dans modules/<etage>/<local>/.')
-    if any(not e['recepteur'] for e in etats):
-        lignes += ['Serveur syslog absent : lancer celui de Tasmota (page 7200). Les lignes sont perdues en attendant.', '']
+    if any(e['etat'] == 'connecte' and not e['recepteur'] for e in etats):  # vu a l'envoi seulement, pas en continu
+        lignes += ['Serveur syslog absent au dernier envoi : le lancer depuis sa tuile de l annuaire. Ce message part des '
+                   'que la ligne suivante est recue.', '']
     for e in etats:
         lignes.append(f"{e['env']:<32} {e['etat']:<14} {e['lignes']} ligne(s) envoyee(s), derniere : {e['derniere'] or '-'}")
     return '\n'.join(lignes) + '\n'

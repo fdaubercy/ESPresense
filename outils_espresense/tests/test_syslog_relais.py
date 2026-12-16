@@ -100,9 +100,10 @@ class TestRelais(unittest.TestCase):
 
     def test_injoignable(self):
         self.faux.fermer()
-        self.lancer()
-        self.attendre(lambda: self.relais.etat()['etat'] == 'injoignable')
-        time.sleep(0.6)
+        essais = []
+        self.lancer(adresse=lambda: essais.append(1) or '127.0.0.1')
+        self.attendre(lambda: len(essais) >= 3, delai=15)  # un refus local prend 2 s sous Windows
+        self.assertEqual(self.relais.etat()['etat'], 'injoignable')
         self.assertEqual(self.sortie.getvalue().count('injoignable'), 1)  # un message par changement, pas par essai
         self.assertNotIn('127.0.0.1', self.sortie.getvalue())
 

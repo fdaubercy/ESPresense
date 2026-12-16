@@ -60,7 +60,12 @@ class TestPage(unittest.TestCase):
     def test_recepteur_absent(self):
         texte = requete(self.servir(FauxRelais(recepteur=False)))[1]
         self.assertIn('Serveur syslog absent', texte)
-        self.assertIn('7200', texte)
+        self.assertIn('annuaire', texte)
+        self.assertIn('dernier envoi', texte)  # l'etat date de la derniere ligne : le serveur a pu revenir depuis
+
+    def test_recepteur_absent_module_parti(self):
+        texte = requete(self.servir(FauxRelais(), FauxRelais(etat='injoignable', recepteur=False)))[1]
+        self.assertNotIn('absent', texte)
 
     def test_aucun_module(self):
         self.assertIn('Aucun module', requete(self.servir())[1])
@@ -127,8 +132,8 @@ class TestDepot(unittest.TestCase):
                 faux.ecrire(b'12 New | telephone-de-test\n')
                 try:
                     self.recu = udp.recv(2000)
-                finally:
                     self.page = requete(port)[1]
+                finally:
                     serveurs[0].shutdown()
 
             def cree(*a):
@@ -146,6 +151,31 @@ class TestDepot(unittest.TestCase):
             self.assertIn(CUISINE, texte)
             self.assertNotIn('telephone-de-test', texte)
             self.assertNotIn('127.0.0.1', texte.replace('http://127.0.0.1:7200/', ''))
+
+    def test_un_fil_par_module(self):
+        lances, vrai = [], serveur.cree
+        tous = threading.Event()
+
+        class Espion:
+            def __init__(self, env, adresse):
+                self.env = env
+
+            def boucler(self, arret):
+                lances.append(self.env)
+                if len(lances) == 2:
+                    tous.set()
+                arret.wait(10)  # un module bloque ne retient pas les autres
+
+        def cree(*a):
+            srv = vrai(*a)
+            threading.Thread(target=lambda: (tous.wait(5), srv.shutdown()), daemon=True).start()
+            return srv
+        with mock.patch.multiple(serveur, DEPOT=self.racine, INI=self.ini, Relais=Espion, cree=cree), \
+                mock.patch.object(serveur.registre, 'modules', lambda r: [{'env': 'a'}, {'env': 'b'}]), \
+                mock.patch.dict(os.environ, {'OUTILS_ESPRESENSE_DOSSIER': self.tmp.name}), \
+                contextlib.redirect_stdout(io.StringIO()):
+            serveur.main(['--port', str(port_libre())])
+        self.assertEqual(sorted(lances), ['a', 'b'])
 
     def test_port_pris(self):
         self.ecrire_ip('127.0.0.1')
