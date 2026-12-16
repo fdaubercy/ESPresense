@@ -5,7 +5,8 @@ python -m outils_espresense.syslog [--port 8640]
 ```
 
 À lancer depuis la racine du dépôt, ou depuis l'annuaire (tuile « Relais syslog »). Le relais lit le journal de chaque
-module du dépôt (miroir TCP, port 6053) et envoie chaque ligne au serveur syslog du fork Tasmota, sur ce PC (UDP 514).
+module du dépôt (miroir TCP, port 6053) et envoie chaque ligne au serveur syslog du fork Tasmota, sur ce PC (UDP 514, ou
+`SYS_LOG_PORT` de `../Tasmota/tasmota/user_config_override.h` s'il change : relancer alors le relais et le serveur).
 Les lignes se lisent sur sa page `http://127.0.0.1:7200/`, où l'on filtre par module : le nom affiché est l'env.
 
 Le serveur syslog se lance depuis la tuile « Serveur syslog (Tasmota) » du même annuaire, ou par
@@ -27,7 +28,7 @@ de la dernière.
 | injoignable | module éteint ou hors réseau ; nouvel essai toutes les 30 s |
 | sans adresse | module jamais flashé par l'outil, ou dépôt verrouillé (`git-crypt unlock`) |
 
-« Serveur syslog absent au dernier envoi » : personne n'écoutait le port 514 quand la dernière ligne est partie. Une
+« Serveur syslog absent au dernier envoi » : personne n'écoutait le port syslog quand la dernière ligne est partie. Une
 fois le serveur lancé, les lignes passent sans toucher au relais ; le message disparaît à la ligne suivante.
 
 ## À savoir

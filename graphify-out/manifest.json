@@ -1686,10 +1686,10 @@
     "semantic_hash": "8b48bb5df06cd6b7f167b20bde8618af"
   },
   "tasks/plans/syslog.md": {
-    "mtime": 1797392940.8300378,
-    "seen": 1797392997.823615,
-    "ast_hash": "c6d448a3d886acdea3610f1c26ec405c",
-    "semantic_hash": "c6d448a3d886acdea3610f1c26ec405c"
+    "mtime": 1797393704.1971493,
+    "seen": 1797393819.9806376,
+    "ast_hash": "3840f01c030aaf86f47e494c0c300de8",
+    "semantic_hash": "3840f01c030aaf86f47e494c0c300de8"
   },
   "ui/src/app.html": {
     "mtime": 1797196779.53259,
@@ -2136,22 +2136,22 @@
     "semantic_hash": "ebf8b04ae2c3a625964cf0ea32942ec8"
   },
   "outils_espresense/syslog/recepteur.py": {
-    "mtime": 1797391918.5757837,
-    "seen": 1797392583.4916549,
-    "ast_hash": "15bda2744601972243788baf42c3203b",
-    "semantic_hash": "15bda2744601972243788baf42c3203b"
+    "mtime": 1797393521.1352696,
+    "seen": 1797393819.9786208,
+    "ast_hash": "0cb12d9908eac3edb18da7c37d5d491c",
+    "semantic_hash": "0cb12d9908eac3edb18da7c37d5d491c"
   },
   "outils_espresense/syslog/relais.py": {
-    "mtime": 1797391918.5718062,
-    "seen": 1797392583.4916549,
-    "ast_hash": "5ddd50007d94da732991ba0ec6db8533",
-    "semantic_hash": "5ddd50007d94da732991ba0ec6db8533"
+    "mtime": 1797393521.1340892,
+    "seen": 1797393819.9786208,
+    "ast_hash": "768c07ae5820ac821b9e0598633e6ecc",
+    "semantic_hash": "768c07ae5820ac821b9e0598633e6ecc"
   },
   "outils_espresense/syslog/serveur.py": {
-    "mtime": 1797391918.5677695,
-    "seen": 1797392583.4916549,
-    "ast_hash": "fb51a546dc2d2ca3842de6882829bab7",
-    "semantic_hash": "fb51a546dc2d2ca3842de6882829bab7"
+    "mtime": 1797393521.1380322,
+    "seen": 1797393819.9786208,
+    "ast_hash": "5ea1d6545512ed9607fa2f8e189d984a",
+    "semantic_hash": "5ea1d6545512ed9607fa2f8e189d984a"
   },
   "outils_espresense/tests/faux_journal.py": {
     "mtime": 1797390013.9104788,
@@ -2160,10 +2160,10 @@
     "semantic_hash": "efa059004638d2eb10f80689adf8f2d0"
   },
   "outils_espresense/tests/test_syslog_recepteur.py": {
-    "mtime": 1797391895.7495975,
-    "seen": 1797392583.4916549,
-    "ast_hash": "14d815cdbe9a2b825251274b4a07d7c9",
-    "semantic_hash": "14d815cdbe9a2b825251274b4a07d7c9"
+    "mtime": 1797393498.0814168,
+    "seen": 1797393819.9786208,
+    "ast_hash": "384f83d579d7831fa0ef91b6ba279cc7",
+    "semantic_hash": "384f83d579d7831fa0ef91b6ba279cc7"
   },
   "outils_espresense/tests/test_syslog_relais.py": {
     "mtime": 1797391895.7453816,
@@ -2172,15 +2172,15 @@
     "semantic_hash": "1a8aa9b578f7946face19ef3d901d7e4"
   },
   "outils_espresense/tests/test_syslog_serveur.py": {
-    "mtime": 1797391895.7433662,
-    "seen": 1797392583.4916549,
-    "ast_hash": "e71e2a33315018fb6d4170215d7204d9",
-    "semantic_hash": "e71e2a33315018fb6d4170215d7204d9"
+    "mtime": 1797393498.085706,
+    "seen": 1797393819.9786208,
+    "ast_hash": "8e92737607591fc9a4b3249f66d36129",
+    "semantic_hash": "8e92737607591fc9a4b3249f66d36129"
   },
   "outils_docs/guides_outils/syslog.md": {
-    "mtime": 1797391918.5818365,
-    "seen": 1797392583.4916549,
-    "ast_hash": "780124fdc027f2ef6bb0bd4a298d5264",
-    "semantic_hash": "780124fdc027f2ef6bb0bd4a298d5264"
+    "mtime": 1797393521.1380322,
+    "seen": 1797393819.9806376,
+    "ast_hash": "d9cfd45bcefbacebe06274257fdf642f",
+    "semantic_hash": "d9cfd45bcefbacebe06274257fdf642f"
   }
 }

@@ -4,6 +4,7 @@ python -m outils_espresense.syslog.recepteur [--port 7200]. Page limitee a ce PC
 autre appareil, lancer le serveur depuis l'annuaire de Tasmota.
 """
 import argparse
+import re
 import socket
 import subprocess
 import sys
@@ -16,7 +17,19 @@ from outils_espresense.commun.idf import DEPOT
 
 PORT = 7200
 NOM = 'Serveur syslog (Tasmota)'  # = OutilPage.nom de registre.OUTILS_PAGE (fiche de presence)
-SCRIPT = DEPOT.parent / 'Tasmota' / 'outils_docs' / 'scripts_python' / 'outils_pc' / 'syslog_tasmota.py'
+TASMOTA = DEPOT.parent / 'Tasmota'
+SCRIPT = TASMOTA / 'outils_docs' / 'scripts_python' / 'outils_pc' / 'syslog_tasmota.py'
+CONFIG = TASMOTA / 'tasmota' / 'user_config_override.h'  # peut porter des mots de passe : n'en sortir que le port
+
+
+def port_syslog(config: Path = CONFIG) -> int:
+    """Port UDP ecoute par le serveur syslog : SYS_LOG_PORT de Tasmota, lu comme lui (lit_config_syslog), sinon 514."""
+    try:
+        texte = config.read_text(encoding='utf-8', errors='replace')
+    except OSError:
+        return 514
+    m = re.search(r'^\s*#define\s+SYS_LOG_PORT\s+"?(\d+)', texte, re.M)
+    return int(m[1]) if m and 0 < int(m[1]) < 65536 else 514
 
 
 def page_ouverte(port: int) -> bool:

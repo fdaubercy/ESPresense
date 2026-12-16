@@ -10,7 +10,6 @@ import time
 from typing import Callable
 
 PORT_JOURNAL = 6053
-RECEPTEUR = ('127.0.0.1', 514)  # serveur syslog de Tasmota, sur ce PC
 ATTENTE = 30  # secondes avant de revenir : laisse la place a un autre lecteur du journal
 LIGNE_MAX = 1024  # octets gardes sans fin de ligne
 LOCAL0 = 16 * 8
@@ -41,7 +40,7 @@ def decouper(tampon: bytes) -> tuple[list[str], bytes]:
 
 
 class Relais:
-    def __init__(self, env: str, adresse: Callable[[], str], recepteur=RECEPTEUR, port: int = PORT_JOURNAL,
+    def __init__(self, env: str, adresse: Callable[[], str], recepteur: tuple, port: int = PORT_JOURNAL,
                  attente: float = ATTENTE):
         self.env, self.adresse, self.port, self.attente = env, adresse, port, attente
         self._etat, self._lignes, self._derniere, self._recepteur = 'premier essai', 0, None, True

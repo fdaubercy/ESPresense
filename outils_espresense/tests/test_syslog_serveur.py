@@ -108,9 +108,10 @@ class TestDepot(unittest.TestCase):
         self.assertRaises(KeyError, serveur.adresse_de, CUISINE, self.racine, self.ini)
 
     def lancer_main(self, port, faux, udp):
-        relais = functools.partial(Relais, recepteur=udp.getsockname(), port=faux.port, attente=0.2)
+        relais = functools.partial(Relais, port=faux.port, attente=0.2)
         sortie = io.StringIO()
-        with mock.patch.multiple(serveur, DEPOT=self.racine, INI=self.ini, Relais=relais), \
+        with mock.patch.multiple(serveur, DEPOT=self.racine, INI=self.ini, Relais=relais,
+                                 port_syslog=lambda: udp.getsockname()[1]), \
                 mock.patch.dict(os.environ, {'OUTILS_ESPRESENSE_DOSSIER': self.tmp.name}), \
                 contextlib.redirect_stdout(sortie), contextlib.redirect_stderr(sortie):
             yield sortie
@@ -157,7 +158,7 @@ class TestDepot(unittest.TestCase):
         tous = threading.Event()
 
         class Espion:
-            def __init__(self, env, adresse):
+            def __init__(self, env, adresse, recepteur):
                 self.env = env
 
             def boucler(self, arret):

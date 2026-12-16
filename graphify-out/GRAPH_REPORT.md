@@ -1,12 +1,12 @@
 # Graph Report - ESPresense  (2026-12-16)
 
 ## Corpus Check
-- 2 files · ~185,502 words
+- 7 files · ~185,665 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 4061 nodes · 8367 edges · 215 communities (182 shown, 33 thin omitted)
-- Extraction: 88% EXTRACTED · 12% INFERRED · 0% AMBIGUOUS · INFERRED: 986 edges (avg confidence: 0.87)
+- 4064 nodes · 8373 edges · 215 communities (182 shown, 33 thin omitted)
+- Extraction: 88% EXTRACTED · 12% INFERRED · 0% AMBIGUOUS · INFERRED: 985 edges (avg confidence: 0.87)
 - Token cost: 0 input · 0 output
 
 ## Community Hubs (Navigation)
@@ -22,13 +22,11 @@
 - Battery.cpp (35)
 - Accès de l'annuaire (jeton, origine)
 - Guide des étiquettes QR
-- Bancs de la page d'état du relais
 - util.h (68)
 - Baux des empreintes (FingerprintLease)
 - Lecture du modèle de réglages
 - Input
 - Contrôle des broches (PinRules)
-- Bancs du bouton du serveur syslog
 - Bancs du serveur de l'annuaire (121)
 - Etiquettes QR des modules
 - Lanceur de commandes de l'annuaire
@@ -124,7 +122,6 @@
 - Capteur AHTX0
 - Rapport des empreintes
 - Seuils de proximité
-- Plan et guide du relais syslog
 - Network.cpp (148)
 - Écriture des réglages MQTT
 - hardware.spec.ts
@@ -207,6 +204,7 @@
 - Support tiers (Tier 1, Tier 2, help want
 - Bilan du module de la cuisine
 - Plan outil-module (sauvegarde, compilati (145)
+- Plan et guide du relais syslog
 - Command /commite (fork commit and push r (147)
 - Syslog et MQTT des dépôts voisins
 - BleFingerprint::report() adaptive interv
@@ -219,6 +217,8 @@
 - module.py (72)
 - module.py (53)
 - Gabarit et tests de l'UI
+- Bancs du bouton du serveur syslog
+- Bancs de la page d'état du relais
 
 ## God Nodes (most connected - your core abstractions)
 1. `string()` - 209 edges
@@ -237,12 +237,12 @@
   outils_docs/guides_outils/annuaire.md → outils_espresense/annuaire/lanceur.py
 - `Correction : fenêtre de console coupée au milieu d'un caractère UTF-8` --references--> `Lanceur`  [INFERRED]
   tasks/plans/annuaire.md → outils_espresense/annuaire/lanceur.py
-- `Sévérité d'après le début de la ligne : E( et [ERROR] 3, W( 4, I( 6, D( et V( 7, sinon 6` --references--> `severite()`  [INFERRED]
-  tasks/plans/syslog.md → outils_espresense/syslog/relais.py
 - `Correction : env ou action non textuels et Content-Length démesuré` --references--> `cree()`  [INFERRED]
   tasks/plans/annuaire.md → outils_espresense/annuaire/serveur.py
 - `Retrait de MSYSTEM avant ESP-IDF (Git Bash)` --references--> `sans_msys()`  [INFERRED]
   outils_docs/guides_outils/module.md → outils_espresense/commun/idf.py
+- `Lancement : python -m outils_espresense.annuaire, un second lancement ouvre la page (code 0), port tenu = code 1` --references--> `main()`  [INFERRED]
+  outils_docs/guides_outils/annuaire.md → outils_espresense/annuaire/serveur.py
 
 ## Import Cycles
 - None detected.
@@ -267,7 +267,7 @@
 
 ### Community 0 - "module.py (12)"
 Cohesion: 0.07
-Nodes (20): _Limites, TestTuileModule, main(), ips_reseau(), _nouveau_job(), main(), page_ouverte(), severite() (+12 more)
+Nodes (21): _Limites, TestTuileModule, main(), ips_reseau(), _nouveau_job(), attendre(), port_libre(), json_module() (+13 more)
 
 ### Community 1 - "Flash par le réseau et HTTP du module"
 Cohesion: 0.06
@@ -320,10 +320,6 @@ Nodes (4): Acces, est_local(), _port(), Pied de page : liens vers un autre appar
 Cohesion: 0.27
 Nodes (10): TestMacArp, lire_info(), lire_arp(), mac_arp(), contenu.py : mac_arp, lire_arp, etiquette(cenv, secrets, lire_json, arp), Contenu du QR : lignes Module, Piece, IP, MAC, Version dans cet ordre, MAC lue dans la table ARP du PC apres une reponse du module (le firmware ne la donne pas en HTTP), A2 : Contenu de l'etiquette, module et ARP (commit 22e676b) (+2 more)
 
-### Community 127 - "Bancs de la page d'état du relais"
-Cohesion: 0.32
-Nodes (4): FauxRelais, TestPage, requete(), Relecture finale par un agent Opus : 0 critique, 1 important, 10 mineurs, corrigés, 242 tests verts
-
 ### Community 13 - "util.h (68)"
 Cohesion: 0.07
 Nodes (8): AsyncMqttClient, Command(), Loop(), readTemp(), SendDiscovery(), SerialReport(), TCallbackBool, TCallbackFingerprint
@@ -343,10 +339,6 @@ Nodes (10): Input, index, inverted, last, lastMillis, name, pin, pull (+2 more)
 ### Community 139 - "Contrôle des broches (PinRules)"
 Cohesion: 0.22
 Nodes (11): PinRules, checkPins(), pinProblem(), esp32Pins(), test_check_pins_on_stored_values(), test_pins_checked_against_the_chip(), test_pins_in_lists_and_objects_checked(), adc1 (+3 more)
-
-### Community 140 - "Bancs du bouton du serveur syslog"
-Cohesion: 0.29
-Nodes (3): TestRecepteur, ecrire(), Serveur déjà lancé par l'annuaire de Tasmota : la tuile reste sur « Arrêté », « Lancer » répond « Port 7200 deja pris »
 
 ### Community 148 - "Etiquettes QR des modules"
 Cohesion: 0.27
@@ -522,7 +514,7 @@ Nodes (6): TestFormulaire, _paires(), _texte(), valider(), champs(), requete()
 
 ### Community 62 - "Relais syslog (relais.py)"
 Cohesion: 0.12
-Nodes (9): Relais, TestFonctions, decouper(), adresse_de(), cree(), do_GET(), main(), Lancement : python -m outils_espresense.syslog [--port 8640], depuis la racine du dépôt ou la tuile de l'annuaire (+1 more)
+Nodes (9): TestFonctions, decouper(), Relais, adresse_de(), cree(), do_GET(), main(), Lancement : python -m outils_espresense.syslog [--port 8640], depuis la racine du dépôt ou la tuile de l'annuaire (+1 more)
 
 ### Community 64 - "LED et ampoules"
 Cohesion: 0.12
@@ -589,8 +581,8 @@ Cohesion: 0.31
 Nodes (3): TestRelais, trame(), Trame RFC 5424 : PRI = 128 + sévérité (local0), env comme nom d'hôte, horodatage « - »
 
 ### Community 93 - "Faux journal et bancs de la commande syslog"
-Cohesion: 0.18
-Nodes (4): FauxJournal, TestDepot, cree(), scenario()
+Cohesion: 0.16
+Nodes (4): FauxJournal, TestDepot, scenario(), cree()
 
 ### Community 98 - "Client"
 Cohesion: 0.19
@@ -691,10 +683,6 @@ Nodes (6): Loop(), readSensor(), SerialReport(), Setup(), status(), waitIdle()
 ### Community 160 - "Seuils de proximité"
 Cohesion: 0.32
 Nodes (4): nextClose(), enters_above_close_and_leaves_below_left(), keeps_state_at_and_between_the_thresholds(), receiver_adjustment_counts_once()
-
-### Community 17 - "Plan et guide du relais syslog"
-Cohesion: 0.09
-Nodes (29): page(), Verification : relais syslog, lignes du module recues par le serveur syslog de Tasmota (2, puis 2 apres arret et relance du serveur), Module sans nouvelles : reste « connecte » jusqu'à 90 s après une coupure de courant, États d'un module : premier essai, connecte, coupe, injoignable, sans adresse, Lignes perdues : relais ou serveur syslog arrêté, 30 s après une coupure, démarrage du module avant son Wi-Fi (console série seulement), Relais et serveur syslog se lancent dans n'importe quel ordre, Page d'état du relais (port 8640, ce PC seulement) : une ligne par module, lignes envoyées et heure de la dernière, Message « Serveur syslog absent au dernier envoi » : personne n'écoutait le port 514 à la dernière ligne, il disparaît à la ligne suivante (+21 more)
 
 ### Community 171 - "Network.cpp (148)"
 Cohesion: 0.29
@@ -956,13 +944,17 @@ Nodes (8): Piege : antivirus, exclusions Defender (C:\esp, .espressif, build\), 
 Cohesion: 0.36
 Nodes (8): Bilan obligatoire a la cloture d'un plan, Familles de plans (socle, outils, firmware, modules, depot), Regle de generation de l'index des plans, Regles de calcul de l'avancement (etapes cochees par action), Regles d'usage : cocher seulement avec preuve, Squelette d'un plan (frontmatter, actions A<n>, Bilan), Mod suivi-plan et extension VS Code fdaubercy.suivi-plan, Format des plans suivis (tasks/plans)
 
+### Community 17 - "Plan et guide du relais syslog"
+Cohesion: 0.09
+Nodes (29): Verification : relais syslog, lignes du module recues par le serveur syslog de Tasmota (2, puis 2 apres arret et relance du serveur), Commit refuse par le hook pre-commit : lire la sortie de scan.py --index, Lire le journal d'un module sans câble, l'envoyer au serveur syslog (port 8640), Hook pre-commit (scripts/git-hooks, core.hooksPath), scripts/secrets/scan.py et son banc test_scan.py, Aiguillage de la documentation du fork (INDEX), page(), Module sans nouvelles : reste « connecte » jusqu'à 90 s après une coupure de courant (+21 more)
+
 ### Community 170 - "Command /commite (fork commit and push r (147)"
 Cohesion: 0.33
 Nodes (6): tasks/plans/*.md plan format and tasks/README.md index, Mini-export de passation (tasks/export-session-*.md, local only), Command /reprise-session (resumes from the mini-export), Bilan : ce qui a raté (nom d'usine, carte graphify, deux preuves d'A3), Agent verificateur-plans (plan proof auditor), Command /fin-de-session (session handover)
 
 ### Community 178 - "Syslog et MQTT des dépôts voisins"
 Cohesion: 0.33
-Nodes (6): ACL du broker : espresense/# absent des droits des cartes, Miroir TCP du journal d'ESPresense : un seul client, port 6053 (Logger.h, main.cpp), Topics MQTT publies par un module ESPresense, Relais syslog d'ESPresense : outils_espresense/syslog envoie le miroir TCP 6053 a l'outil syslog de Tasmota, Syslog Tasmota, miroir TCP 6053 d'ESPresense et relais syslog du fork, Relais : lit le journal de chaque module (miroir TCP 6053) et envoie chaque ligne au serveur syslog en UDP 514
+Nodes (6): ACL du broker : espresense/# absent des droits des cartes, Miroir TCP du journal d'ESPresense : un seul client, port 6053 (Logger.h, main.cpp), Topics MQTT publies par un module ESPresense, Relais syslog d'ESPresense : outils_espresense/syslog envoie le miroir TCP 6053 a l'outil syslog de Tasmota, Syslog Tasmota, miroir TCP 6053 d'ESPresense et relais syslog du fork, Relais : lit le journal de chaque module (miroir TCP 6053) et envoie chaque ligne au serveur syslog en UDP (514, ou SYS_LOG_PORT de Tasmota)
 
 ### Community 181 - "BleFingerprint::report() adaptive interv"
 Cohesion: 0.40
@@ -1004,6 +996,14 @@ Nodes (22): page.html (page de l'annuaire), ACTIONS (les cinq actions de module)
 Cohesion: 0.12
 Nodes (14): ui/src/app.html (gabarit SvelteKit), Cles localStorage theme et darkMode, Placeholders %sveltekit.head%, %sveltekit.body%, %sveltekit.assets%, Script inline d'initialisation du theme clair/sombre, data-table.spec.ts : composant DataTable (tri, filtre, lignes, etats vides), hardware.spec.ts : page Hardware (formulaire, sauvegarde, redemarrage, erreurs), npm run build dans ui/ regenere main/ui_*.h, Projet ESP-IDF v5.4 pur (ni Arduino ni PlatformIO) (+6 more)
 
+### Community 140 - "Bancs du bouton du serveur syslog"
+Cohesion: 0.26
+Nodes (3): TestRecepteur, ecrire(), Serveur déjà lancé par l'annuaire de Tasmota : la tuile reste sur « Arrêté », « Lancer » répond « Port 7200 deja pris »
+
+### Community 127 - "Bancs de la page d'état du relais"
+Cohesion: 0.32
+Nodes (4): requete(), FauxRelais, TestPage, Relecture finale par un agent Opus : 0 critique, 1 important, 10 mineurs, corrigés, 242 tests verts
+
 ## Ambiguous Edges - Review These
 - `MCUXpresso + OpenOCD + J-Link FreeRTOS task list debug setup (PlatformIO paths)` → `v5.0.0 build system: pure ESP-IDF, platformio.ini dropped`  [AMBIGUOUS]
   DEBUGGING_FREERTOS.md · relation: conceptually_related_to
@@ -1017,15 +1017,15 @@ Nodes (14): ui/src/app.html (gabarit SvelteKit), Cles localStorage theme et dark
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `string()` connect `string()` to `test_serial_improv_packets.cpp (2)`, `BleFingerprint`, `Utilitaires de texte et réseau`, `Settings.cpp (16)`, `HttpWebServer.cpp`, `Empreintes BLE (BleFingerprint)`, `Input`, `Contrôle des broches (PinRules)`, `Battery.cpp (35)`, `util.h (68)`, `mqtt.cpp`, `Lecture du modèle de réglages`, `Ble.cpp (4)`, `Capteurs Sensirion et découverte MQTT`, `Logger.cpp (11)`, `UUID de service BLE`, `Pending`, `Configuration par appareil`, `I2C.cpp`, `LED : état et couleur`, `GUI.cpp (56)`, `Settings.cpp (33)`, `Sorties GPIO`, `Capteur SCD30 et MQTT`, `test_migration.cpp`, `Network.cpp (148)`, `Emplacements des empreintes`, `Écriture des réglages MQTT`, `test_ahtx0.cpp`, `Migration des réglages`, `Logger.cpp (98)`, `Network.cpp (164)`, `test_settings_template.cpp`, `LED et ampoules`, `Annonces BLE (util.h)`, `Network.cpp (65)`, `Network.cpp (180)`, `main/Settings.h`, `Logique des sorties`, `LED.cpp`, `Client`, `Modèle de réglages (SettingSpec)`, `Empreintes : données du fabricant et de service`, `SinglePWM.cpp`, `Entrées GPIO et rôles`, `test_tele_json.cpp`, `Collection des empreintes BLE`, `Enrôlement BLE`?**
-  _High betweenness centrality (0.163) - this node is a cross-community bridge._
+  _High betweenness centrality (0.177) - this node is a cross-community bridge._
 - **Are the 41 inferred relationships involving `toStr()` (e.g. with `Loop()` and `SerialReport()`) actually correct?**
   _`toStr()` has 41 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `NONE`, `SHT3X`, `SHT4X` to the rest of the system?**
   _296 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `module.py (12)` be split into smaller, more focused modules?**
-  _Cohesion score 0.06882716049382716 - nodes in this community are weakly interconnected._
-- **Why does `ui/src/app.html (gabarit SvelteKit)` connect `Gabarit et tests de l'UI` to `#lib (45)`?**
-  _High betweenness centrality (0.158) - this node is a cross-community bridge._
+  _Cohesion score 0.06699970614163973 - nodes in this community are weakly interconnected._
+- **Why does `Décision : pas de firmware, étiquette seule (define QR_TEXTE et page de l'UI abandonnés)` connect `Gabarit et tests de l'UI` to `Conception du squelette du fork ESPresen (58)`, `Plan étiquettes QR`?**
+  _High betweenness centrality (0.135) - this node is a cross-community bridge._
 - **Should `Flash par le réseau et HTTP du module` be split into smaller, more focused modules?**
   _Cohesion score 0.06169772256728778 - nodes in this community are weakly interconnected._
 

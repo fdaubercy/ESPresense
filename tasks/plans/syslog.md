@@ -26,7 +26,8 @@ Décisions (2026-12-16) :
   Un module y est filtrable par son env ; la page ne lui donne pas de lieu (elle ne connaît que les cartes de son dépôt).
 - **Lancement à la demande** (choix de l'utilisateur), sur ce PC. Ce qu'un module écrit pendant que le relais ou le
   serveur syslog est arrêté est perdu : pas de tampon, pas de rejeu.
-- **Destination fixe `127.0.0.1:514`** : le serveur syslog tourne sur ce PC. Le relais n'écoute jamais le port 514.
+- **Destination : ce PC, port `SYS_LOG_PORT` de Tasmota** (514 aujourd'hui), lu au lancement comme le fait le serveur
+  syslog. Le relais n'écoute jamais ce port.
 - **Trame** RFC 5424 : `<PRI>1 - <env> espresense - - - <ligne>`, PRI = 128 + sévérité (local0). Horodatage `-` : la
   page date à la réception. Trame vérifiée avec `analyse()` de Tasmota le 2026-12-16.
 - **Sévérité** d'après le début de la ligne : `E (` et `[ERROR]` 3, `W (` 4, `I (` 6, `D (` et `V (` 7, sinon 6.
@@ -49,12 +50,12 @@ Décisions (2026-12-16) :
 relais sur un Pi, syslog natif dans le firmware (plan `contributions-amont`).
 
 Interfaces (noms fixés pour tout le plan) :
-- `outils_espresense/syslog/relais.py` : `PORT_JOURNAL = 6053`, `RECEPTEUR = ('127.0.0.1', 514)`, `ATTENTE = 30`,
+- `outils_espresense/syslog/relais.py` : `PORT_JOURNAL = 6053`, `ATTENTE = 30`,
   `LIGNE_MAX = 1024` (octets) ;
   `severite(ligne: str) -> int` ; `trame(env: str, ligne: str) -> bytes` ;
   `decouper(tampon: bytes) -> tuple[list[str], bytes]` (lignes complètes sans `\r` ni lignes vides, décodées
   `errors='replace'`, puis le reste ; un reste de plus de `LIGNE_MAX` octets sort en une ligne finie par ` [coupe]`) ;
-  `class Relais(env: str, adresse: Callable[[], str], recepteur=RECEPTEUR, port=PORT_JOURNAL, attente=ATTENTE)` avec
+  `class Relais(env: str, adresse: Callable[[], str], recepteur: tuple, port=PORT_JOURNAL, attente=ATTENTE)` avec
   `boucler(arret: threading.Event) -> None` et `etat() -> dict` (`{"env", "etat", "lignes", "derniere", "recepteur"}`,
   `etat` : `premier essai | connecte | coupe | injoignable | sans adresse`, `derniere` : heure ou `None`, `recepteur` : `False` si
   absent). `adresse()` est rappelée à chaque connexion et lève `KeyError` si l'adresse est vide ou illisible.
@@ -129,8 +130,7 @@ script de Tasmota est lancé tel quel avec `--http <port> --journal --local --sa
 - [x] `/graphify --update`, bilan, `statut: clos`, agent `controleur-secrets`, commit de clôture. - preuve : graphify-out/graph.json (4061 nœuds) ; section Bilan ; commit `docs: cloture du plan syslog` (celui qui porte cette ligne)
 
 ## Améliorations restantes
-- [ ] [projet] Le port UDP 514 est fixe des deux côtés : si `SYS_LOG_PORT` change dans le dépôt Tasmota, changer
-  `RECEPTEUR` de `relais.py`.
+- [x] [projet] Le port UDP suit `SYS_LOG_PORT` du dépôt Tasmota (514 à défaut), au lieu d'être fixe dans le relais. - preuve : outils_espresense/syslog/recepteur.py `port_syslog`, banc test_port_syslog rouge puis vert, suite 243 tests OK (2026-12-16)
 
 ## Bilan
 
@@ -141,4 +141,4 @@ script de Tasmota est lancé tel quel avec `--http <port> --journal --local --sa
   serveur syslog à lancer ailleurs (d'où A3b). La page d'état annonçait « absent » d'après un envoi ancien (relecture).
 - **Règle retenue** (`tasks/lessons.md`) : un outil qui dépend d'un autre programme se lance avec lui au même endroit ; un
   état connu seulement à l'envoi s'affiche avec sa date ou sa condition.
-- **Cases ouvertes** : port UDP fixe, reporté sans plan destinataire (aucun besoin aujourd'hui).
+- **Cases ouvertes** : aucune (le port UDP fixe a été traité le jour même, à la demande de l'utilisateur).

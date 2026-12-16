@@ -15,6 +15,7 @@ from outils_espresense.annuaire.serveur import GestionBase, _Serveur, port_valid
 from outils_espresense.commun.cenv import lire_cenv, trouver_cenv
 from outils_espresense.commun.idf import DEPOT
 from outils_espresense.commun.secrets import charger_valeurs, resoudre
+from outils_espresense.syslog.recepteur import port_syslog
 from outils_espresense.syslog.relais import Relais
 
 PORT = 8640
@@ -63,7 +64,8 @@ def main(argv: list | None = None) -> int:
     p = argparse.ArgumentParser(description='Journaux des modules vers syslog (guide : outils_docs/guides_outils/syslog.md)')
     p.add_argument('--port', type=port_valide, default=PORT)
     a = p.parse_args(argv)
-    relais = [Relais(m['env'], partial(adresse_de, m['env'], DEPOT, INI)) for m in registre.modules(DEPOT)]
+    recepteur = ('127.0.0.1', port_syslog())
+    relais = [Relais(m['env'], partial(adresse_de, m['env'], DEPOT, INI), recepteur) for m in registre.modules(DEPOT)]
     try:
         srv = cree(a.port, relais)
     except OSError:

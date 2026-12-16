@@ -83,6 +83,15 @@ class TestRecepteur(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn('Tasmota', sortie)
 
+    def test_port_syslog(self):
+        config = self.dossier / 'user_config_override.h'
+        self.assertEqual(recepteur.port_syslog(config), 514)  # depot Tasmota absent
+        for texte, port in (('  #define SYS_LOG_PORT    1514   // defaut 514\n#define SYS_LOG_PORT 2\n', 1514),
+                            ('#define SYS_LOG_PORT "1515"\n', 1515), ('// #define SYS_LOG_PORT 1516\n', 514),
+                            ('#define SYS_LOG_PORT 70000\n', 514), ('#define SYS_LOG_HOST "x"\n', 514)):
+            config.write_bytes(b'// \xe9 hors UTF-8\n' + texte.encode())
+            self.assertEqual(recepteur.port_syslog(config), port, texte)
+
     def test_nom_lie(self):
         o = next(o for o in registre.OUTILS_PAGE if o.id == 'serveur-syslog')
         self.assertEqual((o.nom, o.port, o.module),
