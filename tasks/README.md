@@ -13,7 +13,7 @@ Mise à jour seule dès qu'un plan change (extension VS Code) ; sans VS Code : `
 
 | Plan | Objectif | Avancement | Attend | Mis à jour |
 |---|---|---|---|---|
-| [contributions-amont](plans/contributions-amont.md) | Proposer à ESPresense/ESPresense les améliorations utiles nées du fork, et repérer les dépôts liés à reprendre | 29 % (12/35) | 2 sur carte, 3 à vous | 2026-12-16 |
+| [contributions-amont](plans/contributions-amont.md) | Proposer à ESPresense/ESPresense les améliorations utiles nées du fork, et repérer les dépôts liés à reprendre | 59 % (25/36) | 1 sur carte, 1 à vous | 2026-12-16 |
 
 ### firmware
 

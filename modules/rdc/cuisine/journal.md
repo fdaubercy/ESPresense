@@ -22,3 +22,20 @@
 - 2026-12-16 06:58 | ecoute MQTT | 60 s, lecture seule : 14 messages sur 11 topics, telemetry x4 en direct, status online, max_distance 12.00
 - 2026-12-16 07:31 | flash | flash par URL ; module revenu, version v5.0.1-44-g8b44726
 - 2026-12-16 07:31 | sauvegarde | sauvegarde 20261216-073128_manuelle.json
+- 2026-12-16 07:39 | compile | 1555088 octets
+- 2026-12-16 08:03 | flash | flash par URL ; module revenu, version v5.0.1-47-ga50325a
+- 2026-12-16 19:38 | compile | 1555152 octets
+- 2026-12-16 19:39 | flash | flash par URL ; module revenu, version v5.0.1-48-g9d82570
+- 2026-12-16 19:27 | coupure Wi-Fi provoquee | v5.0.1-47-ga50325a : retour apres plus de 40 s, donc redemarrage voulu du firmware ; prev = wifi 8 ASSOC_LEAVE rssi -72 x8, mqtt x14 Error transport connect, wifi-reconn ; txPwr 8 apres ce redemarrage
+- 2026-12-16 19:41 | redemarrage par /restart | v5.0.1-48-g9d82570 : prev = wifi 0 x0, mqtt x0 (avant la correction, le meme redemarrage sans coupure donnait wifi 8 ASSOC_LEAVE x1)
+- 2026-12-16 22:35 | sauvegarde | sauvegarde 20261216-223505_manuelle.json
+- 2026-12-16 22:32 | coupure Wi-Fi courte provoquee | v5.0.1-48-g9d82570, uptime 10344 s, sans redemarrage : wDisc 2, wHist 200:1,201:1 (BEACON_TIMEOUT puis NO_AP_FOUND), wLast 201 ; txPwr 8 apres la reconnexion
+- 2026-12-16 22:34 | wifi_tx_power remis a 0 | reponse HTTP non recue (delai depasse) mais reglage applique : redemarrage, txPwr 20 ; prev = wifi 201 NO_AP_FOUND x2, mqtt x5
+- 2026-12-16 22:37 | ecoute MQTT | une coupure de plus juste apres ce redemarrage (raison 3 AUTH_LEAVE, rssi -56, puis -70) ; plus aucune pendant les 161 s suivantes
+- 2026-12-16 22:45 | compile | 1551440 octets
+- 2026-12-16 22:46 | flash | flash par URL ; module revenu, version v5.0.1-45-g688a948
+- 2026-12-16 22:48 | compile | 1551440 octets
+- 2026-12-16 22:49 | flash | flash par URL ; module revenu, version v5.0.1-45-g688a948
+- 2026-12-16 22:49 | sauvegarde | sauvegarde 20261216-224910_manuelle.json (prise avant la fin du flash, supprimee)
+- 2026-12-16 22:49 | sauvegarde | sauvegarde 20261216-224933_manuelle.json
+- 2026-12-16 22:46 | essai puce Improv | reponse serie Request_Info : 3e champ esp32s3 avec la correction ; esp32 apres retour sur master, dont les reglages sont ceux de 20261216-073128 (seule la version differe)

@@ -95,25 +95,54 @@ La PR #2666, empilée sur #2590, n'est pas testée.
 
 Livrable : un tableau de mesures et une décision par sujet (proposer à l'amont, garder dans le fork, abandonner).
 
-- [ ] Référence sur `master` : taille de `espresense.bin`, RAM statique (`idf.py size`), puis `freeHeap`, `maxHeap` et
-  `fingerprints` de `GET /json/tele`, un relevé par minute pendant 30 min.
-- [ ] Branche `etude-reprises` depuis `master`. Porter `LinkStats.{h,cpp}` dans leur état de `36d72c6d`, avec les appels
+- [x] Référence sur `master` : taille de `espresense.bin`, RAM statique (`idf.py size`), puis `freeHeap`, `maxHeap` et
+  `fingerprints` de `GET /json/tele`, un relevé par minute pendant 30 min. - preuve : tableau « Mesures d'A3 » (30 relevés, 2026-12-16)
+- [x] Branche `etude-reprises` depuis `master`. Porter `LinkStats.{h,cpp}` dans leur état de `36d72c6d`, avec les appels
   de `Network.cpp`, `mqtt.cpp`, `main.cpp` et `doc` à 1024 octets. Ne pas porter `ChipInfo` ni les redémarrages
-  `wd-tele` et `wd-flap`, qui viennent d'autres commits. Build vert, binaire sous `0x1E0000`.
-- [ ] Porter `wifi_tx_power` de `c8e12e0e` seul (entier de 0 à 20 dBm, 0 = valeur du pilote). Commit séparé.
-- [ ] Flash de la cuisine, mêmes relevés pendant 30 min. Écart de `freeHeap` noté en octets et en empreintes.
-- [ ] Le journal TCP arrive toujours : relais syslog lancé, lignes de la cuisine comptées sur la page 8640.
-- [ ] Coupure Wi-Fi provoquée (à vous : couper puis rétablir le point d'accès) : `wDisc`, `wLast` et `wHist` apparaissent
-  dans la télémétrie. Redémarrage par la page web : `prev` est rempli.
-- [ ] Puissance : `wifi_tx_power = 8`, la télémétrie donne `txPwr` proche de 8, encore vrai après une reconnexion et
-  après un redémarrage. Retour à 0 : `txPwr` de départ.
-- [ ] Tableau de mesures dans ce plan, recommandation, puis décision de l'utilisateur. Si c'est « proposer à l'amont » :
-  ticket d'abord, qui cite bigfoot1970 ; la PR fera l'objet d'un plan `firmware`.
+  `wd-tele` et `wd-flap`, qui viennent d'autres commits. Build vert, binaire sous `0x1E0000`. - preuve : commit `26de2e1`, 1 555 088 octets pour une limite de 1 966 080
+- [x] Porter `wifi_tx_power` de `c8e12e0e` seul (entier de 0 à 20 dBm, 0 = valeur du pilote). Commit séparé. - preuve : commit `a50325a`
+- [x] Flash de la cuisine, mêmes relevés pendant 30 min. Écart de `freeHeap` noté en octets et en empreintes. - preuve : tableau « Mesures d'A3 » (30 relevés, 2026-12-16)
+- [x] Le journal TCP arrive toujours : relais syslog lancé, lignes de la cuisine comptées sur la page 8640. - preuve : 588 puis 595 lignes après le flash du matin, 2 232 le soir (page 8640, 2026-12-16)
+- [x] Coupure Wi-Fi provoquée (à vous : couper puis rétablir le point d'accès) : `wDisc`, `wLast` et `wHist` apparaissent
+  dans la télémétrie. Redémarrage par la page web : `prev` est rempli. - preuve : `modules/rdc/cuisine/journal.md`, lignes du 2026-12-16 à 19:41 (redémarrage par `/restart`), 22:32 et 22:34
+- [x] Puissance : `wifi_tx_power = 8`, la télémétrie donne `txPwr` proche de 8, encore vrai après une reconnexion et
+  après un redémarrage. Retour à 0 : `txPwr` de départ. - preuve : `modules/rdc/cuisine/journal.md`, lignes du 2026-12-16 à 19:27 (après redémarrage), 22:32 (après reconnexion) et 22:34 (retour à 20)
+- [x] Tableau de mesures dans ce plan, recommandation, puis décision de l'utilisateur. Si c'est « proposer à l'amont » :
+  ticket d'abord, qui cite bigfoot1970 ; la PR fera l'objet d'un plan `firmware`. - preuve : tableau et recommandation ci-dessous ; réponse du 2026-12-16 : causes de coupure à proposer à l'amont, `wifi_tx_power` abandonné
+- [ ] Ticket « causes de coupure » chez l'amont, qui cite bigfoot1970 et le défaut corrigé par `9d82570`. Texte et
+  traduction montrés, publié seulement après votre oui.
 
-## A4 : Étude des balises Tile
+### Mesures d'A3 (cuisine, 2026-12-16)
 
-- [ ] Question à l'utilisateur : modèle des Tile, et accord pour lire leurs graines avec son compte Tile (méthode de
-  `jose1711/tile-ble-ha`, dont la licence est à vérifier). Sans Tile ou sans accord : action abandonnée ici.
+| | `master` (v5.0.1-44) | étude (`a50325a`) |
+|---|---|---|
+| Binaire | 1 551 440 octets | 1 555 088 octets |
+| RAM statique | 87 419 octets | 87 747 octets (+328) |
+| `freeHeap` min / médiane / max | 174 888 / 199 078 / 202 372 | 200 464 / 201 468 / 203 356 |
+| `maxHeap` min / médiane | 110 592 / 131 072 | 135 168 / 135 168 |
+| Empreintes min / médiane / max | 9 / 14 / 74 | 4 / 9 / 11 |
+
+Moins d'appareils étaient présents pendant l'étude : les `freeHeap` ne se comparent pas directement. Coût calculé :
+328 octets de RAM statique et 256 octets de `doc`, soit 1 à 2 empreintes (environ 400 octets chacune).
+
+Constats :
+- Le firmware attend le Wi-Fi 40 s (`reconnect()`, `main/main.cpp`), puis redémarre. Une coupure plus longue ne se lit
+  que dans `prev`, qui garde le nombre de coupures et la dernière raison, sans l'histogramme.
+- Défaut du code d'origine : l'arrêt du Wi-Fi par `esp_restart()` émet une déconnexion (raison 8) qui écrasait la vraie
+  cause. Corrigé par `9d82570`, vérifié par un redémarrage sans coupure (raison 8 x1 avant, 0 x0 après).
+
+- `wLast` donne la dernière raison, souvent celle d'un nouvel essai raté (201) : la cause première se lit dans `wHist`
+  (200, balises du point d'accès perdues).
+- Non vérifié : tests hôte de l'amont (pas de `g++` sur ce PC) ; effet de la puissance sur la réception BLE ou sur la
+  stabilité du Wi-Fi.
+
+Recommandation : proposer les causes de coupure à l'amont (utiles, 1 à 2 empreintes) ; abandonner `wifi_tx_power`, qui
+fonctionne mais ne répond à aucun besoin constaté ici.
+
+## A4 : Étude des balises Tile (abandonnée le 2026-12-16 : pas de Tile dans la maison)
+
+- [x] Question à l'utilisateur : modèle des Tile, et accord pour lire leurs graines avec son compte Tile (méthode de
+  `jose1711/tile-ble-ha`, dont la licence est à vérifier). Sans Tile ou sans accord : action abandonnée ici. - preuve : réponse du 2026-12-16 : pas de Tile, action abandonnée
 - [ ] Sans rien changer au firmware : relever pendant 24 h, sur la cuisine, si la balise garde un identifiant stable. Si
   oui, `known_tile_seeds` n'apporte rien : action abandonnée, avec ce relevé pour preuve.
 - [ ] Graine dans `secrets/valeurs.ini`, `known_tile_seeds` ajouté à `CLES_SENSIBLES`
@@ -129,18 +158,18 @@ Livrable : un tableau de mesures et une décision par sujet (proposer à l'amont
 `main/SerialImprov.cpp:248` envoie `"esp32"` sur toutes les puces. La norme demande « hardware chip/variant »
 (improv-wifi.com/serial, exemples `denky_d4/esp32` et `esp32-s3-devkitc-1/esp32-s3`).
 
-- [ ] Lire dans `esphome/esp-web-tools` ce que l'installateur fait de ce champ : simple affichage, ou comparaison avec
-  une liste. Chercher un ticket ou une PR en double.
-- [ ] Branche `fix/improv-chip` depuis `upstream/main`, une ligne : `"esp32"` devient `CONFIG_IDF_TARGET` (`esp32s3`,
-  même nom que le champ `chip` des modèles). Si l'installateur attend une autre forme, c'est elle qui est envoyée.
-- [ ] Build `esp32s3`, puis lecture de la réponse Improv par le port série pendant que la carte est branchée (avec
-  l'effacement de A1 si possible) : le troisième champ vaut `esp32s3`.
+- [x] Lire dans `esphome/esp-web-tools` ce que l'installateur fait de ce champ : simple affichage, ou comparaison avec
+  une liste. Chercher un ticket ou une PR en double. - preuve : `src/install-dialog.ts:228` affiche le champ sans le comparer ; aucune PR ni ticket trouvé (2026-12-16)
+- [x] Branche `fix/improv-chip` depuis `upstream/main`, une ligne : `"esp32"` devient `CONFIG_IDF_TARGET` (`esp32s3`,
+  même nom que le champ `chip` des modèles). Si l'installateur attend une autre forme, c'est elle qui est envoyée. - preuve : commit local `7c5b9a6`
+- [x] Build `esp32s3`, puis lecture de la réponse Improv par le port série pendant que la carte est branchée (avec
+  l'effacement de A1 si possible) : le troisième champ vaut `esp32s3`. - preuve : `modules/rdc/cuisine/journal.md`, dernière ligne du 2026-12-16 (esp32s3 avec la correction, esp32 sans)
 - [ ] Titre et texte de la PR en anglais avec traduction ; agent `controleur-secrets`, puis `preparateur-push`. Push sur
   `origin` et ouverture de la PR après votre oui.
 
 ## A6 : Ticket « syslog natif »
 
-- [ ] Vérifier qu'aucun ticket ni aucune discussion n'existe (recherches « syslog », « remote log », « udp log »).
+- [x] Vérifier qu'aucun ticket ni aucune discussion n'existe (recherches « syslog », « remote log », « udp log »). - preuve : recherches du 2026-12-16 : aucun ticket ni discussion sur syslog ; seule la PR amont 1855, fusionnée, parle du journal TCP
 - [ ] Ticket en anglais avec traduction : besoin (lire les journaux de plusieurs modules sans câble), ce qui existe (le
   miroir TCP 6053, un seul client, rien n'est gardé), proposition (réglage `syslog_host`, vide par défaut, envoi UDP
   RFC 5424), coût en mémoire à mesurer, risque (les identifiants BLE sortent en clair sur le réseau local). La question
