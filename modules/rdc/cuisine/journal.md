@@ -13,3 +13,12 @@
 - 2026-12-15 21:04 | flash | echec : mise a jour non appliquee : le module est revenu en version inconnue
 - 2026-12-15 21:06 | verification | l'echec de 21:04 est faux : mise a jour passee, module relu en v5.0.1-38-g942330c (l'outil lisait la version avant le redemarrage, corrige) ; etiquette QR complete, a reimprimer
 - 2026-12-16 04:08 | verification | relais syslog : lignes du module recues par le serveur syslog de Tasmota (2, puis 2 apres arret et relance du serveur, sans toucher au relais)
+- 2026-12-16 06:41 | sauvegarde | sauvegarde 20261216-064100_manuelle.json
+- 2026-12-16 06:52 | flash | flash par URL ; module revenu, version v5.0.1-49-g4935f85
+- 2026-12-16 06:54 | flash | flash par cable ; pas d IP au demarrage (donner le Wi-Fi : action wifi)
+- 2026-12-16 06:55 | wifi | Wi-Fi donne ; adresse rangee dans secrets/valeurs.ini
+- 2026-12-16 06:56 | regle | 0 reglage(s) change(s), mots de passe envoyes
+- 2026-12-16 06:56 | essai PR amont 2590 | v5.0.1-49-g4935f85 : export ?all = room, mqtt_host, max_dist (temoin 12) ; ni Wi-Fi, ni compte MQTT, ni mot de passe ; effacement, Wi-Fi, restauration ; second export identique (3 cles sur 3)
+- 2026-12-16 06:58 | ecoute MQTT | 60 s, lecture seule : 14 messages sur 11 topics, telemetry x4 en direct, status online, max_distance 12.00
+- 2026-12-16 07:31 | flash | flash par URL ; module revenu, version v5.0.1-44-g8b44726
+- 2026-12-16 07:31 | sauvegarde | sauvegarde 20261216-073128_manuelle.json

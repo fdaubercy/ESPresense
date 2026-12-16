@@ -7,13 +7,13 @@ Mise à jour seule dès qu'un plan change (extension VS Code) ; sans VS Code : `
 
 <!-- debut-index-plans : bloc regenere par .claude/hooks/index_plans.mjs, ne pas editer -->
 
-10 plans : 0 actif, 3 en-pause, 7 clos.
+10 plans : 1 actif, 2 en-pause, 7 clos.
 
 ### depot
 
 | Plan | Objectif | Avancement | Attend | Mis à jour |
 |---|---|---|---|---|
-| [contributions-amont](plans/contributions-amont.md) | Proposer à ESPresense/ESPresense les améliorations utiles nées du fork, et repérer les dépôts liés à reprendre | 0 % (0/2), en pause | — | 2026-12-13 |
+| [contributions-amont](plans/contributions-amont.md) | Proposer à ESPresense/ESPresense les améliorations utiles nées du fork, et repérer les dépôts liés à reprendre | 29 % (12/35) | 2 sur carte, 3 à vous | 2026-12-16 |
 
 ### firmware
 

@@ -1,0 +1,44 @@
+{
+  "reglages": {
+    "main": {
+      "room": "Cuisine",
+      "wifi-ssid": "@secret:wifi_maison_ssid",
+      "wifi-password": "***###***",
+      "eth": "0",
+      "mqtt_host": "@secret:mqtt_host",
+      "mqtt_user": "***###***",
+      "mqtt_pass": "***###***",
+      "discovery": true,
+      "pub_tele": true,
+      "pub_devices": true,
+      "auto_update": false,
+      "prerelease": false,
+      "arduino_ota": false
+    },
+    "extras": {
+      "max_dist": 16.0
+    },
+    "hardware": {
+      "batt_gauge_bus": "0",
+      "batt_gauge": "0",
+      "batt_type": "0",
+      "I2CDebug": false,
+      "AHTX0_I2c_Bus": "0",
+      "BH1750_I2c_Bus": "0",
+      "BME280_I2c_Bus": "0",
+      "BMP180_I2c_Bus": "0",
+      "BMP280_I2c_Bus": "0",
+      "SHT_I2c_Bus": "0",
+      "TSL2561_I2c_Bus": "0",
+      "SGP30_I2c_Bus": "0",
+      "SCD30_I2c_Bus": "0",
+      "SCD4x_I2c_Bus": "0"
+    }
+  },
+  "modele": {
+    "chip": "esp32s3",
+    "firmware": "esp32s3-rdc-cuisine",
+    "version": "v5.0.1-44-g8b44726",
+    "settings": {}
+  }
+}
