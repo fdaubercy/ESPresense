@@ -12,3 +12,4 @@
 - 2026-12-15 21:03 | compile | 1551440 octets
 - 2026-12-15 21:04 | flash | echec : mise a jour non appliquee : le module est revenu en version inconnue
 - 2026-12-15 21:06 | verification | l'echec de 21:04 est faux : mise a jour passee, module relu en v5.0.1-38-g942330c (l'outil lisait la version avant le redemarrage, corrige) ; etiquette QR complete, a reimprimer
+- 2026-12-16 04:08 | verification | relais syslog : lignes du module recues par le serveur syslog de Tasmota (2, puis 2 apres arret et relance du serveur, sans toucher au relais)

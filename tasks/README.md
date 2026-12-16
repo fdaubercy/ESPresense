@@ -7,7 +7,7 @@ Mise à jour seule dès qu'un plan change (extension VS Code) ; sans VS Code : `
 
 <!-- debut-index-plans : bloc regenere par .claude/hooks/index_plans.mjs, ne pas editer -->
 
-10 plans : 1 actif, 3 en-pause, 6 clos.
+10 plans : 0 actif, 3 en-pause, 7 clos.
 
 ### depot
 
@@ -25,13 +25,12 @@ Mise à jour seule dès qu'un plan change (extension VS Code) ; sans VS Code : `
 
 | Plan | Objectif | Avancement | Attend | Mis à jour |
 |---|---|---|---|---|
-| [syslog](plans/syslog.md) | Les journaux de chaque module arrivent dans le serveur syslog de la maison sans modifier le firmware | 25 % (1/11) | 1 sur carte | 2026-12-16 |
 | [partitions](plans/partitions.md) | Pouvoir composer une table de partitions avec un système de fichiers plus grand le jour où un module en aura… | 0 % (0/1), en pause | — | 2026-12-13 |
 
 ### Plans clos
 
 - modules (1) : [module-cuisine](plans/module-cuisine.md)
-- outils (4) : [configurateur-env](plans/configurateur-env.md), [etiquettes-qr](plans/etiquettes-qr.md), [annuaire](plans/annuaire.md), [outil-module](plans/outil-module.md)
+- outils (5) : [syslog](plans/syslog.md), [configurateur-env](plans/configurateur-env.md), [etiquettes-qr](plans/etiquettes-qr.md), [annuaire](plans/annuaire.md), [outil-module](plans/outil-module.md)
 - socle (1) : [socle-depot](plans/socle-depot.md)
 
 <!-- fin-index-plans -->

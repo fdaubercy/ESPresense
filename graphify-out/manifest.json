@@ -1590,16 +1590,16 @@
     "semantic_hash": "192894f82f5290ebecf4872c2031d4e0"
   },
   "outils_docs/INDEX.md": {
-    "mtime": 1797313997.6640122,
-    "seen": 1797366034.559753,
-    "ast_hash": "16e0c3f586d298fffd8a44f388de856c",
-    "semantic_hash": "16e0c3f586d298fffd8a44f388de856c"
+    "mtime": 1797390514.6052482,
+    "seen": 1797392583.4916549,
+    "ast_hash": "19d4d90e4e230479408f79f542af8a39",
+    "semantic_hash": "19d4d90e4e230479408f79f542af8a39"
   },
   "outils_docs/connaissances/REPRISES_DEPOTS_VOISINS.md": {
-    "mtime": 1797199269.7684195,
-    "seen": 1797202830.6679406,
-    "ast_hash": "069592b6b36999001b589eef3cef2f02",
-    "semantic_hash": "069592b6b36999001b589eef3cef2f02"
+    "mtime": 1797390514.6714163,
+    "seen": 1797392583.4916549,
+    "ast_hash": "da59ab128fceb49ee88173389e998639",
+    "semantic_hash": "da59ab128fceb49ee88173389e998639"
   },
   "outils_docs/materiel/README.md": {
     "mtime": 1797201340.0066783,
@@ -1614,16 +1614,16 @@
     "semantic_hash": "d90760373fd971c1e10c25ddb3b14971"
   },
   "tasks/README.md": {
-    "mtime": 1797365215.3799007,
-    "seen": 1797366034.559753,
-    "ast_hash": "a0548eba7f1c2895ce6a0d00f3abc07b",
-    "semantic_hash": "a0548eba7f1c2895ce6a0d00f3abc07b"
+    "mtime": 1797392603.4178202,
+    "seen": 1797392997.823615,
+    "ast_hash": "d879ffd395a5a7e959ed612562d09039",
+    "semantic_hash": "d879ffd395a5a7e959ed612562d09039"
   },
   "tasks/lessons.md": {
-    "mtime": 1797365214.5959344,
-    "seen": 1797366034.559753,
-    "ast_hash": "54853cc7d66f41b3f105e4d96f0d5f71",
-    "semantic_hash": "54853cc7d66f41b3f105e4d96f0d5f71"
+    "mtime": 1797392032.1923137,
+    "seen": 1797392583.4916549,
+    "ast_hash": "e994d640b784427a7f9b50cb8f230ca2",
+    "semantic_hash": "e994d640b784427a7f9b50cb8f230ca2"
   },
   "tasks/plans/_FORMAT.md": {
     "mtime": 1797198089.374562,
@@ -1686,10 +1686,10 @@
     "semantic_hash": "8b48bb5df06cd6b7f167b20bde8618af"
   },
   "tasks/plans/syslog.md": {
-    "mtime": 1797200524.9658952,
-    "seen": 1797202830.6679406,
-    "ast_hash": "a31cf58309d96fe430ccb6069c4e3f13",
-    "semantic_hash": "a31cf58309d96fe430ccb6069c4e3f13"
+    "mtime": 1797392940.8300378,
+    "seen": 1797392997.823615,
+    "ast_hash": "c6d448a3d886acdea3610f1c26ec405c",
+    "semantic_hash": "c6d448a3d886acdea3610f1c26ec405c"
   },
   "ui/src/app.html": {
     "mtime": 1797196779.53259,
@@ -1848,10 +1848,10 @@
     "semantic_hash": "62511a120f8ec9582e6bdcb0aeab4092"
   },
   "modules/rdc/cuisine/journal.md": {
-    "mtime": 1797365214.5917823,
-    "seen": 1797366034.559753,
-    "ast_hash": "58a9168673a0981d414a9acd3d04be8a",
-    "semantic_hash": "58a9168673a0981d414a9acd3d04be8a"
+    "mtime": 1797390514.6792703,
+    "seen": 1797392583.4916549,
+    "ast_hash": "4e5b0e378296c97595712bb6ab88b88b",
+    "semantic_hash": "4e5b0e378296c97595712bb6ab88b88b"
   },
   "modules/rdc/cuisine/sauvegardes/20261214-204947_avant-flash.json": {
     "mtime": 1797277787.263119,
@@ -1890,10 +1890,10 @@
     "semantic_hash": "2c8a08f7233bf6222744df6fc8239a93"
   },
   "outils_espresense/annuaire/registre.py": {
-    "mtime": 1797312446.7119052,
-    "seen": 1797366034.5577354,
-    "ast_hash": "f6c0f8092294fb1513e7a35070851e51",
-    "semantic_hash": "f6c0f8092294fb1513e7a35070851e51"
+    "mtime": 1797391918.5798204,
+    "seen": 1797392583.4916549,
+    "ast_hash": "dcdb8d60e3fa8dae3c6878da793d587c",
+    "semantic_hash": "dcdb8d60e3fa8dae3c6878da793d587c"
   },
   "outils_espresense/annuaire/serveur.py": {
     "mtime": 1797310017.6738398,
@@ -1920,10 +1920,10 @@
     "semantic_hash": "71ab1b9df84f01c3e4245ce77d0d0495"
   },
   "outils_docs/guides_outils/annuaire.md": {
-    "mtime": 1797313997.6725252,
-    "seen": 1797366034.559753,
-    "ast_hash": "1491da988d87419ef2cb861bc46966ad",
-    "semantic_hash": "1491da988d87419ef2cb861bc46966ad"
+    "mtime": 1797391228.958038,
+    "seen": 1797392583.4916549,
+    "ast_hash": "f1695be79b6f9bdaaad5fdeb69f9877f",
+    "semantic_hash": "f1695be79b6f9bdaaad5fdeb69f9877f"
   },
   "outils_espresense/annuaire/page.html": {
     "mtime": 1797362525.381825,
@@ -2122,5 +2122,65 @@
     "seen": 1797366034.559753,
     "ast_hash": "4cf4d1dcdbf29e3190be09f927b43877",
     "semantic_hash": "4cf4d1dcdbf29e3190be09f927b43877"
+  },
+  "outils_espresense/syslog/__init__.py": {
+    "mtime": 1797390013.826544,
+    "seen": 1797392583.4916549,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "outils_espresense/syslog/__main__.py": {
+    "mtime": 1797390112.5834668,
+    "seen": 1797392583.4916549,
+    "ast_hash": "ebf8b04ae2c3a625964cf0ea32942ec8",
+    "semantic_hash": "ebf8b04ae2c3a625964cf0ea32942ec8"
+  },
+  "outils_espresense/syslog/recepteur.py": {
+    "mtime": 1797391918.5757837,
+    "seen": 1797392583.4916549,
+    "ast_hash": "15bda2744601972243788baf42c3203b",
+    "semantic_hash": "15bda2744601972243788baf42c3203b"
+  },
+  "outils_espresense/syslog/relais.py": {
+    "mtime": 1797391918.5718062,
+    "seen": 1797392583.4916549,
+    "ast_hash": "5ddd50007d94da732991ba0ec6db8533",
+    "semantic_hash": "5ddd50007d94da732991ba0ec6db8533"
+  },
+  "outils_espresense/syslog/serveur.py": {
+    "mtime": 1797391918.5677695,
+    "seen": 1797392583.4916549,
+    "ast_hash": "fb51a546dc2d2ca3842de6882829bab7",
+    "semantic_hash": "fb51a546dc2d2ca3842de6882829bab7"
+  },
+  "outils_espresense/tests/faux_journal.py": {
+    "mtime": 1797390013.9104788,
+    "seen": 1797392583.4916549,
+    "ast_hash": "efa059004638d2eb10f80689adf8f2d0",
+    "semantic_hash": "efa059004638d2eb10f80689adf8f2d0"
+  },
+  "outils_espresense/tests/test_syslog_recepteur.py": {
+    "mtime": 1797391895.7495975,
+    "seen": 1797392583.4916549,
+    "ast_hash": "14d815cdbe9a2b825251274b4a07d7c9",
+    "semantic_hash": "14d815cdbe9a2b825251274b4a07d7c9"
+  },
+  "outils_espresense/tests/test_syslog_relais.py": {
+    "mtime": 1797391895.7453816,
+    "seen": 1797392583.4916549,
+    "ast_hash": "1a8aa9b578f7946face19ef3d901d7e4",
+    "semantic_hash": "1a8aa9b578f7946face19ef3d901d7e4"
+  },
+  "outils_espresense/tests/test_syslog_serveur.py": {
+    "mtime": 1797391895.7433662,
+    "seen": 1797392583.4916549,
+    "ast_hash": "e71e2a33315018fb6d4170215d7204d9",
+    "semantic_hash": "e71e2a33315018fb6d4170215d7204d9"
+  },
+  "outils_docs/guides_outils/syslog.md": {
+    "mtime": 1797391918.5818365,
+    "seen": 1797392583.4916549,
+    "ast_hash": "780124fdc027f2ef6bb0bd4a298d5264",
+    "semantic_hash": "780124fdc027f2ef6bb0bd4a298d5264"
   }
 }

@@ -10,6 +10,7 @@ Une situation, le fichier à lire, et rien d'autre. Les règles de travail sont 
 | Lancer un outil depuis une page, voir l'avancement des plans (annuaire, port 7610) | `outils_docs/guides_outils/annuaire.md` (plan `annuaire`) |
 | Créer ou modifier le `.cenv` d'un module dans une page (configurateur, port 8620) | `outils_docs/guides_outils/configurateur.md` (plan `configurateur-env`) |
 | Imprimer l'étiquette QR d'un module (port 8630) | `outils_docs/guides_outils/etiquettes.md` (plan `etiquettes-qr`) |
+| Lire le journal d'un module sans câble, l'envoyer au serveur syslog (port 8640) | `outils_docs/guides_outils/syslog.md` (plan `syslog`) |
 | Un secret à ajouter ou à utiliser | `secrets/valeurs.ini` (ne jamais l'afficher), `scripts/secrets/scan.py` |
 | Un commit refusé par le hook pre-commit | sortie de `python scripts/secrets/scan.py --index` (fichier:ligne et nature) |
 | Organisation de la maison, lieux, pièces | `outils_docs/connaissances/REPRISES_DEPOTS_VOISINS.md` § 1 |

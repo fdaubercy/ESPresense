@@ -230,8 +230,8 @@ Syslog côté Tasmota (`Tasmota/outils_docs/guides_outils/syslog_tasmota.md`) :
   conclure « aucune erreur » (`:36`).
 
 ESPresense n'a pas de client syslog (aucune occurrence dans `main/`). Son journal sort sur la console série et sur un
-miroir TCP à un seul client, port 6053 (`main/Logger.h:6`, `main/main.cpp:608`). Pour le voir dans l'outil Tasmota, il
-faudrait un petit relais TCP vers UDP sur le PC (à écrire) ; sinon, au réseau, la seule voie est MQTT.
+miroir TCP à un seul client, port 6053 (`main/Logger.h:6`, `main/main.cpp:608`). Le relais
+`outils_espresense/syslog/` l'envoie à l'outil Tasmota (`outils_docs/guides_outils/syslog.md`).
 
 MQTT côté Tasmota (`Tasmota/outils_docs/guides_outils/sniffeur_mqtt.md`) : sniffeur sur 7100, brokers et mots de passe
 hors dépôt dans `%APPDATA%\sniffeur_mqtt\config.json` (`:35`), Client ID unique `sniffeur-<poste>-<pid>` pour ne
