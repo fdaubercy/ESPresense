@@ -2,7 +2,7 @@
 chantier: contributions-amont
 titre: Contributions à l'amont ESPresense
 objectif: Proposer à ESPresense/ESPresense les améliorations utiles nées du fork, et repérer les dépôts liés à reprendre
-statut: actif
+statut: clos
 cree: 2026-12-13
 maj: 2026-12-16
 famille: depot
@@ -99,7 +99,7 @@ Livrable : un tableau de mesures et une décision par sujet (proposer à l'amont
   `fingerprints` de `GET /json/tele`, un relevé par minute pendant 30 min. - preuve : tableau « Mesures d'A3 » (30 relevés, 2026-12-16)
 - [x] Branche `etude-reprises` depuis `master`. Porter `LinkStats.{h,cpp}` dans leur état de `36d72c6d`, avec les appels
   de `Network.cpp`, `mqtt.cpp`, `main.cpp` et `doc` à 1024 octets. Ne pas porter `ChipInfo` ni les redémarrages
-  `wd-tele` et `wd-flap`, qui viennent d'autres commits. Build vert, binaire sous `0x1E0000`. - preuve : commit `26de2e1`, 1 555 088 octets pour une limite de 1 966 080
+  `wd-tele` et `wd-flap`, qui viennent d'autres commits. Build vert, binaire sous `0x1E0000`. - preuve : commit `26de2e1`, build de 07:39 (`modules/rdc/cuisine/journal.md`, les deux commits ensemble) : 1 555 088 octets pour une limite de 1 966 080
 - [x] Porter `wifi_tx_power` de `c8e12e0e` seul (entier de 0 à 20 dBm, 0 = valeur du pilote). Commit séparé. - preuve : commit `a50325a`
 - [x] Flash de la cuisine, mêmes relevés pendant 30 min. Écart de `freeHeap` noté en octets et en empreintes. - preuve : tableau « Mesures d'A3 » (30 relevés, 2026-12-16)
 - [x] Le journal TCP arrive toujours : relais syslog lancé, lignes de la cuisine comptées sur la page 8640. - preuve : 588 puis 595 lignes après le flash du matin, 2 232 le soir (page 8640, 2026-12-16)
@@ -109,8 +109,8 @@ Livrable : un tableau de mesures et une décision par sujet (proposer à l'amont
   après un redémarrage. Retour à 0 : `txPwr` de départ. - preuve : `modules/rdc/cuisine/journal.md`, lignes du 2026-12-16 à 19:27 (après redémarrage), 22:32 (après reconnexion) et 22:34 (retour à 20)
 - [x] Tableau de mesures dans ce plan, recommandation, puis décision de l'utilisateur. Si c'est « proposer à l'amont » :
   ticket d'abord, qui cite bigfoot1970 ; la PR fera l'objet d'un plan `firmware`. - preuve : tableau et recommandation ci-dessous ; réponse du 2026-12-16 : causes de coupure à proposer à l'amont, `wifi_tx_power` abandonné
-- [ ] Ticket « causes de coupure » chez l'amont, qui cite bigfoot1970 et le défaut corrigé par `9d82570`. Texte et
-  traduction montrés, publié seulement après votre oui.
+- [x] Ticket « causes de coupure » chez l'amont, qui cite bigfoot1970 et le défaut corrigé par `9d82570`. Texte et
+  traduction montrés, publié seulement après votre oui. - preuve : https://github.com/ESPresense/ESPresense/issues/2720 (2026-12-16)
 
 ### Mesures d'A3 (cuisine, 2026-12-16)
 
@@ -122,7 +122,7 @@ Livrable : un tableau de mesures et une décision par sujet (proposer à l'amont
 | `maxHeap` min / médiane | 110 592 / 131 072 | 135 168 / 135 168 |
 | Empreintes min / médiane / max | 9 / 14 / 74 | 4 / 9 / 11 |
 
-Moins d'appareils étaient présents pendant l'étude : les `freeHeap` ne se comparent pas directement. Coût calculé :
+Relevés bruts non gardés dans le dépôt. Moins d'appareils étaient présents pendant l'étude : les `freeHeap` ne se comparent pas directement. Coût calculé :
 328 octets de RAM statique et 256 octets de `doc`, soit 1 à 2 empreintes (environ 400 octets chacune).
 
 Constats :
@@ -159,26 +159,41 @@ fonctionne mais ne répond à aucun besoin constaté ici.
 (improv-wifi.com/serial, exemples `denky_d4/esp32` et `esp32-s3-devkitc-1/esp32-s3`).
 
 - [x] Lire dans `esphome/esp-web-tools` ce que l'installateur fait de ce champ : simple affichage, ou comparaison avec
-  une liste. Chercher un ticket ou une PR en double. - preuve : `src/install-dialog.ts:228` affiche le champ sans le comparer ; aucune PR ni ticket trouvé (2026-12-16)
+  une liste. Chercher un ticket ou une PR en double. - preuve : `src/install-dialog.ts:228` affiche `chipFamily`, le 3e champ de la réponse Improv (`src/serial.ts:295` de `improv-wifi/sdk-serial-js`), sans le comparer ; aucune PR ni ticket trouvé (2026-12-16)
 - [x] Branche `fix/improv-chip` depuis `upstream/main`, une ligne : `"esp32"` devient `CONFIG_IDF_TARGET` (`esp32s3`,
   même nom que le champ `chip` des modèles). Si l'installateur attend une autre forme, c'est elle qui est envoyée. - preuve : commit local `7c5b9a6`
 - [x] Build `esp32s3`, puis lecture de la réponse Improv par le port série pendant que la carte est branchée (avec
-  l'effacement de A1 si possible) : le troisième champ vaut `esp32s3`. - preuve : `modules/rdc/cuisine/journal.md`, dernière ligne du 2026-12-16 (esp32s3 avec la correction, esp32 sans)
-- [ ] Titre et texte de la PR en anglais avec traduction ; agent `controleur-secrets`, puis `preparateur-push`. Push sur
-  `origin` et ouverture de la PR après votre oui.
+  l'effacement de A1 si possible) : le troisième champ vaut `esp32s3`. - preuve : `modules/rdc/cuisine/journal.md`, 2026-12-16 22:46 (esp32s3 avec la correction, esp32 sans)
+- [x] Titre et texte de la PR en anglais avec traduction ; agent `controleur-secrets`, puis `preparateur-push`. Push sur
+  `origin` et ouverture de la PR après votre oui. - preuve : https://github.com/ESPresense/ESPresense/pull/2722, commit `7c5b9a6` (2026-12-16)
 
 ## A6 : Ticket « syslog natif »
 
 - [x] Vérifier qu'aucun ticket ni aucune discussion n'existe (recherches « syslog », « remote log », « udp log »). - preuve : recherches du 2026-12-16 : aucun ticket ni discussion sur syslog ; seule la PR amont 1855, fusionnée, parle du journal TCP
-- [ ] Ticket en anglais avec traduction : besoin (lire les journaux de plusieurs modules sans câble), ce qui existe (le
+- [x] Ticket en anglais avec traduction : besoin (lire les journaux de plusieurs modules sans câble), ce qui existe (le
   miroir TCP 6053, un seul client, rien n'est gardé), proposition (réglage `syslog_host`, vide par défaut, envoi UDP
   RFC 5424), coût en mémoire à mesurer, risque (les identifiants BLE sortent en clair sur le réseau local). La question
-  posée : en voulez-vous ? Publié seulement après votre oui.
+  posée : en voulez-vous ? Publié seulement après votre oui. - preuve : https://github.com/ESPresense/ESPresense/issues/2721 (2026-12-16)
 - [ ] Réponse du mainteneur notée ici. Favorable : nouveau plan de la famille `firmware`. Sans réponse au bout de 30
   jours : le relais du plan `syslog` reste la solution.
 
 ## A7 : Clôture
 
-- [ ] Agent `verificateur-plans` sur ce plan, leçons dans `tasks/lessons.md`.
-- [ ] `/graphify --update`, bilan, `statut: clos`, agent `controleur-secrets`, commit de clôture. Les suites en attente
-  d'une réponse de l'amont sont reportées, avec le numéro du ticket ou de la PR.
+- [x] Agent `verificateur-plans` sur ce plan, leçons dans `tasks/lessons.md`. - preuve : rapport du 2026-12-16, corrections fondées reportées ici ; deux leçons du 2026-12-16 (version identique, coupure trop longue)
+- [x] `/graphify --update`, bilan, `statut: clos`, agent `controleur-secrets`, commit de clôture. Les suites en attente
+  d'une réponse de l'amont sont reportées, avec le numéro du ticket ou de la PR. - preuve : carte du 2026-12-16 (4 105 nœuds), bilan ci-dessous, commit « docs: cloture du plan contributions-amont »
+
+## Bilan
+
+- **Ce qui a marché** : essayer sur la vraie carte avant d'écrire à l'amont. La coupure réelle a montré un défaut du code
+  repris (`prev` écrasé par le redémarrage) que la lecture n'avait pas donné.
+- **Ce qui a raté** : la première coupure Wi-Fi a duré plus de 40 s et le module a redémarré, il a fallu la refaire. Deux
+  firmwares au même numéro de version ont trompé `module.py flash`, qui a conclu avant la fin. Les tests hôte n'ont pas
+  tourné (pas de `g++` sur ce PC).
+- **Règle retenue** (`tasks/lessons.md`) : commiter un essai avant de le flasher, pour que sa version change ; pour tester
+  une reconnexion, bloquer le module 10 à 15 s depuis la box.
+- **Cases ouvertes** :
+  - A4, cinq cases : **abandonnées**, pas de Tile dans la maison.
+  - A6, réponse du mainteneur : **reportée**, sans plan destinataire ; ticket amont 2721, à relire le 2027-01-15.
+- **Suites en attente de l'amont** : PR amont 2722 (puce Improv), ticket amont 2720 (causes de coupure, code sur la branche
+  locale `etude-reprises`), PR amont 2590 (sauvegarde complète).

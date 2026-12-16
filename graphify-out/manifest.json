@@ -504,8 +504,8 @@
     "semantic_hash": "990c3f35943f1b8882a76b20eb850127"
   },
   "main/HttpWebServer.cpp": {
-    "mtime": 1797198915.0529675,
-    "seen": 1797202830.664386,
+    "mtime": 1797402339.8611908,
+    "seen": 1797460424.3606558,
     "ast_hash": "ed1cac0cf60bee1b7b092d44a03e370a",
     "semantic_hash": "ed1cac0cf60bee1b7b092d44a03e370a"
   },
@@ -618,8 +618,8 @@
     "semantic_hash": "b42e38078cf763bdc83e147932f8d0a8"
   },
   "main/Network.cpp": {
-    "mtime": 1797198915.0924294,
-    "seen": 1797202830.664386,
+    "mtime": 1797457155.2535021,
+    "seen": 1797460424.3606558,
     "ast_hash": "e4530174a6d941c86220cc713980a1ae",
     "semantic_hash": "e4530174a6d941c86220cc713980a1ae"
   },
@@ -714,8 +714,8 @@
     "semantic_hash": "005c0c57ae5ec5dc69f5a68a6bb2ec4e"
   },
   "main/SerialImprov.cpp": {
-    "mtime": 1797198915.1289415,
-    "seen": 1797202830.664386,
+    "mtime": 1797457613.0324068,
+    "seen": 1797460424.3606558,
     "ast_hash": "14b6db57e9b1f619a872a95c28b0b8b1",
     "semantic_hash": "14b6db57e9b1f619a872a95c28b0b8b1"
   },
@@ -738,14 +738,14 @@
     "semantic_hash": "895d144730d604dd83cd18f44b66b83d"
   },
   "main/Settings.cpp": {
-    "mtime": 1797198915.139205,
-    "seen": 1797202830.664386,
+    "mtime": 1797402339.8731117,
+    "seen": 1797460424.3606558,
     "ast_hash": "a724d69d7065d2284fc9c08f0f75e2ec",
     "semantic_hash": "a724d69d7065d2284fc9c08f0f75e2ec"
   },
   "main/Settings.h": {
-    "mtime": 1797198915.141282,
-    "seen": 1797202830.664386,
+    "mtime": 1797402339.8751302,
+    "seen": 1797460424.3606558,
     "ast_hash": "e18e5ee46e62e6740b829e95e1e9dec4",
     "semantic_hash": "e18e5ee46e62e6740b829e95e1e9dec4"
   },
@@ -816,8 +816,8 @@
     "semantic_hash": "c8c28dc8d63b9f2438852203809bdb21"
   },
   "main/globals.h": {
-    "mtime": 1797198915.1704693,
-    "seen": 1797202830.664386,
+    "mtime": 1797457155.2575526,
+    "seen": 1797460424.3606558,
     "ast_hash": "468de4c2b71a6194b8f55b7f847ab864",
     "semantic_hash": "468de4c2b71a6194b8f55b7f847ab864"
   },
@@ -864,8 +864,8 @@
     "semantic_hash": "89f393bf0ba325e7d8d02c338ccc63eb"
   },
   "main/main.cpp": {
-    "mtime": 1797198915.1878777,
-    "seen": 1797202830.664386,
+    "mtime": 1797457155.2660913,
+    "seen": 1797460424.3606558,
     "ast_hash": "70c5c665576eaf05f0c0761dc0bbb7aa",
     "semantic_hash": "70c5c665576eaf05f0c0761dc0bbb7aa"
   },
@@ -876,8 +876,8 @@
     "semantic_hash": "429f07db58fe6e6cb9545c258b227751"
   },
   "main/mqtt.cpp": {
-    "mtime": 1797198915.1919746,
-    "seen": 1797202830.664386,
+    "mtime": 1797457155.2761748,
+    "seen": 1797460424.361652,
     "ast_hash": "2a8b87d015fd911431eacc090462dfba",
     "semantic_hash": "2a8b87d015fd911431eacc090462dfba"
   },
@@ -1248,8 +1248,8 @@
     "semantic_hash": "6803730c756d1a2188de5d93bf67a7da"
   },
   "ui/src/lib/components/TemplateImport.svelte": {
-    "mtime": 1797198915.501136,
-    "seen": 1797202830.664386,
+    "mtime": 1797402339.9055533,
+    "seen": 1797460424.3626547,
     "ast_hash": "83fce230f7f2b928de2cf90020e49e24",
     "semantic_hash": "83fce230f7f2b928de2cf90020e49e24"
   },
@@ -1302,8 +1302,8 @@
     "semantic_hash": "272a83e432b3e40f9c629da2fd1a2117"
   },
   "ui/src/lib/utils/template.ts": {
-    "mtime": 1797198915.5193756,
-    "seen": 1797202830.664386,
+    "mtime": 1797402339.9116092,
+    "seen": 1797460424.3626547,
     "ast_hash": "863510a449d7dbba379f69371d0a50a3",
     "semantic_hash": "863510a449d7dbba379f69371d0a50a3"
   },
@@ -1416,8 +1416,8 @@
     "semantic_hash": "4c4f92cd9020cc8529b857f06917a9e2"
   },
   "ui/tests/templates.spec.ts": {
-    "mtime": 1797198915.568129,
-    "seen": 1797202830.6679406,
+    "mtime": 1797402339.915404,
+    "seen": 1797460424.3626547,
     "ast_hash": "8d44c33acb3f22d44a3367d4041b67b8",
     "semantic_hash": "8d44c33acb3f22d44a3367d4041b67b8"
   },
@@ -1614,16 +1614,16 @@
     "semantic_hash": "d90760373fd971c1e10c25ddb3b14971"
   },
   "tasks/README.md": {
-    "mtime": 1797392603.4178202,
-    "seen": 1797392997.823615,
-    "ast_hash": "d879ffd395a5a7e959ed612562d09039",
-    "semantic_hash": "d879ffd395a5a7e959ed612562d09039"
+    "mtime": 1797460503.9644654,
+    "seen": 1797461096.0639303,
+    "ast_hash": "9d44db542d3ce4df2f0d2b7a67319614",
+    "semantic_hash": "9d44db542d3ce4df2f0d2b7a67319614"
   },
   "tasks/lessons.md": {
-    "mtime": 1797392032.1923137,
-    "seen": 1797392583.4916549,
-    "ast_hash": "e994d640b784427a7f9b50cb8f230ca2",
-    "semantic_hash": "e994d640b784427a7f9b50cb8f230ca2"
+    "mtime": 1797457823.118221,
+    "seen": 1797460424.3626547,
+    "ast_hash": "bd172de654656ba6bf71b4feb41ce0dc",
+    "semantic_hash": "bd172de654656ba6bf71b4feb41ce0dc"
   },
   "tasks/plans/_FORMAT.md": {
     "mtime": 1797198089.374562,
@@ -1650,10 +1650,10 @@
     "semantic_hash": "9669e8f19f68788ac482dd7a97e039f8"
   },
   "tasks/plans/contributions-amont.md": {
-    "mtime": 1797200525.3121772,
-    "seen": 1797202830.6679406,
-    "ast_hash": "98ace48b919399332cf2b70614643c38",
-    "semantic_hash": "98ace48b919399332cf2b70614643c38"
+    "mtime": 1797460503.4290884,
+    "seen": 1797461096.0639303,
+    "ast_hash": "7370e616ea2f7dd6169ad8831cde69e0",
+    "semantic_hash": "7370e616ea2f7dd6169ad8831cde69e0"
   },
   "tasks/plans/etiquettes-qr.md": {
     "mtime": 1797365214.8356473,
@@ -1848,10 +1848,10 @@
     "semantic_hash": "62511a120f8ec9582e6bdcb0aeab4092"
   },
   "modules/rdc/cuisine/journal.md": {
-    "mtime": 1797390514.6792703,
-    "seen": 1797392583.4916549,
-    "ast_hash": "4e5b0e378296c97595712bb6ab88b88b",
-    "semantic_hash": "4e5b0e378296c97595712bb6ab88b88b"
+    "mtime": 1797458866.2378373,
+    "seen": 1797460424.3626547,
+    "ast_hash": "2a0b8783afdc3467ea6ec91a45814bd3",
+    "semantic_hash": "2a0b8783afdc3467ea6ec91a45814bd3"
   },
   "modules/rdc/cuisine/sauvegardes/20261214-204947_avant-flash.json": {
     "mtime": 1797277787.263119,
@@ -2182,5 +2182,77 @@
     "seen": 1797393819.9806376,
     "ast_hash": "d9cfd45bcefbacebe06274257fdf642f",
     "semantic_hash": "d9cfd45bcefbacebe06274257fdf642f"
+  },
+  "modules/rdc/cuisine/sauvegardes/20261216-064100_manuelle.json": {
+    "mtime": 1797399660.4762554,
+    "seen": 1797460424.361652,
+    "ast_hash": "5636b8394a047d2b8bee7b0e034495c3",
+    "semantic_hash": "5636b8394a047d2b8bee7b0e034495c3"
+  },
+  "modules/rdc/cuisine/sauvegardes/20261216-064435_avant-flash.json": {
+    "mtime": 1797399875.277523,
+    "seen": 1797460424.361652,
+    "ast_hash": "5636b8394a047d2b8bee7b0e034495c3",
+    "semantic_hash": "5636b8394a047d2b8bee7b0e034495c3"
+  },
+  "modules/rdc/cuisine/sauvegardes/20261216-065336_avant-flash.json": {
+    "mtime": 1797400416.6370015,
+    "seen": 1797460424.361652,
+    "ast_hash": "afa6ce51c6a428325a910683b705f903",
+    "semantic_hash": "afa6ce51c6a428325a910683b705f903"
+  },
+  "modules/rdc/cuisine/sauvegardes/20261216-065612_avant-reglage.json": {
+    "mtime": 1797400572.8523374,
+    "seen": 1797460424.361652,
+    "ast_hash": "8c25de9dafe2b74df1d29eaaaa8fbe76",
+    "semantic_hash": "8c25de9dafe2b74df1d29eaaaa8fbe76"
+  },
+  "modules/rdc/cuisine/sauvegardes/20261216-072541_avant-flash.json": {
+    "mtime": 1797402341.806018,
+    "seen": 1797460424.361652,
+    "ast_hash": "13c6191482138bd09b38e835722d3256",
+    "semantic_hash": "13c6191482138bd09b38e835722d3256"
+  },
+  "modules/rdc/cuisine/sauvegardes/20261216-073128_manuelle.json": {
+    "mtime": 1797402688.0860734,
+    "seen": 1797460424.361652,
+    "ast_hash": "3d7deaebf6e88e2892accf30b2a62fc6",
+    "semantic_hash": "3d7deaebf6e88e2892accf30b2a62fc6"
+  },
+  "modules/rdc/cuisine/sauvegardes/20261216-080219_avant-flash.json": {
+    "mtime": 1797404539.6150024,
+    "seen": 1797460424.361652,
+    "ast_hash": "3d7deaebf6e88e2892accf30b2a62fc6",
+    "semantic_hash": "3d7deaebf6e88e2892accf30b2a62fc6"
+  },
+  "modules/rdc/cuisine/sauvegardes/20261216-193835_avant-flash.json": {
+    "mtime": 1797446315.38464,
+    "seen": 1797460424.361652,
+    "ast_hash": "bc3bf51b8f488873f25de0e0f2e413fd",
+    "semantic_hash": "bc3bf51b8f488873f25de0e0f2e413fd"
+  },
+  "modules/rdc/cuisine/sauvegardes/20261216-223505_manuelle.json": {
+    "mtime": 1797456905.022163,
+    "seen": 1797460424.361652,
+    "ast_hash": "9d3643f5756a8a3fbbc4978be7d214c1",
+    "semantic_hash": "9d3643f5756a8a3fbbc4978be7d214c1"
+  },
+  "modules/rdc/cuisine/sauvegardes/20261216-224541_avant-flash.json": {
+    "mtime": 1797457541.2973163,
+    "seen": 1797460424.361652,
+    "ast_hash": "9d3643f5756a8a3fbbc4978be7d214c1",
+    "semantic_hash": "9d3643f5756a8a3fbbc4978be7d214c1"
+  },
+  "modules/rdc/cuisine/sauvegardes/20261216-224826_avant-flash.json": {
+    "mtime": 1797457706.503772,
+    "seen": 1797460424.361652,
+    "ast_hash": "e3a89b877b31b1d1521abe1ac97db350",
+    "semantic_hash": "e3a89b877b31b1d1521abe1ac97db350"
+  },
+  "modules/rdc/cuisine/sauvegardes/20261216-224933_manuelle.json": {
+    "mtime": 1797457773.4751866,
+    "seen": 1797460424.361652,
+    "ast_hash": "e3a89b877b31b1d1521abe1ac97db350",
+    "semantic_hash": "e3a89b877b31b1d1521abe1ac97db350"
   }
 }

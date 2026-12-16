@@ -7,13 +7,7 @@ Mise à jour seule dès qu'un plan change (extension VS Code) ; sans VS Code : `
 
 <!-- debut-index-plans : bloc regenere par .claude/hooks/index_plans.mjs, ne pas editer -->
 
-10 plans : 1 actif, 2 en-pause, 7 clos.
-
-### depot
-
-| Plan | Objectif | Avancement | Attend | Mis à jour |
-|---|---|---|---|---|
-| [contributions-amont](plans/contributions-amont.md) | Proposer à ESPresense/ESPresense les améliorations utiles nées du fork, et repérer les dépôts liés à reprendre | 59 % (25/36) | 1 sur carte, 1 à vous | 2026-12-16 |
+10 plans : 0 actif, 2 en-pause, 8 clos.
 
 ### firmware
 
@@ -29,6 +23,7 @@ Mise à jour seule dès qu'un plan change (extension VS Code) ; sans VS Code : `
 
 ### Plans clos
 
+- depot (1) : [contributions-amont](plans/contributions-amont.md)
 - modules (1) : [module-cuisine](plans/module-cuisine.md)
 - outils (5) : [syslog](plans/syslog.md), [configurateur-env](plans/configurateur-env.md), [etiquettes-qr](plans/etiquettes-qr.md), [annuaire](plans/annuaire.md), [outil-module](plans/outil-module.md)
 - socle (1) : [socle-depot](plans/socle-depot.md)
