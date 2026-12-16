@@ -55,7 +55,7 @@ def etiquette(cenv: Cenv, secrets: dict | None, lire_json=lire_info, arp=lire_ar
     if info and not mac:
         manque.append('MAC absente de la table ARP de ce PC')
     if info and not info.get('ver'):
-        manque.append('version non publiee : binaire compile sans -DFW_VERSION')
+        manque.append('version non publiee : firmware compile sans FW_VERSION, a recompiler et flasher')
     piece = info.get('room') or cenv.reglages.get('room', '')
     if not piece:
         manque.append('piece inconnue : room vide dans le module et dans le .cenv')

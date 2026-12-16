@@ -9,6 +9,7 @@ from .module_http import DELAI, ModuleInjoignable, ecrire, lire_modele
 from .secrets import PREFIXE, ecrire_valeur
 
 ATTENTE = 120  # secondes : telechargement, ecriture et redemarrage du module
+PAUSE = 3  # secondes entre deux lectures de la version
 SECONDES_JOURNAL = 20
 DELAI_CLIENT = 30  # secondes par lecture ou envoi du serveur 8266 (l'ESP ecrit sa flash en telechargeant)
 
@@ -115,15 +116,20 @@ def flasher_url(cenv: Cenv, binaire: Path, port_http: int = 8266) -> str:
             raise RuntimeError(f'{cenv.env} n a pas telecharge le binaire en {ATTENTE} s (pare-feu sur {port_http} ?)')
     finally:
         serveur.arreter()
-    # le firmware telecharge pendant son demarrage, serveur web eteint : il ne repond qu'une fois redemarre
-    fin = time.monotonic() + ATTENTE
+    # le serveur web demarre avant le telechargement (main.cpp:340 et 609) : l'ancien firmware repond encore jusqu'au
+    # redemarrage, donc attendre la version du binaire au lieu de croire la premiere reponse
+    servi, relue, fin = binaire.read_bytes(), None, time.monotonic() + ATTENTE
     while time.monotonic() < fin:
         try:
-            # sans -DFW_VERSION le firmware ne publie pas de version : retour du module prouve, mise a jour non
-            return lire_modele(cenv.adresse).get('version') or 'non verifiable (binaire sans FW_VERSION)'
+            relue = lire_modele(cenv.adresse).get('version', '')
+            if f'ESPresense/{relue}\0'.encode() in servi:  # userAgent() de Updater.cpp
+                return relue
         except ModuleInjoignable:
-            time.sleep(3)
-    raise ModuleInjoignable(f'{cenv.adresse} ne repond plus {ATTENTE} s apres la mise a jour')
+            relue = None
+        time.sleep(PAUSE)
+    if relue is None:
+        raise ModuleInjoignable(f'{cenv.adresse} ne repond plus {ATTENTE} s apres la mise a jour')
+    raise RuntimeError(f'mise a jour non appliquee : le module est encore en version {relue or "inconnue"}')
 
 
 def flasher_cable(cenv: Cenv, effacer: bool) -> str | None:

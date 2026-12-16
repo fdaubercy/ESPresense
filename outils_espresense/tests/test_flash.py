@@ -123,5 +123,41 @@ class TestFlash(unittest.TestCase):
             self.assertTrue(ini.read_text(encoding='utf-8').endswith('adresse_autre = 10.0.0.43\n'))
 
 
+class TestVersionRelue(unittest.TestCase):
+    """flash par URL : la version relue sur le module doit etre celle du binaire servi."""
+
+    def flasher(self, *reponses):
+        def lire(adresse, suite=list(reponses)):  # la derniere reponse se repete
+            r = suite.pop(0) if len(suite) > 1 else suite[0]
+            if isinstance(r, Exception):
+                raise r
+            return r
+        with tempfile.TemporaryDirectory() as d:
+            binaire = Path(d) / 'espresense.bin'
+            binaire.write_bytes(b'\xe9\x00ESPresense/v5.0.1-37-gf9eed47\x00\xff')
+            cenv = mock.Mock(adresse='192.168.100.200', env='esp32s3-rdc-cuisine')
+            with mock.patch.object(flash, 'ServeurUnique'), mock.patch.object(flash, 'annoncer_url'), \
+                    mock.patch.object(flash, 'redemarrer'), mock.patch.object(flash, 'lire_modele', lire), \
+                    mock.patch.object(flash, 'ATTENTE', 0.2), mock.patch.object(flash, 'PAUSE', 0.01):
+                return flash.flasher_url(cenv, binaire)
+
+    def test_version_du_binaire(self):
+        self.assertEqual(self.flasher({'version': 'v5.0.1-37-gf9eed47'}), 'v5.0.1-37-gf9eed47')
+
+    def test_ancien_firmware_repond_encore(self):
+        # flash de la cuisine du 2026-12-15 : binaire servi, l'ancien firmware repond encore avant de redemarrer
+        self.assertEqual(self.flasher({}, {'version': 'v5.0.1'}, ModuleInjoignable('x'), {'version': 'v5.0.1-37-gf9eed47'}),
+                         'v5.0.1-37-gf9eed47')
+
+    def test_module_perdu(self):
+        with self.assertRaises(ModuleInjoignable):
+            self.flasher({}, ModuleInjoignable('x'))
+
+    def test_ancien_firmware_revenu(self):
+        for relue in ({'version': 'v5.0.1-30-gaaaaaaa'}, {'version': 'v5.0.1'}, {}):  # {} : binaire d'avant FW_VERSION
+            with self.assertRaisesRegex(RuntimeError, 'non appliquee'):
+                self.flasher(relue)
+
+
 if __name__ == '__main__':
     unittest.main()

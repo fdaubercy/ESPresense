@@ -2,7 +2,7 @@
 chantier: etiquettes-qr
 titre: Étiquettes QR des modules (port 8630)
 objectif: Imprimer pour chaque module une étiquette QR lisible (env, pièce, IP, MAC, version) sans toucher au firmware
-statut: actif
+statut: clos
 cree: 2026-12-13
 maj: 2026-12-15
 famille: outils
@@ -131,8 +131,8 @@ Produit : `serveur.py`, `__main__.py`, `page.html`, entrée de `registre.OUTILS_
 
 ## A4 : Essai réel, nettoyage et clôture
 
-- [ ] Essai sur le module de la cuisine : étiquette imprimée à 25 mm, règle à 50 mm, lue au téléphone (à vous) ;
-  résultat dans `modules/rdc/cuisine/journal.md`, sans IP ni MAC.
+- [x] Essai sur le module de la cuisine : étiquette imprimée à 25 mm, règle à 50 mm, lue au téléphone (à vous) ;
+  résultat dans `modules/rdc/cuisine/journal.md`, sans IP ni MAC. - preuve : dernière ligne de modules/rdc/cuisine/journal.md (règle juste et code lu, confirmé par l'utilisateur le 2026-12-15)
 - [x] Nettoyage du canevas : lignes `; QR_TEXTE` des `.cenv` (`modules/base/*.cenv`, `esp32s3-rdc-cuisine.cenv`) et
   spec (lignes 116 et 194) alignées sur la décision du 2026-12-15. - preuve : grep QR_TEXTE vide dans modules/ et docs/ ; docs/superpowers/specs/2026-12-13-squelette-depot-design.md:193 ; suite 207 tests OK
 - [x] Guide `outils_docs/guides_outils/etiquettes.md`, ligne dans `outils_docs/INDEX.md`, renvoi dans
@@ -142,7 +142,40 @@ Produit : `serveur.py`, `__main__.py`, `page.html`, entrée de `registre.OUTILS_
   - module lent puis changement de module : la page affichait l'étiquette de l'autre (essai playwright-cli : cuisine affichée avec salon choisi, puis salon après correction) ;
   - MAC à zéros ou à `ff` ignorée (`test_mac_arp`) ; `/json` inattendu et pièce inconnue expliqués (`test_reponse_inattendue`, `test_sans_piece`).
 - [x] Annuaire : la console d'un outil arrêté débordait de sa tuile (vu par l'utilisateur). - preuve : outils_espresense/annuaire/page.html, `pre.aide` ; mesure playwright-cli : contenu de 547 px dans une tuile de 286 px avant, 286 px après
-- [ ] `/graphify --update`, `controleur-secrets`, commit de clôture, bilan.
+- [x] `/graphify --update`, `controleur-secrets`, commit de clôture, bilan. - preuve : commit de clôture (graphify-out/ et bilan dans le même commit)
+
+## A5 : Version publiée par les builds du fork
+
+Demande de l'utilisateur du 2026-12-15 (amélioration restante reprise). Version = `git describe --tags --always`, dans
+`commande_build` (compile, flash par URL et par câble). Vérifié avant : une version active `checkForUpdates`
+(`main/Updater.cpp:67`), mais `auto_update` vaut `false` par défaut (`main/defaults.h:130`) et dans tous les `.cenv`.
+
+- [x] `-DFW_VERSION` dans `commande_build` ; `flash` échoue si la version relue n'est pas celle du binaire. - preuve : `test_idf.py::test_version_publiee`, `test_flash.py::TestVersionRelue`, rouges puis verts ; suite 213 tests OK (2026-12-15)
+- [x] Build réel de la cuisine : la version est dans le binaire, sous la taille de la partition. - preuve : build du 2026-12-15, 1551440 octets sur 1966080, `ESPresense/v5.0.1-38-g942330c` dans espresense.bin
+- [x] Flash par URL de la cuisine : version relue, ligne Version dans l'étiquette. - preuve : modules/rdc/cuisine/journal.md (2026-12-15) ; étiquette de 5 lignes, 116 octets, 0,472 mm à 25 mm, lisible
+- [x] Faux échec de `flash` vu à ce premier essai : l'outil attend la version du binaire jusqu'à 120 s. - preuve : `test_flash.py::test_ancien_firmware_repond_encore`, `test_module_perdu` ; suite 215 tests OK
 
 ## Améliorations restantes
-- [ ] [projet] Builds du fork sans `-DFW_VERSION` : le module ne publie aucune version (`commun/idf.py`, `flash.py:122`).
+Aucune : la version des builds du fork est faite en A5.
+
+## Bilan
+
+Ce qui a marché :
+- Verdict, seuils et bibliothèque repris de Tasmota : la taille par défaut (25 mm), calculée avant tout code, s'est
+  lue au premier essai réel.
+- MAC prise dans la table ARP du PC : aucun changement de firmware, aucun fichier de l'amont touché.
+- Genre « outil à page » de l'annuaire réutilisé pour la deuxième fois sans retouche du serveur.
+
+Ce qui a raté :
+- Banc « dépôt verrouillé » vert pour une mauvaise raison : texte au lieu d'un fichier binaire (vu par la relecture).
+- Course entre deux modules dans la page : risque d'imprimer la mauvaise étiquette (vu par la relecture).
+- Une vraie IP de la maison écrite en exemple dans ce plan, retirée avant le commit (vue par `controleur-secrets`).
+- Deux étapes faites laissées décochées, relevées par l'utilisateur.
+
+Règles retenues : remontées dans `tasks/lessons.md` (2026-12-15).
+
+Rouvert avant la clôture pour A5 (version des builds, à la demande de l'utilisateur) :
+- Marché : `flash` prouve la mise à jour par la version relue.
+- Raté : premier flash annoncé en échec à tort, l'ancien firmware répondant encore pendant le téléchargement.
+
+Cases ouvertes : aucune.

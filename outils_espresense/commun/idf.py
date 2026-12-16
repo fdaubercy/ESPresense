@@ -12,6 +12,13 @@ TAILLE_MAX = 0x1E0000  # app0/app1, partitions_singleapp.csv
 CIBLES = ('esp32c3', 'esp32c6', 'esp32s3')  # build.sh : tout le reste est esp32
 
 
+def version_fork() -> str:
+    """Version publiee par le module : derniere etiquette de l'amont, commits du fork depuis, commit (v5.0.1-37-g1234567).
+    Avec une version, un module en auto_update = true se remplace par le firmware officiel (Updater.cpp)."""
+    r = subprocess.run(['git', 'describe', '--tags', '--always'], cwd=DEPOT, capture_output=True, text=True, check=True)
+    return r.stdout.strip()
+
+
 def commande_build(env: str, base: str, defs: list) -> tuple:
     """Arguments d'idf.py et variables d'environnement pour compiler `env` depuis la base `base` (logique de build.sh)."""
     cible = next((c for c in CIBLES if base.startswith(c)), 'esp32')
@@ -23,7 +30,7 @@ def commande_build(env: str, base: str, defs: list) -> tuple:
     dossier = Path('build') / env
     # FORK_DEFS toujours passe, meme vide : le cache CMake garderait sinon un define retire du .cenv
     cmd = ['-B', str(dossier), f'-DSDKCONFIG={dossier / "sdkconfig"}', f'-DSDKCONFIG_DEFAULTS={defaults}',
-           f'-DFW_ENV={env}', f'-DFORK_DEFS={";".join(defs)}', 'build']
+           f'-DFW_ENV={env}', f'-DFW_VERSION={version_fork()}', f'-DFORK_DEFS={";".join(defs)}', 'build']
     return cmd, {'IDF_TARGET': cible}
 
 

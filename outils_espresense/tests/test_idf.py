@@ -41,6 +41,13 @@ class TestIdf(unittest.TestCase):
         self.assertEqual(valeur(cmd, '-DFW_ENV='), ['esp32s3-rdc-cuisine'])
         self.assertEqual(valeur(cmd, '-DSDKCONFIG='), [str(Path('build') / 'esp32s3-rdc-cuisine' / 'sdkconfig')])
 
+    def test_version_publiee(self):
+        # sans -DFW_VERSION le module ne publie aucune version ; 31 caracteres au plus (SerialImprov.cpp:242)
+        cmd, _ = commande_build('esp32s3-rdc-cuisine', 'esp32s3', [])
+        (version,) = valeur(cmd, '-DFW_VERSION=')
+        self.assertRegex(version, r'^[\w.-]{7,31}$')
+        self.assertEqual(cmd[-1], 'build')
+
     def test_fork_defs_depuis_compilation(self):
         self.assertEqual(fork_defs({'QR_TEXTE': '"Cuisine"', 'B': '2'}), ['QR_TEXTE="Cuisine"', 'B=2'])
 

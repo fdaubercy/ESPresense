@@ -10,3 +10,5 @@
 /.roo/
 /favicon.svg
 /ui/static/favicon.svg
+/outils_espresense/etiquettes/lib/qr-code-styling.min.js
+/outils_espresense/etiquettes/lib/LICENSE-qr-code-styling.txt

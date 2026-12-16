@@ -8,3 +8,7 @@
 - 2026-12-14 20:52 | flash | flash par URL ; module revenu, version non verifiable (binaire sans FW_VERSION)
 - 2026-12-14 22:09 | regle | rien a changer
 - 2026-12-14 22:10 | regle | annule
+- 2026-12-15 20:30 | etiquette QR | imprimee a 25 mm et a 100 % ; regle de 50 mm juste et code lu au telephone (confirme par l'utilisateur)
+- 2026-12-15 21:03 | compile | 1551440 octets
+- 2026-12-15 21:04 | flash | echec : mise a jour non appliquee : le module est revenu en version inconnue
+- 2026-12-15 21:06 | verification | l'echec de 21:04 est faux : mise a jour passee, module relu en v5.0.1-38-g942330c (l'outil lisait la version avant le redemarrage, corrige) ; etiquette QR complete, a reimprimer

@@ -19,17 +19,16 @@ Une ligne `<libellé> : <valeur>` par information connue, dans cet ordre :
 | Piece | `room` rendu par `GET /json` du module ; à défaut, `room` de `[reglages]` du `.cenv` |
 | IP | `adresse` du `.cenv`, résolue en mémoire dans `secrets/valeurs.ini` |
 | MAC | table ARP de ce PC (`arp -a <ip>`), lue juste après une réponse du module |
-| Version | `ver` de `GET /json`, publié seulement par un binaire compilé avec `-DFW_VERSION` |
+| Version | `ver` de `GET /json` : `git describe` du dépôt au moment de la compilation |
 
 Une information inconnue est omise, et la page dit pourquoi :
 - module jamais flashé par l'outil (pas d'adresse) ;
 - dépôt verrouillé (`git-crypt unlock`) ;
 - module injoignable, ou occupé (`/json` rend 429) ;
 - MAC absente de la table ARP (le module n'est pas sur le même réseau que ce PC) ;
-- version non publiée.
+- version non publiée (firmware compilé avant le 2026-12-15 : le reflasher).
 
-Le firmware ne donne pas sa MAC en HTTP, d'où l'ARP. Les builds du fork ne passent pas `-DFW_VERSION`, donc la ligne
-Version manque pour l'instant (plan `etiquettes-qr`, « Améliorations restantes »).
+Le firmware ne donne pas sa MAC en HTTP, d'où l'ARP. Après un flash, la version change : réimprimer l'étiquette.
 
 ## Lisibilité et impression
 
