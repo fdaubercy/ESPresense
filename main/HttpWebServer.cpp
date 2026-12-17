@@ -7,6 +7,7 @@
 #include "ArduinoJson.h"
 #include "BleFingerprintCollection.h"
 #include "Enrollment.h"
+#include "Fichiers.h"
 #include "HttpStatic.h"
 #include "Network.h"
 #include "Settings.h"
@@ -74,6 +75,7 @@ void serializeInfo(JsonObject& root) {
 #ifdef FIRMWARE
     root["firm"] = FIRMWARE;
 #endif
+    Fichiers::serializeInfo(root);
 }
 
 void serializeState(JsonObject& root) {

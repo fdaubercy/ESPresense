@@ -8,7 +8,9 @@ python -m outils_espresense.partitions [--port 8650]
 PC seulement, règle la table d'un module et l'écrit dans `modules/<étage>/<local>/partitions.csv`. Sans ce fichier, le
 module garde la table de l'amont (4 Mo, `partitions_singleapp.csv`).
 
-Le firmware ne se sert pas encore de la place ajoutée : il ne monte que `spiffs`, où sont ses réglages.
+Le firmware monte une partition nommée `fichiers`, de sous-type `littlefs`, sur `/fichiers` (`main/Fichiers.cpp`, ajout du
+fork) et donne son espace libre dans `/json` (`fichiers`, en octets). Il n'y range encore rien. Au démarrage, si elle est
+illisible, il la formate. Ses réglages restent dans `spiffs`. Toute autre partition ajoutée est ignorée.
 
 ## Régler, puis flasher
 

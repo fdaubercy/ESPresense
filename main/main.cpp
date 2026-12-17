@@ -4,6 +4,7 @@
 #include "esp_ota_ops.h"
 #include "esp_partition.h"
 
+#include "Fichiers.h"
 #include "SettingsMigration.h"
 
 // app0 size tells a Tasmota v11 layout (0x1D0000, left by SwitchbOTA) apart from ESPresense's own (0x1E0000)
@@ -585,6 +586,7 @@ void setup() {
 
     SerialImprov::Setup();
     Settings::begin();
+    Fichiers::Setup();
     // Once, before any setting is read: converts what v5 stores differently (SettingsMigration.h).
     for (auto& change : migrateSettings(
              [](const std::string& key) { return Settings::slurp("/" + key); },

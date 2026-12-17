@@ -42,3 +42,14 @@
 - 2026-12-17 00:48 | compile | echec : idf.py a echoue (code 2) : voir build/esp32s3-rdc-cuisine/build_outil.log
 - 2026-12-17 01:01 | compile | 1551440 octets
 - 2026-12-17 01:07 | sauvegarde | sauvegarde 20261217-010749_manuelle.json
+- 2026-12-17 01:21 | flash | flash par cable ; adresse rangee dans secrets/valeurs.ini
+- 2026-12-17 01:22 | sauvegarde | sauvegarde 20261217-012205_manuelle.json
+- 2026-12-17 01:24 | table de 16 Mo relue sur la carte | esptool read_flash 0x8000 : spiffs en 0x3F1000 (60 Ko), fichiers en 0x400000 (12288 Ko) ; 31 cles de la sauvegarde 20261217-012205 identiques a celles de 20261217-010749, sauf la version
+- 2026-12-17 01:26 | ecoute MQTT | 60 s, lecture seule : 10 messages gardes, telemetry x4 en direct, status online, app0 1966080, version v5.0.1-48-g6542dc9
+- 2026-12-17 01:25 | flash | flash par URL ; module revenu, version v5.0.1-48-g6542dc9
+- 2026-12-17 01:28 | demarrage apres la mise a jour par le reseau | journal serie : running app1 (app0 apres le flash par cable), version v5.0.1-48-g6542dc9 : la mise a jour par le reseau passe avec la table de 16 Mo
+- 2026-12-17 06:21 | compile | 1580544 octets
+- 2026-12-17 06:22 | flash | flash par URL ; module revenu, version v5.0.1-48-g6542dc9
+- 2026-12-17 06:24 | sauvegarde | sauvegarde 20261217-062413_manuelle.json
+- 2026-12-17 06:22 | partition fichiers montee | /json : fichiers total 12582912, libre 12574720 octets ; /json/tele : freeHeap 198116 a 198648 avant, 196740 a 198788 apres (nombre d empreintes different), maxHeap 131072 avant et apres
+- 2026-12-17 06:24 | partition fichiers apres redemarrage | esptool read_flash 0x400000 (8 Ko) avant et apres un demarrage : contenu identique, revisions 1 et 2 ; la partition est remontee sans etre reformatee
