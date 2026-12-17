@@ -1,7 +1,12 @@
-import unittest
+import tempfile, unittest
 from pathlib import Path
+from unittest import mock
 
-from outils_espresense.commun.idf import commande_build, fork_defs, garder_variable, sans_msys
+from outils_espresense.commun import idf
+from outils_espresense.commun.cenv import Cenv
+from outils_espresense.commun.idf import (commande_build, commande_module, compiler, fork_defs, garder_variable,
+                                          sans_msys)
+from outils_espresense.commun.partitions import composer, lire_csv, texte_csv
 
 
 def valeur(cmd, option):
@@ -66,6 +71,62 @@ class TestIdf(unittest.TestCase):
         # export.ps1 et idf.py refusent de tourner si MSYSTEM vient de Git Bash
         env = sans_msys({'MSYSTEM': 'MINGW64', 'PATH': 'p'})
         self.assertEqual(env, {'PATH': 'p'})
+
+
+class TestTableDuModule(unittest.TestCase):
+    ENV = 'esp32s3-rdc-cuisine'
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.depot = Path(self.tmp.name)
+        amont = (idf.DEPOT / 'partitions_singleapp.csv').read_text(encoding='utf-8')
+        (self.depot / 'partitions_singleapp.csv').write_text(amont, encoding='utf-8')
+        self.amont = lire_csv(amont)
+        self.dossier = self.depot / 'modules' / 'rdc' / 'cuisine'
+        self.dossier.mkdir(parents=True)
+        self.cenv = Cenv(self.ENV, self.dossier / f'{self.ENV}.cenv', 'esp32s3', 'COM99', 'rdc', 'cuisine', '', {}, {},
+                         {})
+        for p in (mock.patch.object(idf, 'DEPOT', self.depot), mock.patch.object(idf, 'version_fork', lambda: 'v1')):
+            p.start()
+            self.addCleanup(p.stop)
+
+    def table(self, app_ko=1920):
+        t = composer(self.amont, 16, app_ko, [{'nom': 'fichiers', 'sous_type': 'littlefs', 'taille_ko': 64}])
+        (self.dossier / 'partitions.csv').write_text(texte_csv(t), encoding='utf-8')
+
+    def test_sans_table_rien_ne_change(self):
+        self.assertEqual(commande_module(self.cenv), commande_build(self.ENV, 'esp32s3', []))
+        self.assertFalse((self.depot / 'build').exists())
+
+    def test_table_de_16_mo(self):
+        # sdkconfig a part : ESP-IDF garderait sinon la taille de flash du build precedent, sans erreur
+        self.table()
+        cmd, _ = commande_module(self.cenv)
+        dossier = Path('build') / self.ENV
+        fragment = dossier / 'partitions.sdkconfig'
+        self.assertEqual(valeur(cmd, '-DSDKCONFIG='), [str(dossier / 'sdkconfig-16Mo')])
+        self.assertEqual(valeur(cmd, '-DSDKCONFIG_DEFAULTS='), [f'sdkconfig.defaults;{fragment.as_posix()}'])
+        self.assertEqual((self.depot / fragment).read_text(encoding='utf-8'),
+                         'CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y\n'
+                         'CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="modules/rdc/cuisine/partitions.csv"\n')
+        self.assertEqual(cmd[-1], 'build')
+
+    def test_table_supprimee(self):
+        self.table()
+        commande_module(self.cenv)
+        (self.dossier / 'partitions.csv').unlink()
+        self.assertEqual(commande_module(self.cenv), commande_build(self.ENV, 'esp32s3', []))
+
+    def test_binaire_compare_a_app0_de_la_table(self):
+        binaire = self.depot / 'build' / self.ENV / 'espresense.bin'
+        binaire.parent.mkdir(parents=True)
+        binaire.write_bytes(bytes(1921 * 1024))
+        with mock.patch.object(idf, 'idf_py'):
+            with self.assertRaisesRegex(RuntimeError, '1920 Ko'):
+                compiler(self.cenv)
+            self.table(app_ko=1984)
+            self.assertEqual(compiler(self.cenv), binaire)
 
 
 if __name__ == '__main__':

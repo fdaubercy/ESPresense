@@ -1,7 +1,7 @@
 # Outil de module
 
 ```
-python outils_espresense/module.py <env> <action> [--premier] [--oui] [--mdp]
+python outils_espresense/module.py <env> <action> [--premier|--cable] [--oui] [--mdp]
 ```
 
 `<env>` est le nom du module (`esp32s3-rdc-cuisine`). L'outil cherche `modules/<étage>/<local>/<env>.cenv` et lit les
@@ -15,6 +15,7 @@ secrets dans `secrets/valeurs.ini` (dépôt déverrouillé par git-crypt). Chaqu
 | `sauvegarde` | Lit les trois pages de réglages et le modèle matériel du module, remplace les valeurs sensibles par `@secret:<nom>`, écrit `sauvegardes/<AAAAMMJJ-HHMMSS>_manuelle.json`. |
 | `compile` | Compile dans `build/<env>/` avec les defines de `[compilation]`. Journal : `build/<env>/build_outil.log`. |
 | `flash --premier` | Sauvegarde `avant-flash` si le module répond déjà, efface toute la flash, puis flashe par le câble (`port`). Lit ensuite 20 s de journal série pour trouver l'IP. Demande confirmation (sauf `--oui`). |
+| `flash --cable` | Sauvegarde `avant-flash` si le module répond, puis flashe par le câble sans effacer : seule façon d'écrire une nouvelle table de partitions en gardant les réglages (`partitions.md`). Demande confirmation (sauf `--oui`). |
 | `flash` | Sauvegarde `avant-flash`, compile, puis met à jour par le réseau : le PC sert le binaire sur le port 8266, le module le télécharge au redémarrage. Rend la version relue, qui doit être celle du binaire servi : sinon l'action échoue (« mise a jour non appliquee », l'ancien firmware est revenu). La version est `git describe --tags --always` (ex. `v5.0.1-37-g1234567`). Garder `auto_update = false` : un module qui porte une version et cherche les mises à jour se remplace par le firmware officiel. |
 | `wifi` | Donne le Wi-Fi de `[wifi]` par Improv sur le port série, attend le redémarrage et range l'IP annoncée. |
 | `regle` | Envoie `[reglages]` : essai à blanc, affichage des changements (secrets masqués), confirmation, sauvegarde `avant-reglage`, écriture. |

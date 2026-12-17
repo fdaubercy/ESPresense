@@ -1,11 +1,12 @@
 """Flash d'un module : par cable (premier passage) ou par URL servie depuis le PC (reglage `update` du firmware)."""
-import http.client, os, re, socket, subprocess, threading, time, urllib.error, urllib.request
+import http.client, os, re, socket, struct, subprocess, threading, time, urllib.error, urllib.request
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 from .cenv import Cenv
-from .idf import DEPOT, commande_build, environnement_idf, fork_defs, idf_py, python_idf, sans_msys
+from .idf import DEPOT, amont, commande_module, environnement_idf, idf_py, python_idf, sans_msys, table_de
 from .module_http import DELAI, ModuleInjoignable, ecrire, lire_modele
+from .partitions import MO, fin
 from .secrets import PREFIXE, ecrire_valeur
 
 ATTENTE = 120  # secondes : telechargement, ecriture et redemarrage du module
@@ -132,11 +133,62 @@ def flasher_url(cenv: Cenv, binaire: Path, port_http: int = 8266) -> str:
     raise RuntimeError(f'mise a jour non appliquee : le module est encore en version {relue or "inconnue"}')
 
 
+def _esptool(port: str, *args: str) -> str:
+    """Lecture de la carte par esptool ; rend sa sortie."""
+    idf = environnement_idf()
+    r = subprocess.run([str(python_idf(idf)), '-m', 'esptool', '-p', port, *args], capture_output=True, text=True,
+                       encoding='utf-8', errors='replace', env=sans_msys({**os.environ, **idf}))
+    if r.returncode:
+        derniere = (r.stdout.strip().splitlines() or ['esptool muet'])[-1]
+        raise RuntimeError(f'carte illisible sur {port}, rien n est ecrit : {derniere}')
+    return r.stdout
+
+
+def taille_flash_reelle(port: str) -> int:
+    """Octets de flash de la puce."""
+    m = re.search(r'Detected flash size: (\d+)MB', _esptool(port, 'flash_id'))
+    if not m:
+        raise RuntimeError(f'taille de flash inconnue sur {port}, rien n est ecrit')
+    return int(m.group(1)) * MO
+
+
+def places_sur_la_carte(port: str, fichier: Path) -> dict:
+    """{nom: (debut, taille)} de la table que la carte a en 0x8000 (entrees de 32 octets, marque AA 50)."""
+    _esptool(port, 'read_flash', '0x8000', '0xC00', str(fichier))
+    brut, places = fichier.read_bytes(), {}
+    for i in range(0, len(brut) - 31, 32):
+        marque, _, _, debut, taille, nom = struct.unpack_from('<2sBBII16s', brut, i)
+        if marque != b'\xaaP':
+            break
+        places[nom.rstrip(b'\0').decode('ascii', 'replace')] = debut, taille
+    return places
+
+
+def verifier_flash(cenv: Cenv, effacer: bool) -> None:
+    """Avant tout flash par cable. Table plus grande que la puce : ESP-IDF s'arrete au demarrage (startup_funcs.c:95),
+    esptool ne fait qu'avertir. Sans effacement, spiffs ailleurs que sur la carte : le firmware la formate
+    (Settings.cpp), reglages et Wi-Fi perdus."""
+    table = table_de(cenv)
+    if table is not None:
+        reelle = taille_flash_reelle(cenv.port)
+        if reelle < fin(table):
+            raise RuntimeError(f'table de {fin(table) // MO} Mo pour une flash de {reelle // MO} Mo : rien n est ecrit')
+    if effacer:
+        return
+    spiffs = (table or amont())[5]
+    if places_sur_la_carte(cenv.port, DEPOT / 'build' / cenv.env / 'table_carte.bin').get('spiffs') != \
+            (spiffs.debut, spiffs.taille):
+        raise RuntimeError('spiffs n est pas a cette place sur la carte, ses reglages seraient perdus : rien n est '
+                           'ecrit. Pour tout effacer : flash --premier, puis wifi et regle --mdp')
+
+
 def flasher_cable(cenv: Cenv, effacer: bool) -> str | None:
     """Flash par le port serie (idf.py flash, effacement complet d'abord si demande), puis lit l'IP au demarrage."""
     if not cenv.port:
         raise ValueError(f'{cenv.env} : [module] port vide')
-    args, env_sup = commande_build(cenv.env, cenv.base, fork_defs(cenv.compilation))
+    (DEPOT / 'build' / cenv.env).mkdir(parents=True, exist_ok=True)
+    verifier_flash(cenv, effacer)
+    args, env_sup = commande_module(cenv)
     actions = ['erase-flash', 'flash'] if effacer else ['flash']
     dossier = DEPOT / 'build' / cenv.env
     idf_py([*args[:-1], '-p', cenv.port, *actions], env_sup, dossier / 'flash_outil.log')

@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Partitions ESPresense</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --fond: #f4f5f7; --carte: #fff; --texte: #1f2937; --doux: #6b7280; --accent: #2563eb; --bord: #d1d5db;
+          --ok: #15803d; --moyen: #b45309; --ko: #b91c1c; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fond: #111827; --carte: #1f2937; --texte: #e5e7eb; --doux: #9ca3af; --bord: #374151; --accent: #60a5fa;
+            --ok: #4ade80; --moyen: #fbbf24; --ko: #f87171; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, sans-serif; background: var(--fond); color: var(--texte); }
+  header { display: flex; gap: .6rem 1rem; align-items: center; flex-wrap: wrap; padding: .8rem 1.2rem;
+           border-bottom: 1px solid var(--bord); }
+  header h1 { font-size: 1.1rem; margin: 0 1rem 0 0; }
+  main { padding: 1.2rem; max-width: 70rem; display: grid; gap: 1.2rem; }
+  section { background: var(--carte); border: 1px solid var(--bord); border-radius: 8px; padding: .8rem 1.2rem;
+            min-width: 0; }
+  h2 { font-size: 1rem; margin: 0 0 .6rem; }
+  input, select, button { font: inherit; padding: .3rem .6rem; border: 1px solid var(--bord); border-radius: 6px;
+                          background: var(--carte); color: var(--texte); }
+  input[type=number] { width: 6rem; text-align: right; }
+  input[type=range] { width: 100%; min-width: 10rem; padding: 0; accent-color: var(--accent); }
+  button { cursor: pointer; }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button:disabled { opacity: .5; cursor: default; }
+  button.fort { border-color: var(--accent); font-weight: 600; }
+  #ruban { display: flex; height: 40px; border-radius: 6px; overflow: hidden; background: var(--bord); }
+  #ruban div { color: #fff; font-size: 12px; display: flex; align-items: center; justify-content: center;
+               white-space: nowrap; overflow: hidden; border-right: 1px solid rgba(255, 255, 255, .7); }
+  .defile { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; margin-top: .8rem; }
+  th { text-align: left; font-size: 13px; color: var(--doux); }
+  th, td { padding: .35rem .5rem; border-bottom: 1px solid var(--bord); }
+  td:nth-child(3) { width: 45%; }
+  .mono, pre { font: 13px/1.5 ui-monospace, monospace; }
+  pre { margin: .6rem 0 0; overflow-x: auto; }
+  .aide { color: var(--doux); font-size: 13px; }
+  .barre { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; margin-top: .8rem; }
+  .ok { color: var(--ok); } .moyen { color: var(--moyen); } .ko { color: var(--ko); }
+  #messages p { margin: 0 0 .4rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Partitions</h1>
+  <label for="choix">Module</label>
+  <select id="choix"></select>
+  <label for="flash">Flash de la carte</label>
+  <select id="flash"></select>
+  <span id="source" class="aide"></span>
+</header>
+<main>
+  <section>
+    <div id="ruban" aria-hidden="true"></div>
+    <div class="defile"><table>
+      <thead><tr><th>Partition</th><th>Adresse</th><th>Taille</th><th>Ko</th><th></th></tr></thead>
+      <tbody id="lignes"></tbody>
+    </table></div>
+    <div class="barre">
+      <label for="nom">Ajouter</label>
+      <input id="nom" maxlength="16" placeholder="nom">
+      <select id="sous-type" aria-label="Sous-type de la partition ajoutée"></select>
+      <button id="ajouter" type="button">Ajouter la partition</button>
+      <span class="aide">La dernière partition ajoutée prend toute la place restante.</span>
+    </div>
+  </section>
+  <section>
+    <h2>Contrôles</h2>
+    <div id="messages" role="status"></div>
+    <div class="barre">
+      <button id="ecrire" class="fort" type="button" disabled>Écrire la table</button>
+      <button id="amont" type="button">Revenir à la table de l'amont</button>
+    </div>
+    <pre id="diff"></pre>
+  </section>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const COULEURS = {nvs: "#64748b", otadata: "#64748b", app0: "#2563eb", app1: "#1d4ed8", eeprom: "#64748b", spiffs: "#0f766e"};
+const ROLES = {nvs: "réglages internes de la puce", otadata: "application à démarrer", eeprom: "héritée des anciennes versions",
+               spiffs: "réglages du module"};
+let etat = null, forme = null, attente = null, tour = 0, choix = 0;
+
+async function appel(chemin, corps) {
+  const r = await fetch(chemin, corps && {method: "POST", headers: {"X-Annuaire": "1"}, body: JSON.stringify(corps)});
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.erreur || `HTTP ${r.status}`);
+  return d;
+}
+function el(nom, texte, classe) {
+  const e = document.createElement(nom);
+  if (texte !== undefined) e.textContent = texte;
+  if (classe) e.className = classe;
+  return e;
+}
+const hexa = n => "0x" + n.toString(16).toUpperCase().padStart(6, "0");
+const taille = ko => ko >= 1024 ? `${(ko / 1024).toFixed(ko % 1024 ? 2 : 0).replace(".", ",")} Mo` : `${ko} Ko`;
+
+// Formulaire fige pendant une lecture ou une ecriture : sinon la table d'un module partirait sous le nom d'un autre
+function figer(oui) { document.querySelector("main").inert = oui; $("flash").disabled = oui; }
+
+function messages(liste) { $("messages").replaceChildren(...liste.map(([classe, texte]) => el("p", texte, classe))); }
+
+// Les lignes ne sont recreees que si la liste des partitions change : sinon le curseur perdrait la souris en route
+function lignes() {
+  const ligne = (cle, nom, role, regle, curseur) => {
+    const tr = el("tr"); tr.dataset.cle = cle;
+    const tdNom = el("td"); tdNom.append(el("b", nom), el("div", role, "aide"));
+    const tdTaille = el("td"), tdKo = el("td"), tdAction = el("td");
+    if (curseur) {
+      const r = el("input"), n = el("input");
+      r.type = "range"; n.type = "number"; r.step = n.step = 64;
+      r.setAttribute("aria-label", `Taille de ${nom}`); n.setAttribute("aria-label", `Taille de ${nom} en Ko`);
+      r.addEventListener("input", () => { n.value = r.value; regle(Number(r.value)); essayer(); });
+      n.addEventListener("change", () => { regle(Math.round(Number(n.value))); essayer(); });
+      tdTaille.append(r); tdKo.append(n);
+    } else tdTaille.append(el("span", regle, "aide"));
+    tr.append(tdNom, el("td", "", "mono"), tdTaille, tdKo, tdAction);
+    return tr;
+  };
+  const fixe = nom => ligne(nom, nom, ROLES[nom], "fixe", false);
+  const corps = [fixe("nvs"), fixe("otadata"),
+    ligne("app0", "app0 et app1", etat.binaire_ko ? `deux firmwares, dernier binaire : ${etat.binaire_ko} Ko` : "deux firmwares",
+          v => { if (forme) forme.app_ko = v; }, true),
+    fixe("eeprom"), fixe("spiffs")];
+  forme.ajouts.forEach((a, i) => {
+    const derniere = i === forme.ajouts.length - 1;
+    const tr = ligne(a.nom, a.nom, a.sous_type, derniere ? "le reste de la flash" : v => { a.taille_ko = v; }, !derniere);
+    const b = el("button", "Supprimer"); b.type = "button"; b.setAttribute("aria-label", `Supprimer ${a.nom}`);
+    b.addEventListener("click", () => { forme.ajouts.splice(i, 1); lignes(); essayer(); });
+    tr.lastChild.append(b);
+    corps.push(tr);
+  });
+  $("lignes").replaceChildren(...corps);
+}
+
+function afficher(r) {
+  const parNom = Object.fromEntries(r.table.map(p => [p.nom, p]));
+  for (const tr of $("lignes").children) {
+    const p = parNom[tr.dataset.cle], champ = tr.querySelector("input[type=number]"), curseur = tr.querySelector("input[type=range]");
+    tr.children[1].textContent = p ? hexa(p.debut) : "";
+    const i = forme.ajouts.findIndex(a => a.nom === tr.dataset.cle);
+    if (champ) {
+      const [min, max, v] = i < 0 ? [r.app_min, r.app_max, forme.app_ko] : [64, r.ajouts_max[i], forme.ajouts[i].taille_ko];
+      curseur.min = champ.min = min; curseur.max = champ.max = max;
+      curseur.value = v;
+      if (document.activeElement !== champ) champ.value = v;
+    } else tr.children[3].textContent = p ? p.taille / 1024 : "";
+  }
+  const total = forme.flash_mo * 1048576;
+  $("ruban").replaceChildren(...r.table.map(p => {
+    const part = p.taille / total * 100, d = el("div", part > 7 ? `${p.nom} ${taille(p.taille / 1024)}` : "");
+    d.style.width = `${part}%`; d.style.background = COULEURS[p.nom] || "#b45309"; d.title = p.nom;
+    return d;
+  }));
+  const m = r.alertes.map(a => ["moyen", a]);
+  if (etat.erreur) m.unshift(["ko", `${etat.erreur}. « Écrire » la remplace.`]);
+  if (r.erreur) m.unshift(["ko", r.erreur]);
+  else if (r.action === "rien") m.push(["ok", "C'est la table enregistrée pour ce module."]);
+  else if (!r.alertes.length) m.push(["ok", "Table valide. Les réglages du module seront gardés par « flash --cable », qui refuse s'il ne peut pas."]);
+  messages(m);
+  $("diff").textContent = r.diff;
+  $("ecrire").disabled = !!r.erreur || r.action === "rien";
+}
+
+function essayer() {
+  if (!forme) return;
+  $("ecrire").disabled = true;
+  clearTimeout(attente);
+  const n = ++tour;  // une reponse plus ancienne, ou celle d'un autre module, est ignoree
+  attente = setTimeout(async () => {
+    try {
+      const r = await appel("/essai", {env: $("choix").value, ...forme});
+      if (n === tour) afficher(r);
+    } catch (e) { if (n === tour) messages([["ko", e.message]]); }
+  }, 80);
+}
+
+async function charger(message) {
+  const n = ++choix;
+  tour++;
+  forme = null;
+  figer(true);
+  $("ecrire").disabled = true;
+  let e;
+  try { e = await appel(`/table?env=${encodeURIComponent($("choix").value)}`); }
+  catch (err) { if (n === choix) messages([["ko", err.message]]); return; }
+  if (n !== choix) return;
+  etat = e; forme = e.forme;
+  figer(false);
+  $("flash").replaceChildren(...e.flashs.map(f => { const o = el("option", `${f} Mo`); o.value = f; return o; }));
+  $("flash").value = forme.flash_mo;
+  $("sous-type").replaceChildren(...e.sous_types.map(s => el("option", s)));
+  $("source").textContent = e.amont ? "table de l'amont" : "table propre à ce module (partitions.csv)";
+  lignes();
+  if (!message) return essayer();
+  const m = ++tour, r = await appel("/essai", {env: $("choix").value, ...forme});
+  if (m !== tour) return;
+  afficher(r); messages([["ok", message], ...r.alertes.map(a => ["moyen", a])]);
+}
+
+$("choix").addEventListener("change", () => charger());
+$("flash").addEventListener("change", () => {
+  forme.flash_mo = Number($("flash").value);
+  if (forme.flash_mo === 4) forme.ajouts = [];
+  else if (!forme.ajouts.length) forme.ajouts = [{nom: "fichiers", sous_type: "littlefs", taille_ko: 64}];
+  lignes(); essayer();
+});
+$("ajouter").addEventListener("click", () => {
+  const a = {nom: $("nom").value.trim(), sous_type: $("sous-type").value, taille_ko: 64};
+  forme.ajouts.splice(Math.max(0, forme.ajouts.length - 1), 0, a);  // avant la derniere, qui garde le reste
+  $("nom").value = "";
+  lignes(); essayer();
+});
+$("amont").addEventListener("click", () => {
+  forme = {flash_mo: 4, app_ko: 1920, ajouts: []};
+  $("flash").value = 4;
+  lignes(); essayer();
+});
+$("ecrire").addEventListener("click", async () => {
+  $("ecrire").disabled = true;
+  const env = $("choix").value;
+  figer(true); $("choix").disabled = true;
+  try {
+    await appel("/ecris", {env, ...forme, empreinte: etat.empreinte});
+    await charger(`Table enregistrée, la carte ne l'a pas encore. À lancer, carte branchée : `
+                  + `python outils_espresense/module.py ${env} flash --cable`);
+  } catch (e) { figer(false); messages([["ko", e.message]]); }
+  $("choix").disabled = false;
+});
+
+(async () => {
+  try {
+    const modules = await appel("/modules");
+    $("choix").replaceChildren(...modules.map(m => { const o = el("option", `${m.env} (${m.etage}/${m.local})`); o.value = m.env; return o; }));
+    if (modules.length) charger(); else messages([["ko", "Aucun module dans modules/<étage>/<local>/."]]);
+  } catch (e) { messages([["ko", e.message]]); }
+})();
+</script>
+</body>
+</html>

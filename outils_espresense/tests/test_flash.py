@@ -1,4 +1,4 @@
-import os, socket, sys, tempfile, unittest, urllib.error, urllib.request
+import os, socket, struct, sys, tempfile, unittest, urllib.error, urllib.request
 from pathlib import Path
 from unittest import mock
 
@@ -6,7 +6,9 @@ from outils_espresense.commun import flash
 from outils_espresense.commun.cenv import Cenv
 from outils_espresense.commun.flash import (ServeurUnique, annoncer_url, ecrire_adresse, flasher_cable, ip_dans_journal,
                                             redemarrer)
+from outils_espresense.commun.idf import DEPOT
 from outils_espresense.commun.module_http import ModuleInjoignable
+from outils_espresense.commun.partitions import composer, lire_csv, texte_csv
 from outils_espresense.tests.faux_module import FauxModule
 
 # Format de main/main.cpp:293-294 (Log.print("IP address:   ") puis l'IP) ; a remplacer par une ligne d'un vrai
@@ -121,6 +123,64 @@ class TestFlash(unittest.TestCase):
                              '[valeurs]\n; commentaire garde\nmqtt_port = 1883\nadresse_m = 10.0.0.42\n')
             ecrire_adresse(f, 'autre', '10.0.0.43', ini)  # cle absente : ajoutee en fin de fichier
             self.assertTrue(ini.read_text(encoding='utf-8').endswith('adresse_autre = 10.0.0.43\n'))
+
+
+def en_binaire(table):
+    """Table telle que la carte la garde en 0x8000 (entrees de 32 octets, puis MD5 et octets vierges)."""
+    entrees = b''.join(struct.pack('<2sBBII16sI', b'\xaaP', 1, 0x82, p.debut, p.taille, p.nom.encode(), 0) for p in table)
+    return (entrees + b'\xeb\xeb' + b'\xff' * 14 + bytes(16)).ljust(0xC00, b'\xff')
+
+
+class TestTailleReelle(unittest.TestCase):
+    """Flash par cable d'une table plus grande que la puce : le firmware ne demarrerait plus (assertion d'ESP-IDF)."""
+
+    def flasher(self, sortie, code=0, app_ko=1920, carte=None, a_sa_table=True, effacer=False):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            amont = lire_csv((DEPOT / 'partitions_singleapp.csv').read_text(encoding='utf-8'))
+            ajouts = [{'nom': 'fichiers', 'sous_type': 'littlefs', 'taille_ko': 64}]
+            if a_sa_table:
+                (d / 'partitions.csv').write_text(texte_csv(composer(amont, 16, app_ko, ajouts)), encoding='utf-8')
+            lue = en_binaire(amont if carte is None else composer(amont, 16, carte, ajouts) if carte else [])
+            cenv = Cenv('esp32s3-rdc-cuisine', d / 'm.cenv', 'esp32s3', 'COM99', 'rdc', 'cuisine', '', {}, {}, {})
+            (d / 'build' / cenv.env).mkdir(parents=True)
+
+            def lancer(cmd, **_):
+                if 'read_flash' in cmd:
+                    Path(cmd[-1]).write_bytes(lue)
+                return mock.Mock(stdout=sortie, returncode=code)
+            with mock.patch.object(flash, 'DEPOT', d), mock.patch.object(flash, 'idf_py') as idf_py, \
+                    mock.patch.object(flash, 'commande_module', return_value=(['build'], {})), \
+                    mock.patch.object(flash, 'environnement_idf', return_value={}), \
+                    mock.patch.object(flash, 'python_idf', return_value=Path('python')), \
+                    mock.patch.object(flash.subprocess, 'run', side_effect=lancer):
+                try:
+                    flasher_cable(cenv, effacer=effacer)
+                finally:
+                    self.actions = [c.args[0] for c in idf_py.call_args_list]
+
+    def test_flash_assez_grande(self):
+        self.flasher('Chip is ESP32-S3\nDetected flash size: 16MB\n')
+        self.assertEqual(self.actions, [['-p', 'COM99', 'flash']])
+
+    def test_refus_avant_toute_ecriture(self):
+        for sortie, code in (('Detected flash size: 4MB\n', 0), ('Detected flash size: Unknown\n', 0), ('', 0),
+                             ('A fatal error occurred: Could not open COM99\n', 2)):
+            with self.subTest(sortie), self.assertRaises(RuntimeError):
+                self.flasher(sortie, code)
+            self.assertEqual(self.actions, [])
+
+    def test_refus_si_spiffs_est_ailleurs_sur_la_carte(self):
+        # le firmware formate spiffs s'il ne peut pas la monter (Settings.cpp) : reglages et Wi-Fi perdus
+        bonne = 'Detected flash size: 16MB\n'
+        for cas in ({'carte': 2048}, {'app_ko': 2048}, {'carte': 2048, 'a_sa_table': False}, {'carte': 0}):
+            with self.subTest(cas), self.assertRaisesRegex(RuntimeError, '--premier'):
+                self.flasher(bonne, **cas)
+            self.assertEqual(self.actions, [])
+        self.flasher(bonne, app_ko=2048, carte=2048)  # deja a cette place : reglages gardes
+        self.assertEqual(self.actions, [['-p', 'COM99', 'flash']])
+        self.flasher(bonne, app_ko=2048, effacer=True)  # tout est efface : la table de la carte ne compte pas
+        self.assertEqual(self.actions, [['-p', 'COM99', 'erase-flash', 'flash']])
 
 
 class TestVersionRelue(unittest.TestCase):

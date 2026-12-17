@@ -39,3 +39,6 @@
 - 2026-12-16 22:49 | sauvegarde | sauvegarde 20261216-224910_manuelle.json (prise avant la fin du flash, supprimee)
 - 2026-12-16 22:49 | sauvegarde | sauvegarde 20261216-224933_manuelle.json
 - 2026-12-16 22:46 | essai puce Improv | reponse serie Request_Info : 3e champ esp32s3 avec la correction ; esp32 apres retour sur master, dont les reglages sont ceux de 20261216-073128 (seule la version differe)
+- 2026-12-17 00:48 | compile | echec : idf.py a echoue (code 2) : voir build/esp32s3-rdc-cuisine/build_outil.log
+- 2026-12-17 01:01 | compile | 1551440 octets
+- 2026-12-17 01:07 | sauvegarde | sauvegarde 20261217-010749_manuelle.json

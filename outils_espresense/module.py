@@ -1,4 +1,4 @@
-"""Outil de module : python outils_espresense/module.py <env> <sauvegarde|compile|flash|wifi|regle> [--premier] [--oui] [--mdp]
+"""Outil de module : python outils_espresense/module.py <env> <sauvegarde|compile|flash|wifi|regle> [--premier|--cable] [--oui] [--mdp]
 
 Guide : outils_docs/guides_outils/module.md. Ne montre jamais un secret : tout texte affiche ou journalise passe par masquer().
 """
@@ -65,21 +65,24 @@ def demander(texte: str) -> bool:
     return input('Appliquer ? [o/N] ').strip().lower() in ('o', 'oui')
 
 
-def executer(cenv: Cenv, action: str, secrets: dict, confirmer, premier: bool, mdp: bool) -> str:
+def executer(cenv: Cenv, action: str, secrets: dict, confirmer, premier: bool, mdp: bool,
+             cable: bool = False) -> str:
     if action == 'sauvegarde':
         return f'sauvegarde {sauvegarder(cenv, "manuelle", secrets).name}'
     if action == 'compile':
         return f'{compiler(cenv).stat().st_size} octets'
     if action == 'flash':
-        if premier:
-            if not confirmer(f'Effacement complet de la flash de {cenv.env} sur {cenv.port}, puis flash par cable.'):
+        if premier or cable:
+            if not confirmer(f'Effacement complet de la flash de {cenv.env} sur {cenv.port}, puis flash par cable.'
+                             if premier else f'Flash par cable de {cenv.env} sur {cenv.port}, table de partitions '
+                             'comprise, sans effacement (refuse si les reglages du module devaient etre perdus).'):
                 return 'annule'
-            if cenv.adresse:  # module deja deploye : garder ses reglages avant d'effacer
+            if cenv.adresse:  # module deja deploye : garder ses reglages avant d'ecrire
                 try:
                     _sauvegarde_auto(cenv, 'avant-flash', secrets)
                 except ModuleInjoignable as e:
-                    print(masquer(f'pas de sauvegarde avant effacement : {e}', secrets, frozenset()))
-            ip = flasher_cable(cenv, effacer=True)
+                    print(masquer(f'pas de sauvegarde avant flash par cable : {e}', secrets, frozenset()))
+            ip = flasher_cable(cenv, effacer=premier)
             return 'flash par cable ; ' + ('adresse rangee dans secrets/valeurs.ini' if ip else
                                            'pas d IP au demarrage (donner le Wi-Fi : action wifi)')
         if not cenv.adresse:
@@ -102,7 +105,11 @@ def main(argv: list | None = None) -> int:
     p = argparse.ArgumentParser(description='Outil de module ESPresense (guide : outils_docs/guides_outils/module.md)')
     p.add_argument('env')
     p.add_argument('action', choices=ACTIONS)
-    p.add_argument('--premier', action='store_true', help='flash par cable avec effacement complet (module neuf)')
+    par_cable = p.add_mutually_exclusive_group()
+    par_cable.add_argument('--premier', action='store_true',
+                           help='flash par cable avec effacement complet (module neuf)')
+    par_cable.add_argument('--cable', action='store_true',
+                           help='flash par cable sans effacement (nouvelle table de partitions)')
     p.add_argument('--oui', action='store_true', help='ne pas demander de confirmation')
     p.add_argument('--mdp', action='store_true', help='regle : envoyer aussi mqtt_user et mqtt_pass')
     a = p.parse_args(argv)
@@ -125,7 +132,8 @@ def main(argv: list | None = None) -> int:
             # pyserial n'est que dans le venv d'ESP-IDF : relancer l'outil avec son Python (il journalise lui-meme)
             return subprocess.call([str(python_idf(environnement_idf())), __file__, *argv],
                                    env=sans_msys({**os.environ, RELANCE: '1'}))
-        resultat = executer(cenv, a.action, secrets, (lambda t: True) if a.oui else demander, a.premier, a.mdp)
+        resultat = executer(cenv, a.action, secrets, (lambda t: True) if a.oui else demander, a.premier, a.mdp,
+                            a.cable)
     except PortOccupe as e:
         print(e)
         return 2

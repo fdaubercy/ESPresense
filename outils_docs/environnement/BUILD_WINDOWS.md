@@ -33,7 +33,8 @@ idf.py -B build/esp32s3 "-DSDKCONFIG=build/esp32s3/sdkconfig" "-DSDKCONFIG_DEFAU
 
 - `idf_tools.py` et `install.ps1` refusent Git Bash (MSYS) : toujours PowerShell.
 - Un `sdkconfig` déjà présent dans `build/<env>/` masque un changement de `sdkconfig.defaults*` : supprimer
-  `build/<env>/sdkconfig` après avoir changé de fragments.
+  `build/<env>/sdkconfig*` après avoir changé de fragments (un module qui a sa table de partitions utilise
+  `sdkconfig-<n>Mo`).
 - Lenteur du premier build : l'antivirus inspecte chaque objet. Exclure de Microsoft Defender (droits
   administrateur) `C:\esp`, `%USERPROFILE%\.espressif` et le dossier `build\` du dépôt divise le temps.
 - Journal d'un build : le rediriger dans `build/<env>/`, jamais à la racine du dépôt.

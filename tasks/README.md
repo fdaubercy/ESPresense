@@ -7,7 +7,7 @@ Mise à jour seule dès qu'un plan change (extension VS Code) ; sans VS Code : `
 
 <!-- debut-index-plans : bloc regenere par .claude/hooks/index_plans.mjs, ne pas editer -->
 
-10 plans : 0 actif, 2 en-pause, 8 clos.
+10 plans : 1 actif, 1 en-pause, 8 clos.
 
 ### firmware
 
@@ -19,7 +19,7 @@ Mise à jour seule dès qu'un plan change (extension VS Code) ; sans VS Code : `
 
 | Plan | Objectif | Avancement | Attend | Mis à jour |
 |---|---|---|---|---|
-| [partitions](plans/partitions.md) | Pouvoir composer une table de partitions avec un système de fichiers plus grand le jour où un module en aura… | 0 % (0/1), en pause | — | 2026-12-13 |
+| [partitions](plans/partitions.md) | Régler dans une page la table de partitions d'un module et la flasher par câble sans perdre ses réglages | 64 % (12/19) | 2 sur carte, 1 à vous | 2026-12-17 |
 
 ### Plans clos
 

@@ -11,6 +11,7 @@ Une situation, le fichier à lire, et rien d'autre. Les règles de travail sont 
 | Créer ou modifier le `.cenv` d'un module dans une page (configurateur, port 8620) | `outils_docs/guides_outils/configurateur.md` (plan `configurateur-env`) |
 | Imprimer l'étiquette QR d'un module (port 8630) | `outils_docs/guides_outils/etiquettes.md` (plan `etiquettes-qr`) |
 | Lire le journal d'un module sans câble, l'envoyer au serveur syslog (port 8640) | `outils_docs/guides_outils/syslog.md` (plan `syslog`) |
+| Régler la table de partitions d'un module, utiliser plus de 4 Mo de flash (port 8650) | `outils_docs/guides_outils/partitions.md` (plan `partitions`) |
 | Un secret à ajouter ou à utiliser | `secrets/valeurs.ini` (ne jamais l'afficher), `scripts/secrets/scan.py` |
 | Un commit refusé par le hook pre-commit | sortie de `python scripts/secrets/scan.py --index` (fichier:ligne et nature) |
 | Organisation de la maison, lieux, pièces | `outils_docs/connaissances/REPRISES_DEPOTS_VOISINS.md` § 1 |

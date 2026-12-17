@@ -81,6 +81,24 @@ class TestMain(unittest.TestCase):
         self.assertIn("'room'", sortie)
         self.assertIn("| regle | echec : esp32s3-rdc-cuisine.cenv : ", self.journal())
 
+    def test_flash_cable_sans_effacement(self):
+        self.cenv.write_text(MODULE.format(base='esp32s3').replace('adresse =', 'adresse = 192.168.100.200'),
+                             encoding='utf-8')
+        with mock.patch.object(module, 'flasher_cable', return_value='192.168.100.200') as cable, \
+                mock.patch.object(module, '_sauvegarde_auto') as sauvegarde:
+            ordre = mock.Mock()
+            ordre.attach_mock(sauvegarde, 'sauvegarde')
+            ordre.attach_mock(cable, 'cable')
+            code, sortie = self.lancer('flash', '--cable', '--oui')
+        self.assertEqual(code, 0, sortie)
+        self.assertEqual([c[0] for c in ordre.mock_calls], ['sauvegarde', 'cable'])
+        self.assertEqual(cable.call_args.kwargs, {'effacer': False})
+        self.assertIn('| flash | flash par cable', self.journal())
+
+    def test_cable_et_premier_ensemble(self):
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            self.lancer('flash', '--cable', '--premier')
+
     def test_env_en_motif_glob(self):
         sortie = io.StringIO()
         with contextlib.redirect_stdout(sortie):

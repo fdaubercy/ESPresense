@@ -29,6 +29,8 @@ OUTILS_PAGE = [
               'outils_espresense.configurateur', 8620),
     OutilPage('etiquettes', 'Etiquettes QR', "Imprimer l'etiquette QR d'un module", 'outils_espresense.etiquettes',
               8630),
+    OutilPage('partitions', 'Partitions', "Regler la table de partitions d'un module (flash par cable ensuite)",
+              'outils_espresense.partitions', 8650),
     OutilPage('syslog', 'Relais syslog', 'Envoyer les journaux des modules au serveur syslog (page 7200 de Tasmota)',
               'outils_espresense.syslog', 8640),
     OutilPage('serveur-syslog', 'Serveur syslog (Tasmota)', 'Recevoir et lire les journaux (a lancer avec le relais)',
