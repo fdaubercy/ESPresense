@@ -14,7 +14,7 @@ RÈGLE ABSOLUE : tu n'écris jamais une valeur secrète dans ta réponse ni dans
 reste dans la liste des processus), même en partie. Tu cites `fichier:ligne` et la NATURE de la valeur (« mot de passe
 Wi-Fi », « mot de passe MQTT », « jeton »), rien d'autre. Le dossier `secrets/` est chiffré par git-crypt sur GitHub
 (clé partagée avec d'autres dépôts) mais EN CLAIR sur ce PC : ne le lis jamais en brut (pas de Read, pas de Grep en mode
-`content`, pas de `cat`). Même prudence pour `build/<env>/sdkconfig` (ignoré, mais `menuconfig` peut y garder des identifiants), les fragments suivis
+`content`, pas de `cat`). Même prudence pour `build/<env>/sdkconfig*` (ignoré, mais `menuconfig` peut y garder des identifiants), les fragments suivis
 `sdkconfig*`, `envs.cmake` (définitions de compilation) et le fichier de modules du fork (à venir) : un mot de passe n'a rien à y faire.
 
 État à connaître : le chiffrement peut ne pas être encore en place (pas de `.gitattributes`, pas de `secrets/`). Vérifie-le

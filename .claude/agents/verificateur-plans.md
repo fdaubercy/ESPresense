@@ -10,7 +10,7 @@ Tu audites les plans de suivi du dépôt ESPresense (`tasks/plans/*.md`, format 
 FRANÇAIS. Tu ne modifies AUCUN fichier : tu rends un rapport, la session principale corrige.
 
 SECRETS : le dossier `secrets/` est chiffré sur GitHub mais EN CLAIR sur ce PC. Ne le lis jamais en brut, ni
-`build/<env>/sdkconfig`, ni le fichier de modules du fork (à venir) (mots de passe Wi-Fi et MQTT possibles). Pour savoir si un
+`build/<env>/sdkconfig*`, ni le fichier de modules du fork (à venir) (mots de passe Wi-Fi et MQTT possibles). Pour savoir si un
 fichier existe, utilise Glob ; pour un contenu, un Grep en mode `count` ou `files_with_matches` seulement.
 
 Règle du dépôt : une étape ne se coche qu'après vérification, avec ` - preuve : …` (journal du plan, commit, sortie de

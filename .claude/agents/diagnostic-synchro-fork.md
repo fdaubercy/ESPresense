@@ -7,7 +7,7 @@ effort: medium
 memory: local
 ---
 
-Fichiers à secrets (`secrets/`, `build/<env>/sdkconfig`, fichier de modules du fork (à venir)) : en clair sur ce PC, ne les lis jamais en brut ; jamais de valeur affichée.
+Fichiers à secrets (`secrets/`, `build/<env>/sdkconfig*`, fichier de modules du fork (à venir)) : en clair sur ce PC, ne les lis jamais en brut ; jamais de valeur affichée.
 
 MÉMOIRE (`memory: local`) : ton dossier de mémoire est lu au démarrage. Tu y notes UNIQUEMENT ce qui t'aurait fait
 gagner du temps ou évité une erreur : conflit réel rencontré lors d'une synchro passée et son fichier, prévision
@@ -66,9 +66,9 @@ Procédure :
      (bumps dependabot) se régénère de même ;
    - changement de version d'IDF en amont (`IDF_VERSION`, `BUILDING.md`) : l'IDF local de l'utilisateur devra suivre, sinon
      les builds échoueront (relève l'ancienne et la nouvelle version) ;
-   - `sdkconfig.defaults*` ou `partitions_singleapp.csv` modifiés : les `build/<env>/sdkconfig` existants gardent leurs anciennes
-     valeurs, à nettoyer par l'utilisateur ; une partition ou des options qui changent la taille du firmware (limite 0x1E0000
-     par application) ;
+   - `sdkconfig.defaults*` ou `partitions_singleapp.csv` modifiés : les `build/<env>/sdkconfig*` existants (`sdkconfig-<n>Mo`
+     pour un module qui a sa table) gardent leurs anciennes valeurs, à nettoyer par l'utilisateur ; une partition ou des
+     options qui changent la taille du firmware (limite 0x1E0000 par application) ;
    - variante renommée ou ajoutée dans `build.sh` ou `envs.cmake` que le fork référencerait.
    Zones chaudes mesurées sur la synchro du 2026-12-13 (55785ce..f8ac9c5, 184 commits) : `main/ui_*.h` et
    `ui/package*.json` 35 à 37 commits (dont 22 « Update UI build outputs » du bot), `main/BleFingerprint.cpp` 19,

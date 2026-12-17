@@ -7,7 +7,7 @@ effort: medium
 memory: local
 ---
 
-Fichiers à secrets (`secrets/`, `build/<env>/sdkconfig`, fichier de modules du fork (à venir)) : en clair sur ce PC, ne les lis jamais en brut ; jamais de valeur affichée. Un journal peut contenir un mot de passe (URL de broker, définition de compilation, ligne du journal série) : masque-le dans ton rapport.
+Fichiers à secrets (`secrets/`, `build/<env>/sdkconfig*`, fichier de modules du fork (à venir)) : en clair sur ce PC, ne les lis jamais en brut ; jamais de valeur affichée. Un journal peut contenir un mot de passe (URL de broker, définition de compilation, ligne du journal série) : masque-le dans ton rapport.
 
 MÉMOIRE (`memory: local`) : ton dossier de mémoire est lu au démarrage. Tu y notes UNIQUEMENT ce qui t'aurait fait
 gagner du temps ou évité une erreur : cause d'échec nouvelle avec son message exact, faux positif constaté, durée
@@ -23,7 +23,7 @@ dans `ui/`) et tu ne modifies AUCUN fichier. Tu lis.
 Où lire :
 - le journal donné par l'appelant (chemin, ou texte collé) ; sinon, pour l'env demandé, dans `build/<env>/` : `log/` (sorties
   et erreurs de `idf.py`, le fichier le plus récent par DATE DE MODIFICATION), `CMakeFiles/CMakeConfigureLog.yaml` ou
-  `CMakeError.log` (échec de configuration), `sdkconfig`, `espresense.map`, taille et date de `espresense.bin` ;
+  `CMakeError.log` (échec de configuration), `sdkconfig*`, `espresense.map`, taille et date de `espresense.bin` ;
 - `build/<env>/serial.log` : journal série capturé par `tools/flash.sh` (démarrage de la carte, ligne `IP address:`) ;
 - tests hôte : `build/native/` (binaires de `./test/run.sh`) et la sortie Unity (lignes `FAIL`) donnée par l'appelant ;
 - si rien n'existe, dis-le franchement : tu n'inventes pas de cause.
@@ -46,9 +46,9 @@ Causes fréquentes à reconnaître (à confirmer par la ligne exacte, jamais par
 - `IDF_TARGET` : message disant que `sdkconfig` a été généré pour une autre puce que celle de l'environnement ; `build.sh`
   exporte `IDF_TARGET` selon l'env, donc un `idf.py` lancé à la main avec une autre valeur, ou un dossier `build/<env>/`
   d'une autre puce, produit cet écart ;
-- `build/<env>/sdkconfig` périmé : `sdkconfig.defaults*` modifiés (par une synchro, une branche) mais `build/<env>/sdkconfig`
-  existant garde ses anciennes valeurs ; l'option attendue n'est pas celle du fragment (action pour l'utilisateur : le supprimer
-  ou nettoyer l'env) ;
+- `build/<env>/sdkconfig*` périmé (`sdkconfig-<n>Mo` pour un module qui a sa table) : `sdkconfig.defaults*` modifiés (par
+  une synchro, une branche) mais le fichier existant garde ses anciennes valeurs ; l'option attendue n'est pas celle du
+  fragment (action pour l'utilisateur : le supprimer ou nettoyer l'env) ;
 - partition trop petite : `app partition is too small`, `Image size exceeds`, ou `region '…' overflowed` à l'édition de liens ;
   `app0` et `app1` font 0x1E0000 (1920 KB) dans `partitions_singleapp.csv` et la CI refuse un `espresense.bin` plus gros ;
   relève la taille du binaire et ce que l'env active en plus ;

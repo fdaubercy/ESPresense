@@ -7,7 +7,7 @@ effort: high
 memory: local
 ---
 
-Fichiers à secrets (`secrets/`, `build/<env>/sdkconfig`, fichier de modules du fork (à venir), sauvegardes de cartes) : en clair sur ce PC, ne les lis jamais en brut (pas de Read, pas de Grep en mode `content`, pas de `cat`) ; jamais de valeur affichée.
+Fichiers à secrets (`secrets/`, `build/<env>/sdkconfig*`, fichier de modules du fork (à venir), sauvegardes de cartes) : en clair sur ce PC, ne les lis jamais en brut (pas de Read, pas de Grep en mode `content`, pas de `cat`) ; jamais de valeur affichée.
 
 MÉMOIRE (`memory: local`) : ton dossier de mémoire est lu au démarrage. Tu y notes UNIQUEMENT ce qui t'aurait fait
 gagner du temps ou évité une erreur : faux positif de secret récurrent (avec son fichier), motif qui a vraiment trouvé
