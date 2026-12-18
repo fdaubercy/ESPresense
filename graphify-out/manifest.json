@@ -1848,10 +1848,10 @@
     "semantic_hash": "62511a120f8ec9582e6bdcb0aeab4092"
   },
   "modules/rdc/cuisine/journal.md": {
-    "mtime": 1797540516.133265,
-    "seen": 1797559231.9406798,
-    "ast_hash": "11bee55f0fbdc36753c11cdf43b9dcb2",
-    "semantic_hash": "11bee55f0fbdc36753c11cdf43b9dcb2"
+    "mtime": 1797583270.483311,
+    "seen": 1797583529.2587004,
+    "ast_hash": "a1a274a8d176d15d1163241beeaa9c95",
+    "semantic_hash": "a1a274a8d176d15d1163241beeaa9c95"
   },
   "modules/rdc/cuisine/sauvegardes/20261214-204947_avant-flash.json": {
     "mtime": 1797277787.263119,
@@ -2334,10 +2334,10 @@
     "semantic_hash": "1348d427c3a118990e92d2f476a6c45f"
   },
   "main/Fichiers.cpp": {
-    "mtime": 1797483847.43932,
-    "seen": 1797485650.9749706,
-    "ast_hash": "1031e81c828e9cfe3449b84dbe036bef",
-    "semantic_hash": "1031e81c828e9cfe3449b84dbe036bef"
+    "mtime": 1797578210.047622,
+    "seen": 1797583529.2551537,
+    "ast_hash": "012119a0f31100164e6ebc10defe4925",
+    "semantic_hash": "012119a0f31100164e6ebc10defe4925"
   },
   "main/Fichiers.h": {
     "mtime": 1797483847.35018,
@@ -2358,10 +2358,10 @@
     "semantic_hash": "d844c35b76a355ee34bc6bcd803442cb"
   },
   "tasks/plans/fichiers-firmware.md": {
-    "mtime": 1797485237.1527796,
-    "seen": 1797485650.97712,
-    "ast_hash": "a2605a74db6404b83d680c2690a28e1d",
-    "semantic_hash": "a2605a74db6404b83d680c2690a28e1d"
+    "mtime": 1797583289.1880085,
+    "seen": 1797583529.2587004,
+    "ast_hash": "08175cb6f0368f54e8e1319bfe804f3f",
+    "semantic_hash": "08175cb6f0368f54e8e1319bfe804f3f"
   },
   "modules/rdc/cuisine/sauvegardes/20261217-185709_manuelle.json": {
     "mtime": 1797530229.8567376,
@@ -2390,6 +2390,12 @@
   "modules/rdc/cuisine/sauvegardes/20261217-214800_manuelle.json": {
     "mtime": 1797540480.317129,
     "seen": 1797559231.93968,
+    "ast_hash": "f4857fd97782d03af5386ccfab5eb762",
+    "semantic_hash": "f4857fd97782d03af5386ccfab5eb762"
+  },
+  "modules/rdc/cuisine/sauvegardes/20261218-093903_avant-flash.json": {
+    "mtime": 1797583143.4156764,
+    "seen": 1797583529.2561567,
     "ast_hash": "f4857fd97782d03af5386ccfab5eb762",
     "semantic_hash": "f4857fd97782d03af5386ccfab5eb762"
   }

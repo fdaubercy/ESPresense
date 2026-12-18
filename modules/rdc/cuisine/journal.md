@@ -71,3 +71,6 @@
 - 2026-12-17 21:47 | flash | flash par cable ; adresse rangee dans secrets/valeurs.ini
 - 2026-12-17 21:48 | sauvegarde | sauvegarde 20261217-214800_manuelle.json
 - 2026-12-17 21:48 | retour sur master | fichiers efface (il ne contenait que le script d essai), flash par cable, v5.0.1-50-ga1c9daf sans PSRAM (freeHeap 194592 a 197960) ; GET /berry repond en erreur, donc le code d essai n y est plus
+- 2026-12-18 09:38 | compile | 1580560 octets
+- 2026-12-18 09:40 | flash | flash par cable ; adresse rangee dans secrets/valeurs.ini
+- 2026-12-18 09:46 | verification espace relu a chaque appel (main/Fichiers.cpp) | /json : ver v5.0.1-51-g262d3e5, fichiers total 12582912, libre 12574720 (comme avant), freeHeap 198244
