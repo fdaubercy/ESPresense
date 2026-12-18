@@ -354,8 +354,8 @@
     "semantic_hash": "397c7cb33b91803d607a99d0766b36b3"
   },
   "main/BleFingerprint.cpp": {
-    "mtime": 1797198914.979259,
-    "seen": 1797202830.664386,
+    "mtime": 1797539969.071118,
+    "seen": 1797559231.9386778,
     "ast_hash": "b79dcbaf6a14e6b1e7346a3bba368af6",
     "semantic_hash": "b79dcbaf6a14e6b1e7346a3bba368af6"
   },
@@ -504,8 +504,8 @@
     "semantic_hash": "990c3f35943f1b8882a76b20eb850127"
   },
   "main/HttpWebServer.cpp": {
-    "mtime": 1797483856.2868986,
-    "seen": 1797485650.97712,
+    "mtime": 1797539969.0636814,
+    "seen": 1797559231.9386778,
     "ast_hash": "4185ac7fd63350f93e6bc60c66a08eec",
     "semantic_hash": "4185ac7fd63350f93e6bc60c66a08eec"
   },
@@ -864,8 +864,8 @@
     "semantic_hash": "89f393bf0ba325e7d8d02c338ccc63eb"
   },
   "main/main.cpp": {
-    "mtime": 1797483856.2795165,
-    "seen": 1797485650.97712,
+    "mtime": 1797539969.0616665,
+    "seen": 1797559231.9386778,
     "ast_hash": "99c40b00494c9b3a40da6c74c3d5ea8e",
     "semantic_hash": "99c40b00494c9b3a40da6c74c3d5ea8e"
   },
@@ -1614,16 +1614,16 @@
     "semantic_hash": "d90760373fd971c1e10c25ddb3b14971"
   },
   "tasks/README.md": {
-    "mtime": 1797485217.53889,
-    "seen": 1797485650.97712,
-    "ast_hash": "5c0007ccd327ea77974103ccc7e1806e",
-    "semantic_hash": "5c0007ccd327ea77974103ccc7e1806e"
+    "mtime": 1797558815.633376,
+    "seen": 1797559231.9406798,
+    "ast_hash": "913bc984dda2df455da331d4532ec1b8",
+    "semantic_hash": "913bc984dda2df455da331d4532ec1b8"
   },
   "tasks/lessons.md": {
-    "mtime": 1797485217.0657375,
-    "seen": 1797485650.97712,
-    "ast_hash": "a16c934241b7bdbc7bda417d8a010876",
-    "semantic_hash": "a16c934241b7bdbc7bda417d8a010876"
+    "mtime": 1797558863.5308068,
+    "seen": 1797559231.9406798,
+    "ast_hash": "70f15756f4b91c0080ea131387a16067",
+    "semantic_hash": "70f15756f4b91c0080ea131387a16067"
   },
   "tasks/plans/_FORMAT.md": {
     "mtime": 1797198089.374562,
@@ -1638,10 +1638,10 @@
     "semantic_hash": "f3f754ae39b5358d911704f15b7625ab"
   },
   "tasks/plans/berry-etude.md": {
-    "mtime": 1797200525.195459,
-    "seen": 1797202830.6679406,
-    "ast_hash": "8617ccab616a4bb754ab970d7944a722",
-    "semantic_hash": "8617ccab616a4bb754ab970d7944a722"
+    "mtime": 1797558835.250548,
+    "seen": 1797559231.9406798,
+    "ast_hash": "b458c6d29d89ea0b700f2fcdf33329a4",
+    "semantic_hash": "b458c6d29d89ea0b700f2fcdf33329a4"
   },
   "tasks/plans/configurateur-env.md": {
     "mtime": 1797310852.663134,
@@ -1848,10 +1848,10 @@
     "semantic_hash": "62511a120f8ec9582e6bdcb0aeab4092"
   },
   "modules/rdc/cuisine/journal.md": {
-    "mtime": 1797485065.9990308,
-    "seen": 1797485650.97712,
-    "ast_hash": "85f098a720465cf07b685da4d9e16ca7",
-    "semantic_hash": "85f098a720465cf07b685da4d9e16ca7"
+    "mtime": 1797540516.133265,
+    "seen": 1797559231.9406798,
+    "ast_hash": "11bee55f0fbdc36753c11cdf43b9dcb2",
+    "semantic_hash": "11bee55f0fbdc36753c11cdf43b9dcb2"
   },
   "modules/rdc/cuisine/sauvegardes/20261214-204947_avant-flash.json": {
     "mtime": 1797277787.263119,
@@ -2362,5 +2362,35 @@
     "seen": 1797485650.97712,
     "ast_hash": "a2605a74db6404b83d680c2690a28e1d",
     "semantic_hash": "a2605a74db6404b83d680c2690a28e1d"
+  },
+  "modules/rdc/cuisine/sauvegardes/20261217-185709_manuelle.json": {
+    "mtime": 1797530229.8567376,
+    "seen": 1797559231.93968,
+    "ast_hash": "d844c35b76a355ee34bc6bcd803442cb",
+    "semantic_hash": "d844c35b76a355ee34bc6bcd803442cb"
+  },
+  "modules/rdc/cuisine/sauvegardes/20261217-202119_avant-flash.json": {
+    "mtime": 1797535279.1865928,
+    "seen": 1797559231.93968,
+    "ast_hash": "d844c35b76a355ee34bc6bcd803442cb",
+    "semantic_hash": "d844c35b76a355ee34bc6bcd803442cb"
+  },
+  "modules/rdc/cuisine/sauvegardes/20261217-202831_avant-flash.json": {
+    "mtime": 1797535711.2951796,
+    "seen": 1797559231.93968,
+    "ast_hash": "d844c35b76a355ee34bc6bcd803442cb",
+    "semantic_hash": "d844c35b76a355ee34bc6bcd803442cb"
+  },
+  "modules/rdc/cuisine/sauvegardes/20261217-204529_avant-flash.json": {
+    "mtime": 1797536729.61943,
+    "seen": 1797559231.93968,
+    "ast_hash": "f4857fd97782d03af5386ccfab5eb762",
+    "semantic_hash": "f4857fd97782d03af5386ccfab5eb762"
+  },
+  "modules/rdc/cuisine/sauvegardes/20261217-214800_manuelle.json": {
+    "mtime": 1797540480.317129,
+    "seen": 1797559231.93968,
+    "ast_hash": "f4857fd97782d03af5386ccfab5eb762",
+    "semantic_hash": "f4857fd97782d03af5386ccfab5eb762"
   }
 }

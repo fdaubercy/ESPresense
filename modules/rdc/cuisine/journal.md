@@ -53,3 +53,21 @@
 - 2026-12-17 06:24 | sauvegarde | sauvegarde 20261217-062413_manuelle.json
 - 2026-12-17 06:22 | partition fichiers montee | /json : fichiers total 12582912, libre 12574720 octets ; /json/tele : freeHeap 198116 a 198648 avant, 196740 a 198788 apres (nombre d empreintes different), maxHeap 131072 avant et apres
 - 2026-12-17 06:24 | partition fichiers apres redemarrage | esptool read_flash 0x400000 (8 Ko) avant et apres un demarrage : contenu identique, revisions 1 et 2 ; la partition est remontee sans etre reformatee
+- 2026-12-17 18:57 | sauvegarde | sauvegarde 20261217-185709_manuelle.json
+- 2026-12-17 20:19 | compile | 1588848 octets
+- 2026-12-17 20:24 | flash | echec : esp32s3-rdc-cuisine n a pas telecharge le binaire en 120 s (pare-feu sur 8266 ?)
+- 2026-12-17 20:30 | flash | flash par cable ; adresse rangee dans secrets/valeurs.ini
+- 2026-12-17 20:24 | verification | l'echec de 20:24 n'est pas le pare-feu : telechargement lent (40 % en 120 s), coupe par l'outil ; binaire incomplet rejete, ancien firmware revenu
+- 2026-12-17 20:34 | PSRAM seule, essai berry-etude | v5.0.1-50-ga1c9daf (arbre modifie, branche essai-berry) : PSRAM 8388608 octets vus ; RAM interne libre 187936 a 191308 (mediane 190072, 16 a 17 empreintes) contre 195056 a 197008 sur master (13 a 15 empreintes) ; 25,4 trames/s ; freeHeap de /json/tele compte desormais la PSRAM (8,5 Mo)
+- 2026-12-17 20:45 | compile | 1703824 octets
+- 2026-12-17 20:46 | flash | flash par cable ; adresse rangee dans secrets/valeurs.ini
+- 2026-12-17 20:55 | flash | flash par cable ; adresse rangee dans secrets/valeurs.ini
+- 2026-12-17 20:52 | essai berry-etude, defaut de la page /berry | chaque GET /berry redemarrait la carte : %llu dans snprintf, non gere par newlib nano (LoadProhibited dans strlen) ; corrige, sans lien avec Berry
+- 2026-12-17 20:58 | Berry, script simple (lissage 3 s) | binaire 1703824 octets (262256 libres sous 1966080) ; 3968 trames, 0 perte, 0 erreur ; 1,34 ms par appel, 7,2 ms au plus, 5301 ms en 202 s = 2,6 % d un coeur ; RAM interne libre 179700 a 183416 ; PSRAM prise 16 Ko ; distances firmware et berry proches (ex. 1.04 et 1.01, 6.04 et 6.01)
+- 2026-12-17 21:01 | Berry, script median 15 s charge par POST /berry sans flash | 3097 appels, 0 perte, 0 erreur ; 9,58 ms par appel, 26,9 ms au plus, environ 20 % d un coeur a 21 trames/s : seuil de 10 % depasse ; PSRAM prise 94 Ko
+- 2026-12-17 21:03 | Berry, scripts fautifs | syntaxe : refuse ; erreur a l execution : coupe apres 5 appels ; boucle sans fin : interrompue a 0,2 s, coupee apres 5 appels ; detection continue (23 a 24 trames/s, 0 perte), HTTP repond, script median recharge ensuite sans cable
+- 2026-12-17 21:35 | Berry, 31 min avec le script median | 35600 trames (19,1 par seconde), 0 perte, 0 erreur, aucun redemarrage (uptime 504 a 2369 s) ; 10,3 ms par appel, 33,7 ms au plus, 19,8 % d un coeur ; RAM interne libre mediane 181612, 183352 a 14 empreintes contre 195056 a 196568 sur master au meme nombre ; PSRAM libre 8142 a 8062 Ko, stable sur les 10 dernieres minutes
+- 2026-12-17 21:39 | Berry, boucle sans fin qui attrape l interruption | la tache Berry reste bloquee : detection, MQTT et HTTP continuent, mais watchdog toutes les 10 s, trames perdues pour Berry, POST /berry sans effet, et le script revient apres un redemarrage (enregistre dans fichiers)
+- 2026-12-17 21:47 | flash | flash par cable ; adresse rangee dans secrets/valeurs.ini
+- 2026-12-17 21:48 | sauvegarde | sauvegarde 20261217-214800_manuelle.json
+- 2026-12-17 21:48 | retour sur master | fichiers efface (il ne contenait que le script d essai), flash par cable, v5.0.1-50-ga1c9daf sans PSRAM (freeHeap 194592 a 197960) ; GET /berry repond en erreur, donc le code d essai n y est plus
