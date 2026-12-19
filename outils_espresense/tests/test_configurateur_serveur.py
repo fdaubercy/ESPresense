@@ -9,7 +9,7 @@ from outils_espresense.configurateur.ecriture import lire
 RACINE = Path(__file__).resolve().parents[2]
 CUISINE = 'esp32s3-rdc-cuisine'
 INI = '[valeurs]\nmqtt_host = hote-de-test\nmqtt_pass = valeur-tres-secrete\nwifi_maison_ssid = reseau-de-test\n' \
-      'wifi_maison_pass = mdp-wifi-de-test\n'
+      'wifi_maison_pass = mdp-wifi-de-test\ncount_ids_cuisine = id-de-test\n'
 
 
 def port_libre():
