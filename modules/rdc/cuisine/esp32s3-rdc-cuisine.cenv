@@ -19,6 +19,8 @@ mqtt_host   = @secret:mqtt_host
 mqtt_user   = fdaubercy      ; compte MQTT des modules (type mot de passe dans le firmware : envoye a part)
 mqtt_pass   = @secret:mqtt_pass
 auto_update = false           ; sinon le module repasse seul au firmware officiel
+leds        = [{"type":"grb","pin":48,"count":1,"control":"count"}] ; LED RGB de la carte (GPIO 48), allumee si un appareil de count_ids est proche
+count_ids   = @secret:count_ids_cuisine ; alias de l'appairage (Enroll), porte un prenom ; seuils par defaut : count_enter 2 m, count_exit 4 m
 
 [wifi]
 ssid = @secret:wifi_maison_ssid

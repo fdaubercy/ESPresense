@@ -74,3 +74,23 @@
 - 2026-12-18 09:38 | compile | 1580560 octets
 - 2026-12-18 09:40 | flash | flash par cable ; adresse rangee dans secrets/valeurs.ini
 - 2026-12-18 09:46 | verification espace relu a chaque appel (main/Fichiers.cpp) | /json : ver v5.0.1-51-g262d3e5, fichiers total 12582912, libre 12574720 (comme avant), freeHeap 198244
+- 2026-12-19 05:42 | regle | echec : @secret:adresse_esp32s3-rdc-cuisine/json/template?dry : HTTP 400 {"error":"leds: expected an array or object"}
+- 2026-12-19 06:20 | regle | echec : @secret:adresse_esp32s3-rdc-cuisine/json/template?dry : HTTP 400 {"error":"missing \"chip\" (required when a template sets pins)"}
+- 2026-12-19 06:24 | regle | annule
+- 2026-12-19 06:24 | regle | 1 reglage(s) change(s)
+- 2026-12-19 06:24 | regle | rien a changer
+- 2026-12-19 08:54 | ecoute MQTT | 60 s (08:53:51 a 08:54:54) depuis le PC, compte des modules, lecture seule, espresense/devices/# : 126 messages (2,1/s), 12 appareils, tous [cuisine] ; aucun id stable de telephone ni de balise (MAC aleatoires, apple:1005:9-11, sd:0xfef3, sd:0xfe00, md:0006:22, samsung:...)
+- 2026-12-19 10:13 | regle | annule
+- 2026-12-19 10:13 | regle | 2 reglage(s) change(s)
+- 2026-12-19 10:14 | regle | rien a changer
+- 2026-12-19 10:29 | regle | annule
+- 2026-12-19 10:29 | regle | 1 reglage(s) change(s)
+- 2026-12-19 10:30 | regle | echec : @secret:adresse_esp32s3-rdc-cuisine injoignable (timed out)
+- 2026-12-19 10:30 | regle | echec : @secret:adresse_esp32s3-rdc-cuisine injoignable (timed out)
+- 2026-12-19 10:33 | regle | rien a changer
+- 2026-12-19 11:00 | wifi | echec : COM9 : pas d URL du module en 60 s (Wi-Fi refuse ou hors de portee ?)
+- 2026-12-19 11:12 | regle | rien a changer
+- 2026-12-19 11:11 | incident Wi-Fi | hors reseau de 10:35-10:45 environ a 11:11 : au demarrage, 13 essais d association en 60 s puis portail espresense-cuisine annonce mais invisible depuis le PC branche a cote (radio muette) ; reset par RTS (10:54, 11:04) et Wi-Fi renvoye par Improv (11:00) sans effet ; revenu 30 s apres une coupure d alimentation complete (USB debranche 10 s), reglages intacts, ping 0 % de perte. Module reste sur l USB du PC toute la journee
+- 2026-12-19 11:15 | presence Node-RED | LED bleue vue par l utilisateur, iPhone a moins de 2 m, apres la coupure d alimentation de 11:11 : couleur envoyee par le flux de la cave et reprise apres redemarrage du module
+- 2026-12-19 11:18 | ecoute MQTT | 120 s (11:16:48 a 11:18:48) depuis le PC, compte nodered-cave en lecture (le compte des modules ne lit pas presence/#), presence/<iphone>/stat : retenu {"piece":"cuisine","distance":1.21} a la connexion, puis {"piece":null} a 11:17:12 ; aucun va-et-vient
+- 2026-12-19 11:33 | observations consignees apres coup | rapportees par l utilisateur dans la conversation du jour : (1) apres le reglage leds de 06:24 (grb, GPIO 48, mode status), LED de la carte verte ; (2) appairage Enroll fait entre 10:14 et 10:29, page Devices : alias phone:iphone-1 lie a une IRK (capture) ; (3) apres le reglage count de 10:13 et l appairage, LED eteinte loin du module et rallumee pres avec l iPhone

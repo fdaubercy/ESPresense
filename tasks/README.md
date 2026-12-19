@@ -7,13 +7,13 @@ Mise à jour seule dès qu'un plan change (extension VS Code) ; sans VS Code : `
 
 <!-- debut-index-plans : bloc regenere par .claude/hooks/index_plans.mjs, ne pas editer -->
 
-11 plans : 0 actif, 0 en-pause, 11 clos.
+12 plans : 0 actif, 0 en-pause, 12 clos.
 
 ### Plans clos
 
 - depot (1) : [contributions-amont](plans/contributions-amont.md)
 - firmware (2) : [berry-etude](plans/berry-etude.md), [fichiers-firmware](plans/fichiers-firmware.md)
-- modules (1) : [module-cuisine](plans/module-cuisine.md)
+- modules (2) : [node-red-presence](plans/node-red-presence.md), [module-cuisine](plans/module-cuisine.md)
 - outils (6) : [outil-module](plans/outil-module.md), [partitions](plans/partitions.md), [syslog](plans/syslog.md), [configurateur-env](plans/configurateur-env.md), [etiquettes-qr](plans/etiquettes-qr.md), [annuaire](plans/annuaire.md)
 - socle (1) : [socle-depot](plans/socle-depot.md)
 

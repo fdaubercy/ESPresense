@@ -117,7 +117,7 @@ Règle retenue : un essai jetable se juge sur des seuils écrits avant de mesure
 
 Cases ouvertes :
 - `module.py flash`, délai de 120 s et message du pare-feu : corrigée le 2026-12-19 (les 120 s ne valent plus que jusqu'à la demande du binaire).
-- Présence plus fine, action locale sur une distance, visiteur détecté : reportées vers Node-RED, sans plan destinataire.
+- Présence plus fine et action locale sur une distance : faites dans le plan `node-red-presence` (A3, A4) ; visiteur détecté : reporté vers ce plan, encore ouvert.
 - Balise BLE inconnue décodée, historique dans `fichiers` : abandonnées avec Berry ; elles demanderaient du C++ dans le
   firmware.
 - Meilleur calcul de distance : la voie C (mesures brutes rejouées sur le PC) reste possible, sans plan destinataire.
