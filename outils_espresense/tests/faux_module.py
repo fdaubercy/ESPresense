@@ -10,7 +10,8 @@ class FauxModule:
                                         'mqtt_user': '***###***', 'mqtt_pass': '***###***', 'auto_update': True,
                                         'update': ''},
                                'extras': {'ref_rssi': -65, 'known_irks': 'irk-de-test-0123456789abcdef'},
-                               'hardware': {'led_1_pin': -1}}
+                               'hardware': {'led_1_pin': -1,
+                                            'leds': [{'type': 'pwm', 'pin': 2, 'count': 1, 'control': 'status'}]}}
         self.modele = modele if modele is not None else {'chip': 'esp32s3', 'settings': {}}
         self.requetes = []  # (methode, chemin avec requete, corps)
         # /restart et POST reel de /json/template qui change : 'repond', 'coupe' (connexion fermee) ou 'muet' (ouverte)
@@ -46,12 +47,18 @@ class FauxModule:
                 faux.requetes.append(('POST', self.path, corps))
                 u = urlsplit(self.path)
                 if u.path == '/json/template':
-                    envoye = json.loads(corps).get('settings', {})
+                    modele = json.loads(corps)
+                    envoye = modele.get('settings', {})
                     tous = {k: v for p in faux.pages.values() for k, v in p.items()}
+                    broches = any(k.endswith('_pin') or 'pin' in json.dumps(v) for k, v in envoye.items())
+                    if broches and modele.get('chip') != faux.modele.get('chip'):  # SettingsTemplate.h:8-12
+                        return self.repondre(400, {'error': 'missing "chip" (required when a template sets pins)'})
                     for k, v in envoye.items():  # comme settingFromJson (SettingsTemplate.h:123) : types verifies, meme en ?dry
                         ref = tous.get(k)
                         if isinstance(ref, bool) and not isinstance(v, bool):
                             return self.repondre(400, {'error': f'{k}: expected true or false'})
+                        if isinstance(ref, (list, dict)) and not isinstance(v, (list, dict)):
+                            return self.repondre(400, {'error': f'{k}: expected an array or object'})
                         if isinstance(ref, (int, float)) and not isinstance(ref, bool) and not (
                                 isinstance(v, (int, float)) and not isinstance(v, bool)):
                             return self.repondre(400, {'error': f'{k}: expected a number'})

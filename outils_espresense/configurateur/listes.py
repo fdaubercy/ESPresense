@@ -11,7 +11,7 @@ from outils_espresense.commun.secrets import CLES_SENSIBLES, charger_valeurs
 LIEUX = ('rdc', 'etage2', 'bureau', 'cave', 'garage', 'jardin')  # CLAUDE.md du depot ; seul endroit a completer
 # Declarations des reglages dans main/*.cpp : Settings::integer("requery_ms", 30, 3600, DEFAUT, "Libelle"),
 # Settings::dropdown("batt_gauge", {"AXP192", "BQ27220"}, 0, "Libelle") ; le libelle est le dernier argument
-DECLARATION = re.compile(r'(?<!std::)\b(string|pstring|integer|floating|checkbox|dropdown)\(\s*"([\w-]+)"')
+DECLARATION = re.compile(r'(?<!std::)\b(string|pstring|integer|floating|checkbox|dropdown|json)\(\s*"([\w-]+)"')
 ENTIER = re.compile(r'-?[0-9]+')
 
 

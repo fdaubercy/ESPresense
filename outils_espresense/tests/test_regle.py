@@ -75,6 +75,18 @@ class TestRegle(unittest.TestCase):
         self.assertNotIn('room', envoye)
         self.assertIn('auto_update : True -> False', self.affiche[0])
 
+    def test_reglage_json(self):
+        # leds lu en chaine dans le .cenv : le firmware refuse une chaine (SettingsTemplate.h:169)
+        self.cenv.reglages = {'leds': '[{"type":"grb","pin":48,"count":1,"control":"status"}]'}
+        regler(self.cenv, SECRETS, self.confirmer(True))
+        modele = json.loads([c for m, ch, c in self.m.requetes if ch == '/json/template?dry'][0])
+        self.assertEqual(modele['chip'], 'esp32s3')  # une broche change : sans chip le firmware refuse
+        envoye = modele['settings']
+        self.assertEqual(envoye['leds'], [{'type': 'grb', 'pin': 48, 'count': 1, 'control': 'status'}])
+        self.cenv.reglages = {'leds': '[{"type":"grb"'}
+        with self.assertRaisesRegex(ValueError, 'leds : JSON invalide'):
+            regler(self.cenv, SECRETS, self.confirmer(True))
+
     def test_cles_vides_ignorees(self):
         # ref_rssi vide : le firmware refuse "" pour un nombre (settingFromJson : expected an integer)
         self.cenv.reglages = {'room': '', 'ref_rssi': '', 'mqtt_user': 'espresense'}

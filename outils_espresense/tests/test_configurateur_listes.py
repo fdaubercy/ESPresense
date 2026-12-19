@@ -20,6 +20,7 @@ class TestListes(unittest.TestCase):
         self.assertEqual(cles['auto_update']['type'], 'checkbox')
         self.assertEqual(cles['max_dist']['type'], 'floating')
         self.assertEqual(cles['requery_ms']['type'], 'integer')
+        self.assertEqual(cles['leds']['type'], 'json')
         self.assertEqual(cles['auto_update']['libelle'], 'Automatically update')
         self.assertGreaterEqual(len(cles), 40)
 

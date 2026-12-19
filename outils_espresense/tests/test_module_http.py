@@ -26,7 +26,7 @@ class TestModuleHttp(unittest.TestCase):
         self.assertEqual(changes, [{'key': 'room', 'from': 'Cuisine', 'to': 'Salon'}])
         methode, chemin, corps = self.m.requetes[-1]
         self.assertEqual((methode, chemin), ('POST', '/json/template?dry'))
-        self.assertEqual(json.loads(corps), {'settings': {'room': 'Salon'}})
+        self.assertEqual(json.loads(corps), {'chip': 'esp32s3', 'settings': {'room': 'Salon'}})
 
     def test_applique_rend_le_redemarrage(self):
         self.assertTrue(appliquer_modele(self.m.adresse, {'room': 'Salon'}))

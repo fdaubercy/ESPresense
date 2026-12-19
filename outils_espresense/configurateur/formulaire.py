@@ -4,6 +4,7 @@ Requete : {"origine": env|null, "module": {base, etage, local, port}, "compilati
 "reglages": [[cle, valeur]], "wifi": {ssid, mdp}}. Les valeurs vont telles quelles dans un .cenv public : ni retour a
 la ligne ni « ; » (commentaire INI, separateur de FORK_DEFS), jamais un secret en clair.
 """
+import json
 import re
 from pathlib import Path
 
@@ -38,6 +39,11 @@ def _type(v: str, decl: dict) -> str | None:
     v, type_ = v.strip(), decl['type']
     if v.startswith(PREFIXE) or not v:
         return None
+    if type_ == 'json':  # leds, inputs, outputs, power : le firmware refuse autre chose (SettingsTemplate.h:167)
+        try:
+            return None if isinstance(json.loads(v), (list, dict)) else 'liste [...] ou objet {...} JSON attendu'
+        except ValueError:
+            return 'JSON invalide'
     if type_ == 'checkbox' and v not in ('true', 'false'):
         return 'true ou false'
     if type_ in ('integer', 'dropdown') and not re.fullmatch(r'-?[0-9]+', v):  # dropdown : index (Settings.cpp, toInt)

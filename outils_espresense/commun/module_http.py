@@ -58,6 +58,11 @@ def typer(valeurs: dict, types: dict) -> dict:
             v = int(v)
         elif isinstance(v, str) and isinstance(ref, float):
             v = float(v)
+        elif isinstance(v, str) and isinstance(ref, (list, dict)):  # leds, inputs, outputs, power (Settings.cpp:68)
+            try:
+                v = json.loads(v)
+            except json.JSONDecodeError as e:
+                raise ValueError(f'{k} : JSON invalide ({e.msg}, colonne {e.colno})') from None
         sortie[k] = v
     return sortie
 
@@ -72,7 +77,8 @@ def lire_modele(adresse: str) -> dict:
 
 
 def _poster_modele(adresse: str, reglages: dict, dry: bool) -> dict:
-    corps = json.dumps({'settings': reglages}).encode()
+    # chip exige des qu'une broche change (SettingsTemplate.h:8-12) : celle du module, qui la verifie de toute facon
+    corps = json.dumps({'chip': lire_modele(adresse).get('chip'), 'settings': reglages}).encode()
     return _requete(adresse, '/json/template' + ('?dry' if dry else ''), corps, 'application/json')
 
 

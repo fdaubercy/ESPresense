@@ -116,12 +116,14 @@ class TestFormulaire(unittest.TestCase):
     def test_types(self):
         for cle, valeur in [('auto_update', 'oui'), ('requery_ms', 'x'), ('max_dist', 'loin'), ('requery_ms', '1.5'),
                             ('requery_ms', '1_000'), ('requery_ms', '\u0661\u0662'), ('max_dist', 'nan'),
-                            ('max_dist', 'inf'), ('batt_gauge', 'AXP192')]:
+                            ('max_dist', 'inf'), ('batt_gauge', 'AXP192'),
+                            ('leds', '[{"pin":48'), ('leds', '48')]:
             with self.subTest(cle=cle, valeur=valeur):
                 _, _, erreurs = valider(requete(reglages=[[cle, valeur]]), RACINE, NOMS, CONNUES)
                 self.assertIn('reglages.0', champs(erreurs))
         _, _, erreurs = valider(requete(reglages=[['auto_update', 'true'], ['requery_ms', '300'],
-                                                  ['max_dist', '5.5'], ['batt_gauge', '1']]), RACINE, NOMS, CONNUES)
+                                                  ['max_dist', '5.5'], ['batt_gauge', '1'],
+                                                  ['leds', '[{"pin":48,"control":"count"}]']]), RACINE, NOMS, CONNUES)
         self.assertEqual(erreurs, [])
 
     def test_bornes_et_index(self):
