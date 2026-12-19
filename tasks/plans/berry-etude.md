@@ -4,7 +4,7 @@ titre: Étude : Berry dans ESPresense
 objectif: Décider, par un essai jetable, si un moteur Berry sur ESP32-S3 avec PSRAM apporte assez pour être intégré
 statut: clos
 cree: 2026-12-13
-maj: 2026-12-18
+maj: 2026-12-19
 famille: firmware
 parent: 
 liens: partitions, contributions-amont
@@ -88,7 +88,7 @@ arrêter la tâche Berry depuis l'extérieur, sans relancer un script bloqué au
 
 ## Améliorations restantes
 
-- [ ] [projet] `module.py flash` : le délai de 120 s coupe un téléchargement lent mais en cours, et le message accuse le pare-feu.
+- [x] [projet] `module.py flash` : le délai de 120 s coupe un téléchargement lent mais en cours, et le message accuse le pare-feu. - preuve : `outils_espresense/tests/test_flash.py:258` (lent mais en cours), `:266` (coupé, pourcentage sans pare-feu), `:63` (coupure vue par le serveur) ; 283 bancs des outils verts le 2026-12-19
 
 Autres usages de Berry proposés le 2026-12-17, à mettre en place seulement si la décision d'A4 est « intégrer ».
 
@@ -116,7 +116,7 @@ Règle retenue : un essai jetable se juge sur des seuils écrits avant de mesure
 (`git stash`) tant que la décision n'est pas prise. Leçons techniques dans `tasks/lessons.md` (2026-12-18).
 
 Cases ouvertes :
-- `module.py flash`, délai de 120 s et message du pare-feu : reportée, sans plan destinataire.
+- `module.py flash`, délai de 120 s et message du pare-feu : corrigée le 2026-12-19 (les 120 s ne valent plus que jusqu'à la demande du binaire).
 - Présence plus fine, action locale sur une distance, visiteur détecté : reportées vers Node-RED, sans plan destinataire.
 - Balise BLE inconnue décodée, historique dans `fichiers` : abandonnées avec Berry ; elles demanderaient du C++ dans le
   firmware.

@@ -48,12 +48,14 @@ def annoncer_url(adresse: str, env: str, port_http: int) -> str:
 
 
 class ServeurUnique:
-    """Sert un seul fichier, sur toutes les interfaces, et s'arrete apres le premier GET reussi."""
+    """Sert un seul fichier, sur toutes les interfaces, et s'arrete apres le premier GET reussi. `commence`, `fini`
+    et `envoye` disent ou en est le telechargement."""
 
     def __init__(self, binaire: Path, port: int, nom: str):
         donnees = binaire.read_bytes()
-        self.servi = threading.Event()
-        servi = self.servi
+        self.servi, self.commence, self.fini = threading.Event(), threading.Event(), threading.Event()
+        self.envoye, self.total = 0, len(donnees)
+        servi, suivi = self.servi, self
 
         class Gestion(BaseHTTPRequestHandler):
             timeout = DELAI_CLIENT  # serveur mono-thread : un client muet ne bloque le service que ce temps-la
@@ -65,14 +67,21 @@ class ServeurUnique:
                 if self.path != f'/{nom}':
                     self.send_error(404)
                     return
-                self.send_response(200)
-                self.send_header('Content-Type', 'application/octet-stream')
-                self.send_header('Content-Length', str(len(donnees)))
-                self.end_headers()
-                for i in range(0, len(donnees), 65536):  # le delai vaut par envoi : par morceaux, pas sur tout le binaire
-                    self.wfile.write(donnees[i:i + 65536])
-                servi.set()
-                threading.Thread(target=self.server.shutdown, daemon=True).start()
+                suivi.commence.set()
+                try:
+                    self.send_response(200)
+                    self.send_header('Content-Type', 'application/octet-stream')
+                    self.send_header('Content-Length', str(len(donnees)))
+                    self.end_headers()
+                    for i in range(0, len(donnees), 65536):  # delai par envoi : par morceaux, pas sur tout le binaire
+                        self.wfile.write(donnees[i:i + 65536])
+                        suivi.envoye = min(i + 65536, len(donnees))
+                    servi.set()
+                    threading.Thread(target=self.server.shutdown, daemon=True).start()
+                except OSError:  # module coupe ou muet plus de DELAI_CLIENT s : flasher_url le dit avec le pourcentage
+                    pass
+                finally:
+                    suivi.fini.set()
 
         try:
             self.httpd = HTTPServer(('', port), Gestion)
@@ -113,8 +122,12 @@ def flasher_url(cenv: Cenv, binaire: Path, port_http: int = 8266) -> str:
     try:
         annoncer_url(cenv.adresse, cenv.env, port_http)
         redemarrer(cenv.adresse)
-        if not serveur.servi.wait(ATTENTE):
-            raise RuntimeError(f'{cenv.env} n a pas telecharge le binaire en {ATTENTE} s (pare-feu sur {port_http} ?)')
+        if not serveur.commence.wait(ATTENTE):
+            raise RuntimeError(f'{cenv.env} n a pas demande le binaire en {ATTENTE} s (pare-feu sur {port_http} ?)')
+        serveur.fini.wait()  # borne : un envoi bloque plus de DELAI_CLIENT s coupe la connexion
+        if not serveur.servi.is_set():
+            raise RuntimeError(f'{cenv.env} : telechargement coupe a {100 * serveur.envoye // serveur.total} % '
+                               f'(Wi-Fi lent ou coupe ? essayer flash --cable)')
     finally:
         serveur.arreter()
     # le serveur web demarre avant le telechargement (main.cpp:340 et 609) : l'ancien firmware repond encore jusqu'au

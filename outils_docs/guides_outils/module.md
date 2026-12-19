@@ -42,7 +42,8 @@ Ensuite : `regle` après un changement du `.cenv`, `flash` (sans `--premier`) po
 - Mise à jour par le réseau : Windows bloque le port 8266 entrant. Règle à créer une fois, dans un PowerShell lancé en
   administrateur :
   `New-NetFirewallRule -DisplayName "ESPresense OTA 8266" -Direction Inbound -Protocol TCP -LocalPort 8266 -Profile Private -Action Allow`.
-  Sans elle, `flash` échoue au bout de 120 s (« n a pas telecharge le binaire »).
+  Sans elle, `flash` échoue au bout de 120 s (« n a pas demande le binaire »). Un téléchargement commencé n'a pas de
+  limite de durée tant qu'il avance ; s'il est coupé, le message donne le pourcentage reçu : flasher alors par câble.
 - `wifi` a besoin de pyserial, présent seulement dans le Python d'ESP-IDF : l'outil se relance tout seul avec lui.
 - Lancé depuis Git Bash, l'outil retire `MSYSTEM` avant d'appeler ESP-IDF (`export.ps1` et `idf.py` refusent MSys).
 - Carte en USB natif (`-cdc`) : ouvrir le port redémarre la carte, et son numéro peut changer entre le mode flash et

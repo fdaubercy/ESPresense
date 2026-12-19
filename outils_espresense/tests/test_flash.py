@@ -60,6 +60,24 @@ class TestFlash(unittest.TestCase):
                 muet.close()
                 s.arreter()
 
+    def test_telechargement_coupe(self):
+        # le module coupe en cours de route : le serveur le note (fini sans servi) et reste en place
+        with tempfile.TemporaryDirectory() as tmp:
+            binaire = Path(tmp) / 'espresense.bin'
+            binaire.write_bytes(b'\xe9' * 4_000_000)
+            s = ServeurUnique(binaire, 0, 'm.bin')
+            try:
+                with socket.create_connection(('127.0.0.1', s.port)) as c:
+                    c.sendall(b'GET /m.bin HTTP/1.1\r\nHost: x\r\n\r\n')
+                    c.recv(1000)
+                    self.assertTrue(s.commence.wait(5))
+                    c.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack('ii', 1, 0))  # RST a la fermeture
+                self.assertTrue(s.fini.wait(10))
+                self.assertFalse(s.servi.is_set())
+                self.assertLess(s.envoye, s.total)
+            finally:
+                s.arreter()
+
     def test_port_deja_pris(self):
         with socket.socket() as pris, tempfile.TemporaryDirectory() as tmp:
             pris.bind(('', 0))
@@ -212,6 +230,43 @@ class TestVersionRelue(unittest.TestCase):
     def test_module_perdu(self):
         with self.assertRaises(ModuleInjoignable):
             self.flasher({}, ModuleInjoignable('x'))
+
+    def attendre(self, serveur):
+        cenv = mock.Mock(adresse='192.168.100.200', env='esp32s3-rdc-cuisine')
+        with tempfile.TemporaryDirectory() as d:
+            binaire = Path(d) / 'espresense.bin'
+            binaire.write_bytes(b'\xe9\x00ESPresense/v5.0.1-37-gf9eed47\x00\xff')
+            with mock.patch.object(flash, 'ServeurUnique', return_value=serveur), \
+                    mock.patch.object(flash, 'annoncer_url'), mock.patch.object(flash, 'redemarrer'), \
+                    mock.patch.object(flash, 'lire_modele', return_value={'version': 'v5.0.1-37-gf9eed47'}), \
+                    mock.patch.object(flash, 'ATTENTE', 0.2), mock.patch.object(flash, 'PAUSE', 0.01):
+                return flash.flasher_url(cenv, binaire)
+
+    def faux_serveur(self, commence=True, servi=True, apres=0.0):
+        import threading
+        s = mock.Mock(commence=threading.Event(), servi=threading.Event(), fini=threading.Event(), envoye=400_000,
+                      total=1_000_000)
+        if commence:
+            s.commence.set()
+            def finir():
+                if servi:
+                    s.servi.set()
+                s.fini.set()
+            threading.Timer(apres, finir).start()
+        return s
+
+    def test_telechargement_lent_mais_en_cours(self):
+        # essai Berry du 2026-12-18 : coupe a 120 s vers 40 % alors que le module telechargeait encore
+        self.assertEqual(self.attendre(self.faux_serveur(apres=0.5)), 'v5.0.1-37-gf9eed47')
+
+    def test_binaire_jamais_demande(self):
+        with self.assertRaisesRegex(RuntimeError, 'pare-feu'):
+            self.attendre(self.faux_serveur(commence=False))
+
+    def test_telechargement_interrompu(self):
+        with self.assertRaisesRegex(RuntimeError, 'coupe a 40 %') as e:
+            self.attendre(self.faux_serveur(servi=False))
+        self.assertNotIn('pare-feu', str(e.exception))
 
     def test_ancien_firmware_revenu(self):
         for relue in ({'version': 'v5.0.1-30-gaaaaaaa'}, {'version': 'v5.0.1'}, {}):  # {} : binaire d'avant FW_VERSION
