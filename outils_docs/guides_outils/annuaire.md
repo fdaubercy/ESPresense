@@ -15,12 +15,14 @@ Automatic Tasks »).
 ## Onglets
 
 - **Outils**, tuile « Module » : choix d'un module (`modules/<étage>/<local>/<env>.cenv`) et des cinq actions de
-  l'outil de module (`outils_docs/guides_outils/module.md`). Une seule commande tourne à la fois. Quand l'outil demande
-  confirmation (différentiel de `regle`, effacement de `flash --premier`), la page affiche « Appliquer » et
+  l'outil de module (`outils_docs/guides_outils/module.md`). Le flash passe par le réseau, par câble en gardant les
+  réglages (`--cable`, après une nouvelle table de partitions) ou par câble après effacement (`--premier`) ; par câble,
+  il ne compile pas : lancer `compile` avant. Une seule commande tourne à la fois. Quand l'outil demande
+  confirmation (différentiel de `regle`, flash par câble), la page affiche « Appliquer » et
   « Annuler ». « Arrêter » tue la commande et tous ses sous-processus. Chaque commande vit dans un Job Object
   Windows : un esptool ou un `idf.py` resté après la mort de `module.py` compte encore comme « en cours » et
   s'arrête avec elle, et tout meurt avec l'annuaire. Pendant `compile` et `flash`, le volet « Journal de
-  compilation » montre la fin de `build/<env>/build_outil.log`.
+  compilation » montre la fin de `build/<env>/build_outil.log` (`flash_outil.log` pour un flash par câble).
 - **Outils**, outils à page : un outil qui sert sa propre page sur son port (registre `OUTILS_PAGE` : le configurateur
   d'env, `outils_docs/guides_outils/configurateur.md` ; les étiquettes QR, `outils_docs/guides_outils/etiquettes.md` ; le relais syslog,
   et le serveur syslog de Tasmota, `outils_docs/guides_outils/syslog.md`). L'annuaire le lance, donne le lien de sa page quand sa fiche de présence est

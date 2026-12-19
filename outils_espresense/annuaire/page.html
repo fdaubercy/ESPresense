@@ -69,7 +69,12 @@
       </div>
       <div class="ligne" id="actions"></div>
       <div class="ligne options">
-        <label><input type="checkbox" id="premier"> Flash : effacer et flasher par câble (module neuf)</label>
+        <label for="voie-flash">Flash</label>
+        <select id="voie-flash">
+          <option value="">par le réseau</option>
+          <option value="cable">par câble, réglages gardés (nouvelle table de partitions)</option>
+          <option value="premier">effacer tout, puis par câble (module neuf)</option>
+        </select>
         <label><input type="checkbox" id="mdp"> Réglages : envoyer aussi les mots de passe MQTT</label>
       </div>
       <div id="etat" role="status"></div>
@@ -130,7 +135,7 @@ function boutons() {
 }
 
 async function lance(action) {
-  const option = action === "flash" ? $("premier").checked : action === "regle" ? $("mdp").checked : false;
+  const option = action === "flash" ? $("voie-flash").value || false : action === "regle" && $("mdp").checked ? "mdp" : false;
   try { await appel("/lance", {env: $("env").value, action, option}); }
   catch (e) { montreEtat(e.message, "ko"); }
   rafraichit();

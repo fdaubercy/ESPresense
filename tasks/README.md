@@ -14,7 +14,7 @@ Mise à jour seule dès qu'un plan change (extension VS Code) ; sans VS Code : `
 - depot (1) : [contributions-amont](plans/contributions-amont.md)
 - firmware (2) : [berry-etude](plans/berry-etude.md), [fichiers-firmware](plans/fichiers-firmware.md)
 - modules (1) : [module-cuisine](plans/module-cuisine.md)
-- outils (6) : [partitions](plans/partitions.md), [syslog](plans/syslog.md), [configurateur-env](plans/configurateur-env.md), [etiquettes-qr](plans/etiquettes-qr.md), [annuaire](plans/annuaire.md), [outil-module](plans/outil-module.md)
+- outils (6) : [outil-module](plans/outil-module.md), [partitions](plans/partitions.md), [syslog](plans/syslog.md), [configurateur-env](plans/configurateur-env.md), [etiquettes-qr](plans/etiquettes-qr.md), [annuaire](plans/annuaire.md)
 - socle (1) : [socle-depot](plans/socle-depot.md)
 
 <!-- fin-index-plans -->

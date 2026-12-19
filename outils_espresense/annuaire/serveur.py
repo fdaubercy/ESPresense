@@ -139,7 +139,7 @@ def cree(port: int, lanceur: Lanceur, acces: Acces, racine: Path = DEPOT, outils
                 chemin = urlsplit(self.path).path
                 if chemin == '/lance':
                     cmd = registre.commande(racine, d.get('env'), d.get('action'), d.get('option', False))
-                    lanceur.lance(cmd, registre.journal(racine, d['env'], d['action']))
+                    lanceur.lance(cmd, registre.journal(racine, d['env'], d['action'], d.get('option', False)))
                 elif chemin == '/repond':
                     if not isinstance(d.get('oui'), bool):
                         raise ValueError('oui : true ou false attendu')

@@ -21,12 +21,13 @@ class TestRegistre(unittest.TestCase):
         self.assertEqual(registre.modules(self.racine), [{'env': ENV, 'etage': 'rdc', 'local': 'cuisine'}])
 
     def test_commande_regle_mdp(self):
-        cmd = registre.commande(self.racine, ENV, 'regle', True)
+        cmd = registre.commande(self.racine, ENV, 'regle', 'mdp')
         self.assertTrue(cmd[2].endswith('module.py'))
         self.assertEqual(cmd[-3:], [ENV, 'regle', '--mdp'])
 
-    def test_commande_flash_premier(self):
-        self.assertEqual(registre.commande(self.racine, ENV, 'flash', True)[-1], '--premier')
+    def test_commande_flash_trois_voies(self):
+        self.assertEqual(registre.commande(self.racine, ENV, 'flash', 'premier')[-1], '--premier')
+        self.assertEqual(registre.commande(self.racine, ENV, 'flash', 'cable')[-1], '--cable')
         self.assertEqual(registre.commande(self.racine, ENV, 'flash', False)[-2:], [ENV, 'flash'])
 
     def test_journal_compile(self):
@@ -34,6 +35,12 @@ class TestRegistre(unittest.TestCase):
         self.assertEqual(registre.journal(self.racine, ENV, 'compile'), attendu)
         self.assertEqual(registre.journal(self.racine, ENV, 'flash'), attendu)  # le flash par URL compile d'abord
         self.assertIsNone(registre.journal(self.racine, ENV, 'regle'))
+
+    def test_journal_flash_par_cable(self):
+        # flasher_cable ne compile pas : idf.py ecrit flash_outil.log
+        for option in ('cable', 'premier'):
+            self.assertEqual(registre.journal(self.racine, ENV, 'flash', option),
+                             self.racine / 'build' / ENV / 'flash_outil.log')
 
     def test_refuse_env_inconnu(self):
         with self.assertRaisesRegex(ValueError, 'env'):
@@ -49,11 +56,13 @@ class TestRegistre(unittest.TestCase):
 
     def test_refuse_option_sur_compile(self):
         with self.assertRaisesRegex(ValueError, 'option'):
-            registre.commande(self.racine, ENV, 'compile', True)
+            registre.commande(self.racine, ENV, 'compile', 'cable')
 
-    def test_refuse_option_non_booleenne(self):
-        with self.assertRaisesRegex(ValueError, 'option'):
-            registre.commande(self.racine, ENV, 'regle', 'oui')
+    def test_refuse_option_hors_liste(self):
+        for action, option in (('regle', 'oui'), ('regle', True), ('regle', 'cable'), ('flash', 'mdp'),
+                               ('flash', '--oui'), ('flash', ['cable'])):
+            with self.subTest(action=action, option=option), self.assertRaisesRegex(ValueError, 'option'):
+                registre.commande(self.racine, ENV, action, option)
 
     def test_refuse_env_non_texte(self):
         for env in ([], {}, 3):

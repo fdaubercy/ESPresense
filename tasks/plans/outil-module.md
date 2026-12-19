@@ -4,7 +4,7 @@ titre: Outil de module (sauvegarde, compilation, flash, Wi-Fi, réglages)
 objectif: Déployer et régler un module depuis son seul fichier .cenv par une commande python outils_espresense/module.py
 statut: clos
 cree: 2026-12-13
-maj: 2026-12-14
+maj: 2026-12-19
 famille: outils
 parent: socle-depot
 liens: module-cuisine, annuaire, configurateur-env
@@ -162,7 +162,7 @@ Produit : `module.py` (`argparse` : `env`, `action`, `--premier`, `--oui` pour n
 
 ## Améliorations restantes
 
-- [ ] [projet] Page de l'outil dans l'annuaire (plan `annuaire`).
+- [x] [projet] Page de l'outil dans l'annuaire (plan `annuaire`). - preuve : tuile « Module » de `outils_espresense/annuaire/page.html` (plan `annuaire`, A2) ; flash par câble sans effacement ajouté le 2026-12-19 (`outils_espresense/annuaire/registre.py:12`, `outils_espresense/tests/test_annuaire_registre.py`, 43 bancs de l'annuaire verts)
 
 ## Vérification
 

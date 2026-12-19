@@ -9,7 +9,7 @@ from pathlib import Path
 
 from outils_espresense.module import ACTIONS
 
-OPTIONS = {'flash': '--premier', 'regle': '--mdp'}
+OPTIONS = {'flash': ('cable', 'premier'), 'regle': ('mdp',)}  # option de la page -> --<option> de module.py
 
 
 @dataclass
@@ -48,17 +48,19 @@ def modules(racine: Path) -> list:
             for c in sorted(Path(racine).glob('modules/*/*/*.cenv'))]
 
 
-def journal(racine: Path, env: str, action: str) -> Path | None:
+def journal(racine: Path, env: str, action: str, option=False) -> Path | None:
     """Journal ecrit par idf.py pendant l'action (module.py n'affiche rien avant la fin d'un build de 25 min)."""
+    if action == 'flash' and option:  # par cable : pas de build, idf.py flash (flash.flasher_cable)
+        return Path(racine) / 'build' / env / 'flash_outil.log'
     return Path(racine) / 'build' / env / 'build_outil.log' if action in ('compile', 'flash') else None
 
 
-def commande(racine: Path, env: str, action: str, option: bool) -> list:
+def commande(racine: Path, env: str, action: str, option: str | bool) -> list:
     if not isinstance(env, str) or env not in {m['env'] for m in modules(racine)}:
         raise ValueError(f'env inconnu : {env!r}')
     if not isinstance(action, str) or action not in ACTIONS:
         raise ValueError(f'action inconnue : {action!r}')
-    if not isinstance(option, bool) or (option and action not in OPTIONS):
-        raise ValueError(f'option refusee pour {action}')
+    if option is not False and (not isinstance(option, str) or option not in OPTIONS.get(action, ())):
+        raise ValueError(f'option refusee pour {action} : {option!r}')
     return [sys.executable, '-u', str(Path(racine) / 'outils_espresense' / 'module.py'), env, action] + \
-        ([OPTIONS[action]] if option else [])
+        ([f'--{option}'] if option else [])
